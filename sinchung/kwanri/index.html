@@ -1159,7 +1159,7 @@ function tcView(){
   const all = ROWS.filter(r => r.type === '시간변경');
   const isPast = r => r.done && last(r) < T;
   const past = all.filter(isPast).length;
-  const list = all.filter(r => PAST || !isPast(r)).sort((a,b) => recentFirst(a, b, r => r.date));
+  const list = all.filter(r => PAST || !isPast(r)).sort((a,b) => (b.row - a.row)); // 2026-11-30 원장: 최근 신청이 맨 위
   const box = $('list'); box.innerHTML = '';
   box.appendChild(el('p',{cls:'help', style:'margin:0 4px 12px'}, '학부모님이 신청한 수업 시간 변경입니다. 이번만 변경은 고른 날짜만, 정규 시간 변경은 시작일부터 매주 바뀝니다. 확정하면 월별 달력에도 표시됩니다.'));
   if (!list.length) box.appendChild(el('div',{cls:'empty'}, '들어온 시간 변경 신청이 없습니다.'));
