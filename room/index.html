@@ -237,12 +237,12 @@ function render(){
     cells.reverse();
     h += '<div class="board">';
     for (var i = 0; i < b; i++) h += '<div class="st ' + (cells[i] || '') + '"></div>';
-    h += '</div><div class="legend"><span><i style="background:var(--g2)"></i>등원</span><span><i style="background:var(--gold)"></i>칭찬</span></div>';
+    h += '</div><div class="legend">' + (k.stamps.some(function(s){ return s.k === '등원'; }) ? '<span><i style="background:var(--g2)"></i>등원</span>' : '') + '<span><i style="background:var(--gold)"></i>칭찬</span></div>';
     if (D.gift) h += '<div class="tiny" style="margin-top:6px">' + b + '개를 다 모으면 <b>' + esc(D.gift) + '</b></div>';
     // 도장 선물: 학원에서 바꿔 준 기록만 보임(신청 버튼·단계 안내 없음)
     if (gotGifts.length) h += '<div style="margin-top:10px">' + gotGifts.slice(0, 5).map(function(g){ return '<div class="state">🎁 ' + md(g.t) + ' 도장 ' + g.n + '개로 선물 받았어요</div>'; }).join('') + '</div>';
     h += '<div class="hist">' + (k.stamps.length ? k.stamps.slice(0, 20).map(function(s){
-      return '<div><span>' + md(s.d) + '</span>' + esc(s.k) + (s.m ? ' · ' + esc(s.m) : '') + '<em class="' + (s.k === '등원' ? '' : 'gold') + '">' + (s.p < 0 ? s.p : '+' + s.p) + '</em></div>'; }).join('') : '<div class="empty">아직 받은 도장이 없어요. 등원하는 날마다 하나씩 쌓여요.</div>') + '</div>';
+      return '<div><span>' + md(s.d) + '</span>' + esc(s.k) + (s.m ? ' · ' + esc(s.m) : '') + '<em class="' + (s.k === '등원' ? '' : 'gold') + '">' + (s.p < 0 ? s.p : '+' + s.p) + '</em></div>'; }).join('') : '<div class="empty">아직 받은 도장이 없어요. 칭찬받을 때마다 하나씩 쌓여요.</div>') + '</div>';
   }
   h += '</div>';
 
