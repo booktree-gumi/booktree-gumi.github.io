@@ -68,6 +68,7 @@ body{background:#f4f5f2;font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto 
 .err{color:#b4432b;font-size:13.5px;font-weight:700;min-height:20px;margin-top:8px}
 .foot{text-align:center;font-size:12.5px;color:var(--sub);padding:14px 0 28px}.foot a{color:var(--g);font-weight:700;text-decoration:none}
 .hide{display:none}
+.hwb{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.hwb button{font:inherit;font-size:13.5px;font-weight:700;border:1.5px solid var(--g2);color:var(--g2);background:#fff;border-radius:16px;padding:6px 11px;cursor:pointer}.hwb button.on{background:var(--g2);color:#fff}.hwb button.ln{border-style:dashed}.hwp{display:inline-block;margin-top:8px;font-size:14px;font-weight:700;color:#8a5a00;background:var(--goldl);border:1px solid #ecd39d;border-radius:10px;padding:6px 10px;text-decoration:none}.hwm{margin-top:6px;background:var(--gl);border-radius:8px;padding:6px 9px;font-size:14px}.hwm.tc{background:#fff;border:1px solid var(--g2)}.hwf{margin-top:9px}.hwf textarea{width:100%;font:inherit;font-size:15px;border:1.5px solid var(--g2);border-radius:12px;padding:9px}.hwf>button{width:100%;margin-top:6px;font:inherit;font-weight:800;font-size:15px;border:0;border-radius:12px;background:var(--g);color:#fff;padding:11px;cursor:pointer}.hww{display:flex;gap:16px;font-size:14.5px;margin-bottom:6px}
 </style></head>
 <body><div class="wrap" id="app"></div>
 <script>
@@ -223,6 +224,24 @@ function render(){
     setTimeout(loadNp, 0);
     h += '</div>';
   }
+  // 과제 (중등, 2026-11-30 원장: 학생·학부모 같은 방) — 학부모 「확인했어요」, 학생 「다 했어요」, 답장·질문
+  if (k.hw && k.hw.length) {
+    h += '<div class="card"><div class="h">과제' + (k.hw.length > 1 ? '<button class="more" data-t="hw">' + (OPEN.hw ? '접기' : '지난 과제 ' + (k.hw.length - 1)) + '</button>' : '') + '</div>';
+    (OPEN.hw ? k.hw : k.hw.slice(0, 1)).forEach(function(w, i){
+      h += (i ? '<div style="border-top:1px dashed var(--line);margin:12px 0"></div>' : '') +
+        '<div class="tiny" style="display:flex;justify-content:space-between;gap:8px"><span>' + md(w.d) + ' · ' + esc(w.who) + ' 선생님</span><span>' + (w.due ? '다음 수업 ' + esc(w.due) : '') + '</span></div>' +
+        '<div class="fb" style="margin-top:4px">' + esc(w.text) + '</div>' +
+        (w.paperUrl ? '<a class="hwp" href="' + esc(w.paperUrl) + '" target="_blank" rel="noopener">📄 ' + esc(w.paper || '시험지 보기') + '</a>' : '') +
+        '<div class="hwb"><button data-hw="p" data-id="' + esc(w.id) + '" class="' + (w.pOk ? 'on' : '') + '">' + (w.pOk ? '✓ 학부모 확인' : '학부모 확인했어요') + '</button>' +
+        '<button data-hw="s" data-id="' + esc(w.id) + '" class="' + (w.sOk ? 'on' : '') + '">' + (w.sOk ? '✓ 학생 다 했어요' : '학생 다 했어요') + '</button>' +
+        '<button data-hw="m" data-id="' + esc(w.id) + '" class="ln">답장·질문</button></div>' +
+        (w.msgs || []).map(function(m){ return '<div class="hwm' + (m.tc ? ' tc' : '') + '"><b>' + esc(m.tc ? m.w + ' 선생님' : m.w) + '</b> ' + esc(m.x) + '</div>'; }).join('') +
+        (OPEN['hm' + w.id] ? '<div class="hwf"><div class="hww"><label><input type="radio" name="hww" value="학부모" checked> 학부모</label><label><input type="radio" name="hww" value="학생"> 학생</label></div>' +
+          '<textarea id="hwTx" rows="2" maxlength="300" placeholder="선생님께 남길 말 (예: 7번 풀이가 잘 이해가 안 돼요)"></textarea>' +
+          '<button id="hwGo" data-id="' + esc(w.id) + '">선생님께 보내기</button><div class="err" id="hwEr"></div></div>' : '');
+    });
+    h += '</div>';
+  }
   // 칭찬 도장 (한 줄 → 누르면 도장판)
   var inBoard = k.total % b, nBoard = Math.floor(k.total / b) + 1;
   var gotGifts = (k.gifts || []).filter(function(g){ return g.state === '완료'; });
@@ -276,6 +295,23 @@ function render(){
   fbDrawAll();
   [].forEach.call(document.querySelectorAll('.sib button'), function(x){ x.onclick = function(){ CUR = +x.getAttribute('data-i'); OPEN = {}; render(); }; });
   [].forEach.call(document.querySelectorAll('[data-t]'), function(x){ x.onclick = function(){ var t = x.getAttribute('data-t'); OPEN[t] = !OPEN[t]; render(); }; });
+  [].forEach.call(document.querySelectorAll('[data-hw]'), function(x){ x.onclick = function(){
+    var id = x.getAttribute('data-id'), w = x.getAttribute('data-hw');
+    if (w === 'm') { OPEN['hm' + id] = !OPEN['hm' + id]; render(); if ($('hwTx')) $('hwTx').focus(); return; }
+    if (x.className === 'on') return;
+    x.disabled = true;
+    google.script.run.withSuccessHandler(function(list){ D.kids[CUR].hw = list; render(); })
+      .withFailureHandler(function(e){ x.disabled = false; alert((e && e.message) || '잠시 후 다시 해 주세요.'); })
+      .roomHw(TOKEN, PW, k.name, id, w, '', '');
+  }; });
+  if ($('hwGo')) $('hwGo').onclick = function(){
+    var b = $('hwGo'), t = $('hwTx').value.trim(), who = (document.querySelector('input[name=hww]:checked') || {}).value || '학부모';
+    if (!t) { $('hwEr').textContent = '내용을 적어 주세요.'; return; }
+    b.disabled = true; b.textContent = '보내는 중…';
+    google.script.run.withSuccessHandler(function(list){ D.kids[CUR].hw = list; OPEN['hm' + b.getAttribute('data-id')] = false; render(); })
+      .withFailureHandler(function(e){ b.disabled = false; b.textContent = '선생님께 보내기'; $('hwEr').textContent = (e && e.message) || '잠시 후 다시 해 주세요.'; })
+      .roomHw(TOKEN, PW, k.name, b.getAttribute('data-id'), 'm', who, t);
+  };
   $('askBtn').onclick = function(ev){ ev.preventDefault(); OPEN.ask = !OPEN.ask; render(); if (OPEN.ask) $('askTx').focus(); };
   if ($('askGo')) $('askGo').onclick = function(){
     var t = $('askTx').value.trim(), b = $('askGo');
