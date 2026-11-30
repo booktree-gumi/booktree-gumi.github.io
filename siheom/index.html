@@ -399,7 +399,7 @@
   var K = window.__siheomKey;
   if (!K) { msg('주소를 다시 확인해 주세요. 원장님께 받은 시험지 만들기 주소로 열어 주세요.'); return; }
   try {
-    var buf = new Uint8Array(await (await fetch('data.bin?v=38133d753e')).arrayBuffer());
+    var buf = new Uint8Array(await (await fetch('data.bin?v=a32c60e4b9')).arrayBuffer());
     var key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode(K)), 'AES-GCM', false, ['decrypt']);
     var gz;
     try { gz = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12)); }
