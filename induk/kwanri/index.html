@@ -1082,7 +1082,7 @@ function csView(){
   const isPast = r => r.done && (r.mode === '전화' || r.date < T);
   const past = CS.filter(isPast).length;
   const key = r => r.mode === '방문' ? r.date + ' ' + r.time.padStart(5,'0') : '0';
-  const list = (PAST ? CS : CS.filter(r => !isPast(r))).slice().sort((a,b) => ((b.row || 0) - (a.row || 0)));
+  const list = (PAST ? CS : CS.filter(r => !isPast(r))).slice().sort((a,b) => newer(a, b));
   const box = $('list'); box.innerHTML = '';
   box.appendChild(el('div',{cls:'card'}, el('div',{cls:'sec'},'입학 상담 신청 페이지'), el('p',{cls:'help'},'처음 문의하는 학부모님이 방문·전화 상담을 신청하는 페이지입니다. 블로그·인스타·문의 답장에 붙여넣을 링크를 복사할 수 있고, 들어온 신청은 아래에 쌓입니다.'),
     el('div',{cls:'acts'}, el('button',{cls:'btn pri', on:{click:() => copy('https://script.google.com/macros/s/AKfycbz8_D5Gf0hjcqRxOSQcQhHK7wLICNepoOCzxdpnQKpxx5zMMfx_hnKgm1e7iCsAZ7phPw/exec?p=consult')}}, '링크 복사'))));
@@ -1198,9 +1198,9 @@ function render(){
   let list, past = 0;
   const td = new Date(); const TODAY = td.getFullYear() + '-' + pad(td.getMonth()+1) + '-' + pad(td.getDate());
   const cut = arr => { past = arr.filter(r => r.date < TODAY).length; return PAST ? arr : arr.filter(r => r.date >= TODAY); };
-  if (TAB === 'wait') list = ROWS.filter(r => r.type === '보강' && !r.done).sort((a,b) => ((b.row || 0) - (a.row || 0)));
-  else if (TAB === 'done') list = cut(ROWS.filter(r => r.type === '보강' && r.done)).sort((a,b) => ((b.row || 0) - (a.row || 0)));
-  else list = cut(ROWS.filter(r => r.type === '결석')).sort((a,b) => ((b.row || 0) - (a.row || 0)));
+  if (TAB === 'wait') list = ROWS.filter(r => r.type === '보강' && !r.done).sort((a,b) => newer(a, b));
+  else if (TAB === 'done') list = cut(ROWS.filter(r => r.type === '보강' && r.done)).sort((a,b) => newer(a, b));
+  else list = cut(ROWS.filter(r => r.type === '결석')).sort((a,b) => newer(a, b));
   const box = $('list'); box.innerHTML = '';
   if (!list.length) box.appendChild(el('div',{cls:'empty'}, TAB === 'wait' ? '처리할 보강 신청이 없습니다.' : '예정된 내역이 없습니다.'));
   if (TAB === 'wait' || TAB === 'ab') box.prepend(addRecBar());
@@ -1273,6 +1273,17 @@ function tcCard(r){
   card.appendChild(el('div',{cls:'acts'}, delBtn(r)));
   return card;
 }
+// 학부모 신청 목록: 접수 시각이 최근인 것이 맨 위 (2026-11-30 원장)
+const subAt = r => {
+  if (typeof r.ts === 'number') return r.ts;
+  const t = String(r.ts || '');
+  let m = t.match(/^(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})/);
+  if (m) { const now = new Date(); let y = now.getFullYear(); if (+m[1] > now.getMonth() + 2) y--; return new Date(y, m[1] - 1, m[2], m[3], m[4]).getTime(); }
+  m = t.match(/^(\d{1,2}):(\d{2})/);
+  if (m && /^\d{4}-\d{2}-\d{2}$/.test(r.d || '')) { const p = r.d.split('-'); return new Date(p[0], p[1] - 1, p[2], m[1], m[2]).getTime(); }
+  return 0;
+};
+const newer = (a, b) => (subAt(b) - subAt(a)) || ((b.row || 0) - (a.row || 0));
 const recentFirst = (a,b,k) => (a.done - b.done) || (a.done ? k(b).localeCompare(k(a)) || (b.row - a.row) : k(a).localeCompare(k(b)));
 function tcView(){
   const td = new Date(); const T = td.getFullYear() + '-' + pad(td.getMonth()+1) + '-' + pad(td.getDate());
@@ -1280,7 +1291,7 @@ function tcView(){
   const all = ROWS.filter(r => r.type === '시간변경');
   const isPast = r => r.done && last(r) < T;
   const past = all.filter(isPast).length;
-  const list = all.filter(r => PAST || !isPast(r)).sort((a,b) => (b.row - a.row)); // 2026-11-30 원장: 최근 신청이 맨 위
+  const list = all.filter(r => PAST || !isPast(r)).sort((a,b) => newer(a, b)); // 2026-11-30 원장: 최근 신청이 맨 위
   const box = $('list'); box.innerHTML = '';
   box.appendChild(el('p',{cls:'help', style:'margin:0 4px 12px'}, '학부모님이 신청한 수업 시간 변경입니다. 이번만 변경은 고른 날짜만, 정규 시간 변경은 시작일부터 매주 바뀝니다. 확정하면 월별 달력에도 표시됩니다.'));
   if (!list.length) box.appendChild(el('div',{cls:'empty'}, '들어온 시간 변경 신청이 없습니다.'));
@@ -1561,7 +1572,7 @@ function carView(){
   const isPast = r => r.done && r.date < T;
   const past = CAR.rows.filter(isPast).length;
   const U = r => r.kind === '차를 놓쳤어요' ? 1 : 0;
-  const list = CAR.rows.filter(r => PAST || !isPast(r)).sort((a,b) => ((b.row || 0) - (a.row || 0)));
+  const list = CAR.rows.filter(r => PAST || !isPast(r)).sort((a,b) => newer(a, b));
   box.appendChild(el('p',{cls:'help', style:'margin:0 4px 12px'}, '학부모님이 보낸 차량 변경입니다. 학부모님께는 도우미 선생님 번호로 직접 연락하시라고 안내하고, 원장님께는 알림톡이 갑니다. 확인하셨으면 확인에 체크해 주세요.'));
 
   if (!list.length) box.appendChild(el('div',{cls:'empty'}, '들어온 차량 변경이 없습니다.'));
