@@ -500,7 +500,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chPo
 const ST_TAB = 'sp';
 /* ===== 칭찬 도장 주기 (원장·선생님 화면 공통, 2026-11-22) =====
  * 오늘 수업일지 명단 → 아이 옆 버튼 한 번(긴 글쓰기 +2 · 상장 인증 +3 · 포트폴리오 완성 +3). 다시 누르면 취소.
- * 등원 +1은 매일 밤 9시에 저절로. 기록은 관리 시트 '칭찬도장' */
+ * 등원 자동 도장은 끔(2026-11-30). 기록은 관리 시트 '칭찬도장' */
 let ST = null, ST_Q = '', ST_BUSY = {};
 function stLoad(){ google.script.run.withSuccessHandler(r => { ST = r; if (TAB === ST_TAB) render(); }).withFailureHandler(e => { ST = { err: (e && e.message) || '불러오지 못했습니다.' }; if (TAB === ST_TAB) render(); }).stampToday(KEY); }
 function stWho(){ try { return (typeof CH_ME !== 'undefined' && CH_ME) || ''; } catch (e) { return ''; } }
@@ -563,7 +563,7 @@ function stView(){
   q.addEventListener('compositionend', () => { ST_Q = q.value.trim(); showHits(); });
   showHits();
   box.appendChild(el('div',{cls:'card'}, el('div',{cls:'sec'}, '칭찬 도장'),
-    el('p',{cls:'help', style:'margin:0 0 8px'}, '자주 쓰는 도장은 바로 누르고, 나머지는 「더 보기」에서 고르면 도장이 쌓이고 학부모님 「우리 아이 방」에 바로 보여요. 잘못 눌렀으면 같은 것을 한 번 더 누르면 취소돼요. 등원 도장은 밤 9시에 저절로 찍혀요.'),
+    el('p',{cls:'help', style:'margin:0 0 8px'}, '자주 쓰는 도장은 바로 누르고, 나머지는 「더 보기」에서 고르면 도장이 쌓이고 학부모님 「우리 아이 방」에 바로 보여요. 잘못 눌렀으면 같은 것을 한 번 더 누르면 취소돼요.'),
     q, found));
   if (!ST.groups.length) { box.appendChild(el('div',{cls:'empty'}, (ST.label || '오늘') + ' 수업일지 탭이 아직 없어요. 위에서 이름으로 찾아 주세요.')); return; }
   ST.groups.forEach(g => {
