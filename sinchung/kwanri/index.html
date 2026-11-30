@@ -1006,6 +1006,53 @@ function counts(){
     car: CAR ? CAR.rows.filter(r => !r.done).length : 0,
   };
 }
+// ── 전화·문자로 받은 보강·결석 직접 넣기 (2026-11-30 원장) ──
+let ADD_OPEN = false, ADD = { type:'보강', mode:'직접', len:'', send:false };
+function addRecBar(){
+  const wrap = el('div',{cls:'card', style:'padding:10px 12px'});
+  const head = el('button',{cls:'btn' + (ADD_OPEN ? ' ghost' : ''), style:'width:100%', on:{click:() => { ADD_OPEN = !ADD_OPEN; render(); }}}, ADD_OPEN ? '닫기' : '＋ 전화·문자로 받은 보강·결석 직접 넣기');
+  wrap.appendChild(head);
+  if (ADD_OPEN) wrap.appendChild(addRecForm());
+  return wrap;
+}
+function addRecForm(){
+  const f = el('div',{style:'margin-top:10px;display:grid;gap:8px'});
+  const seg = (k, vals) => el('div',{cls:'chips'}, ...vals.map(v => el('button',{cls:'chip', style: ADD[k] === v ? 'background:var(--green);color:#fff;border-color:var(--green)' : '', on:{click:() => { ADD[k] = v; render(); }}}, v)));
+  const inp = (k, ph, type) => { const i = el('input',{type: type || 'text', placeholder: ph, style:'font:inherit;padding:9px;border:1px solid #ddd;border-radius:10px;width:100%;box-sizing:border-box'}); i.value = ADD[k] || ''; i.oninput = () => { ADD[k] = i.value; }; return i; };
+  const sel = (k, opts, ph) => { const s = el('select',{style:'font:inherit;padding:9px;border:1px solid #ddd;border-radius:10px;width:100%'}, el('option',{value:''}, ph), ...opts.map(o => el('option',{value:o}, o))); s.value = ADD[k] || ''; s.onchange = () => { ADD[k] = s.value; if (k === 'stop') { ADD.time = ''; render(); } }; return s; };
+  const lab = t => el('div',{style:'font-size:13px;color:#666;font-weight:700'}, t);
+  f.appendChild(seg('type', ['보강','결석']));
+  f.appendChild(lab('학생 이름')); f.appendChild(inp('name', '예) 김하늘'));
+  f.appendChild(lab('날짜')); f.appendChild(inp('date', '', 'date'));
+  if (ADD.type === '보강') {
+    f.appendChild(lab('등원')); f.appendChild(seg('mode', ['직접','차량']));
+    if (ADD.mode === '차량') {
+      f.appendChild(sel('stop', DATA.stops || Object.keys(DATA.map || {}), '정류장 고르기'));
+      const ts = ((DATA.map || {})[ADD.stop] || []).map(o => o.t);
+      f.appendChild(sel('time', ts, ADD.stop ? '탑승 시간 고르기' : '정류장을 먼저 골라 주세요'));
+    } else {
+      f.appendChild(sel('time', DATA.starts || [], '수업 시간 고르기'));
+    }
+    f.appendChild(lab('하원 (차량 탈 때만)')); f.appendChild(sel('drop', DATA.drops || [], '직접 하원'));
+    f.appendChild(el('label',{style:'display:flex;gap:6px;align-items:center;font-size:14px'}, (() => { const c = el('input',{type:'checkbox'}); c.checked = ADD.len === '연강'; c.onchange = () => { ADD.len = c.checked ? '연강' : ''; }; return c; })(), '연강 90분'));
+  } else {
+    f.appendChild(lab('사유')); f.appendChild(sel('reason', DATA.reasons || [], '사유 고르기 (안 골라도 됨)'));
+  }
+  f.appendChild(lab('메모 (선택)')); f.appendChild(inp('memo', '예) 어머님 전화로 요청'));
+  f.appendChild(lab('학부모 연락처 (선택)')); f.appendChild(inp('phone', '010-0000-0000', 'tel'));
+  if (ADD.type === '보강') f.appendChild(el('label',{style:'display:flex;gap:6px;align-items:center;font-size:14px'}, (() => { const c = el('input',{type:'checkbox'}); c.checked = !!ADD.send; c.onchange = () => { ADD.send = c.checked; }; return c; })(), '학부모님께 보강 확정 알림톡도 보내기 (연락처 있을 때)'));
+  const go = el('button',{cls:'btn', on:{click:() => {
+    go.disabled = true; go.textContent = '넣는 중…';
+    google.script.run.withSuccessHandler(r => {
+      ROWS.push(r); admSave(); const s = ADD.type; ADD = { type:s, mode:'직접', len:'', send:false }; ADD_OPEN = false;
+      toast(r.sent === 'ok' ? '넣고 알림톡도 보냈습니다' : r.sent && r.sent !== 'off' ? '넣었습니다 (알림톡 실패: ' + r.sent + ')' : '넣었습니다. 일정 달력에도 올라갔어요', 2800); render();
+    }).withFailureHandler(e => { go.disabled = false; go.textContent = '넣기'; toast((e && e.message) || '넣지 못했습니다.', 3000); })
+      .adminAddRec(KEY, ADD);
+  }}}, '넣기');
+  f.appendChild(go);
+  f.appendChild(el('p',{cls:'help', style:'margin:0'}, ADD.type === '보강' ? '보강은 바로 「확정·안내 완료」로 들어가고 일정 달력에 보입니다. 지난 날짜도 넣을 수 있어요.' : '결석은 바로 확인 처리되고 일정 달력에 보입니다. 학부모님께 알림톡은 가지 않아요.'));
+  return f;
+}
 function render(){
   const c = counts();
   document.querySelectorAll('.tab').forEach(t => {
@@ -1024,7 +1071,7 @@ function render(){
   if (TAB === 'cl') return closeView();
   if (TAB === 'wk') return wkView();
   if (TAB === 'cs') return csView();
-  if (TAB === 'mo') return moView();
+  if (TAB === 'mo') { moView(); $('list').prepend(addRecBar()); return; }
   if (TAB === 'tc') return tcView();
   if (TAB === 'car') return carView();
   let list, past = 0;
@@ -1035,6 +1082,7 @@ function render(){
   else list = cut(ROWS.filter(r => r.type === '결석')).sort((a,b) => recentFirst(a, b, r => r.date));
   const box = $('list'); box.innerHTML = '';
   if (!list.length) box.appendChild(el('div',{cls:'empty'}, TAB === 'wait' ? '처리할 보강 신청이 없습니다.' : '예정된 내역이 없습니다.'));
+  if (TAB === 'wait' || TAB === 'ab') box.prepend(addRecBar());
   list.forEach(r => box.appendChild(r.type === '보강' ? mkCard(r) : abCard(r)));
   if (TAB !== 'wait' && past) box.appendChild(el('div',{cls:'acts', style:'justify-content:center;margin:8px 0 24px'},
     el('button',{cls:'btn ghost', on:{click:() => { PAST = !PAST; render(); }}}, PAST ? '지난 내역 숨기기' : `지난 내역 보기 (${past}건)`)));
