@@ -382,8 +382,10 @@
       return function(){
         var args = Array.prototype.slice.call(arguments), body = JSON.stringify({ k: K, fn: k, args: args });
         // 잠깐 끊겨 서버에 닿지 못했을 때(Failed to fetch)만 2초 뒤 한 번 더
-        var go = function(){ return fetch(API, { method: 'POST', body: body }); };
-        go().catch(function(e){ if (!(e instanceof TypeError)) throw e; return new Promise(function(r){ setTimeout(r, 2000); }).then(go); })
+        // 구글 서버가 가끔 멈춤 → 15초 안에 답이 없으면 끊고 한 번 더
+        var go = function(){ var c = new AbortController(), t = setTimeout(function(){ c.abort(); }, 15000);
+          return fetch(API, { method: 'POST', body: body, signal: c.signal }).finally(function(){ clearTimeout(t); }); };
+        go().catch(function(e){ if (!(e instanceof TypeError) && !(e && e.name === 'AbortError')) throw e; return new Promise(function(r){ setTimeout(r, 500); }).then(go); })
           .then(function(r){ return r.json(); })
           .then(function(j){ if (!j || !j.ok) throw new Error((j && j.error) || '잠시 후 다시 해 주세요.'); ok && ok(j.res); })
           .catch(function(e){ no && no(e); });
@@ -399,7 +401,7 @@
   var K = window.__siheomKey;
   if (!K) { msg('주소를 다시 확인해 주세요. 원장님께 받은 시험지 만들기 주소로 열어 주세요.'); return; }
   try {
-    var buf = new Uint8Array(await (await fetch('../data.bin?v=d773248526')).arrayBuffer());
+    var buf = new Uint8Array(await (await fetch('../data.bin?v=eb2915bc3e')).arrayBuffer());
     var key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode(K)), 'AES-GCM', false, ['decrypt']);
     var gz;
     try { gz = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12)); }
