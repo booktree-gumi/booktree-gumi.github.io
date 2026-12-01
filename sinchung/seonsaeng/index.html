@@ -939,7 +939,8 @@ function paintWrite(){
   if(!D) return h;
   if(D.error) return h + `<p class="hint" style="color:#c0392b">${esc(D.error)}</p>`;
   if(D.src === '확정 시간표') h += `<p class="hint" style="margin:0 0 6px">아직 이날 수업일지가 없어서 ${dd.getMonth()+1}월 확정 시간표(${DOW[dd.getDay()]}요일)로 보여 드려요.</p>`;
-  if(!D.tpl) h += '<div class="hwNote">과제 알림톡은 카카오 심사 중이에요. 지금 보내면 「우리 아이 방」에만 올라가고, 통과되면 알림톡도 같이 가요.</div>';
+  if(D.tpl) LSS('hwTplOk', 1);
+  if(!D.tpl && !LSG('hwTplOk', 0)) h += '<div class="hwNote">과제 알림톡은 카카오 심사 중이에요. 지금 보내면 「우리 아이 방」에만 올라가고, 통과되면 알림톡도 같이 가요.</div>';
   const shown = new Set();
   (D.groups||[]).forEach(g=>{ h += `<div class="hwCls"><span>${esc(D.label)} ${esc(g.time)}</span></div>`; g.names.forEach(n=>{ shown.add(n); h += kidCard(n); }); });
   if(!(D.groups||[]).length) h += `<p class="hint">${esc(D.label)} 수업에 중등 학생이 없어요. 아래에서 학생을 더해 주세요.</p>`;
@@ -959,7 +960,8 @@ function paintSt(){
   let h = `<div class="opt" style="margin:0 0 8px"><select id="hwDays">${[[1,'오늘'],[7,'최근 7일'],[30,'최근 30일']].map(([v,t])=>`<option value="${v}"${v===DAYS?' selected':''}>${t}</option>`).join('')}</select></div>
     <div class="sum"><div><b>${td.length}</b>오늘 보냄</div><div><b>${td.filter(r=>r.pOk||r.pSeen).length}</b>학부모 확인</div><div><b>${td.filter(r=>r.sOk).length}</b>학생 다 함</div><div class="w"><b>${ST.missing.length}</b>아직 안 씀</div></div>`;
   if(ST.missing.length) h += `<div class="miss">오늘 수업했는데 과제를 안 쓴 학생: ${ST.missing.map(esc).join(', ')}</div>`;
-  if(!ST.tpl) h += '<div class="hwNote">과제 알림톡 심사 중 — 지금은 아이 방에만 올라가요.</div>';
+  if(ST.tpl) LSS('hwTplOk', 1);
+  if(!ST.tpl && !LSG('hwTplOk', 0)) h += '<div class="hwNote">과제 알림톡 심사 중 — 지금은 아이 방에만 올라가요.</div>';
   if(!ST.rows.length) h += '<p class="hint">아직 보낸 과제가 없어요.</p>';
   ST.rows.forEach(r=>{
     // 카카오는 읽었는지 알려 주지 않음 → 도착(솔라피) · 열어 봄(아이 방 접속) · 확인(버튼)
