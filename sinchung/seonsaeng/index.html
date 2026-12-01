@@ -288,6 +288,7 @@
     <button class="tab" data-t="ch">알림</button>
     <button class="tab" data-t="mo">일정 달력</button>
     <button class="tab" data-t="cs">정기상담</button>
+    <button class="tab" data-t="hw">오늘 과제</button>
   </div>
   <div id="list"></div>
 </div>
@@ -720,13 +721,361 @@ function rcTyping(){ const a = document.activeElement; return !!(a && /^(TEXTARE
 setTimeout(() => { if (!RCT) rctLoad(); }, 2500);
 
 
+/* ===== 오늘 과제 (중등) — 2026-12-01 시험지 만들기에서 옮겨 옴 ===== */
+// ── 오늘 과제 (2026-11-30 원장: 중등만 · 과제만, 단톡방 대신) ──
+// 선생님이 여기서 쓰면 → 학원 프로그램(보강·결석)으로 넘겨 학부모·학생 알림톡 + 「우리 아이 방」 과제 칸.
+// 학부모 「확인했어요」, 학생 「다 했어요」, 답장·질문은 아이 방에서 → 「과제 현황」에 보임.
+(function(){
+window.__HW = { u: DATA.execUrl, k: KEY }; // 선생님 화면: 학원 프로그램에 선생님 열쇠로 바로
+try{ if(!localStorage.getItem('hwTeacher') && typeof CH_ME !== 'undefined' && CH_ME && CH_ME !== '원장') localStorage.setItem('hwTeacher', JSON.stringify(CH_ME)); }catch(e){}
+const WEB = typeof google!=='undefined' && google.script && google.script.run;
+const viaProxy = (fn,...a) => new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(e=>no(e&&e.message||'학원 프로그램과 연결하지 못했어요. 잠시 후 다시 해 주세요.'))[fn](...a));
+// 깃허브판(2026-12-01 원장 "이름 불러오는 게 왜 이리 오래"): 시험지 서버를 거치지 않고 학원 프로그램에 바로 (주소·열쇠는 잠근 문제 은행 안에 있음)
+const DIRECT = {hwKidsW:'hwKids', hwSendW:'hwSend', hwStatusW:'hwStatus', hwEditW:'hwEdit', hwDeleteW:'hwDelete', hwReplyW:'hwReply'};
+const call = (fn,...a) => {
+  const H = window.__HW;
+  if(!H || !DIRECT[fn]) return viaProxy(fn,...a);
+  const body = JSON.stringify({fn: DIRECT[fn], args: [H.k].concat(a)});
+  // 구글 서버가 가끔 첫 요청에서 멈춤 → 8초(보내기는 20초) 안에 답이 없으면 끊고 한 번 더
+  const lim = fn === 'hwSendW' ? 20000 : (a[1] === true ? 90000 : 8000); // 2주 명단(뒤에서)은 오래 기다림
+  const go = () => { const c = new AbortController(); const t = setTimeout(() => c.abort(), lim);
+    return fetch(H.u, {method:'POST', body, signal: c.signal}).finally(() => clearTimeout(t)); };
+  return go().catch(e => { if(!(e instanceof TypeError) && !(e && e.name === 'AbortError')) throw e; return new Promise(r=>setTimeout(r,500)).then(go); })
+    .then(r => r.json())
+    .then(j => { if(!j || !j.ok) throw (j && j.error) || '학원 프로그램 오류'; return j.res; })
+    .catch(e => { throw (typeof e === 'string' ? e : '학원 프로그램과 연결하지 못했어요. 잠시 후 다시 해 주세요.'); });
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LSG = (k,d) => { try{ const v = localStorage.getItem(k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } };
+const LSS = (k,v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+const DOW = '일월화수목금토';
+const dl = d => (d.getMonth()+1)+'/'+d.getDate()+'('+DOW[d.getDay()]+')';
+const md = s => { const m = String(s||'').match(/(\d{4})-(\d{1,2})-(\d{1,2})/); return m ? (+m[2])+'/'+(+m[3]) : s; };
+const PH0 = ['풀고 매긴 후 풀이까지 해 오기','틀린 문제 다시 풀어 오기','프린트물 외워 오기','개념 다시 정리하기','교과서 본문 다시 읽기','파이팅!'];
+
+let D = null, ST = null, SUB = 'write', BUSY = false, DAYS = 7;
+let DR = {};          // 쓰는 중 {이름: {text, due, toStu, stuPhone, paper, paperUrl}}
+let EXTRA = [];       // 명단에 없는데 더한 학생
+const today = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+// 고른 수업 날짜 (2026-12-01 원장: ◀ ▶ 로 지난 날·내일 학생도 불러와 과제 넣기)
+let DAY = today();
+const ymdOf = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dOf = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const drKey = () => 'hwDraft_' + DAY;
+const keep = () => LSS(drKey(), {DR, EXTRA});
+const loadDraft = () => { DR = {}; EXTRA = []; const o = LSG(drKey(), null); if(o){ DR = o.DR||{}; EXTRA = o.EXTRA||[]; } };
+loadDraft();
+const kcKey = () => 'hwKC_' + DAY;
+
+// ── 화면 자리 ──
+const css = document.createElement('style');
+css.textContent = `
+body.hwmode main.preview{display:none!important}
+body.hwmode .app{grid-template-columns:minmax(0,640px)!important;justify-content:center}
+body.hwmode aside.panel{max-width:none;width:auto;height:auto;position:static}
+/* 노트북·컴퓨터(넓은 화면): 오늘 과제는 넓고 글씨 크게 (2026-11-30 원장 "화면이 작아") */
+@media (min-width:900px){
+  body.hwmode .app{grid-template-columns:minmax(0,1040px)!important}
+  body.hwmode aside.panel{zoom:1.3;border-right:0}
+}
+#hwPanel{font-size:15px}
+#hwPanel .hwDay{display:flex;align-items:center;gap:8px;margin:4px 0 10px;padding:8px 10px;border:1.5px solid var(--green);border-radius:12px;background:var(--green-soft)}
+#hwPanel .hwDay b{font-size:18px;color:var(--green);min-width:6.5em;text-align:center}
+#hwPanel .hwDay span{font-size:12px;color:var(--sub)}
+#hwPanel .hwDay button{font:inherit;font-size:16px;font-weight:700;width:40px;height:36px;border:1px solid var(--green);border-radius:9px;background:#fff;color:var(--green);cursor:pointer}
+#hwPanel .hwDay button.t{width:auto;padding:0 10px;font-size:13px}
+#hwPanel .hwDay input[type=date]{margin-left:auto;font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:#fff}
+#hwPanel .hwTop{display:flex;gap:6px;align-items:center;margin:0 0 8px}
+#hwPanel .hwTop input{flex:1;min-width:0;font:inherit;font-size:13.5px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+#hwPanel .hwSub{display:flex;gap:6px;margin:0 0 10px}
+#hwPanel .hwSub button{font:inherit;font-size:13px;padding:5px 12px;border-radius:15px;border:1px solid var(--line);background:#fff;color:var(--sub);cursor:pointer}
+#hwPanel .hwSub button.on{border-color:var(--green);color:var(--green);font-weight:700;background:var(--green-soft)}
+#hwPanel .hwNote{font-size:12.5px;color:#8a5a00;background:#fbf1dc;border:1px solid #f0d9a8;border-radius:8px;padding:6px 9px;margin:0 0 10px}
+#hwPanel .hwCls{font-size:12.5px;font-weight:700;color:var(--green);margin:12px 0 6px;display:flex;justify-content:space-between;align-items:center}
+#hwPanel .hwKid{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;background:#fff}
+#hwPanel .hwKid .nm{display:flex;justify-content:space-between;align-items:center;font-weight:700;gap:6px}
+#hwPanel .hwKid .nm em{font-style:normal;font-weight:400;font-size:12px;color:var(--sub)}
+#hwPanel textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13.5px;line-height:1.5;border:1px solid var(--line);border-radius:8px;padding:7px 8px;margin-top:6px;resize:vertical;min-height:56px;background:var(--soft)}
+#hwPanel textarea:focus{outline:2px solid var(--green-soft);border-color:var(--green);background:#fff}
+#hwPanel .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+#hwPanel .chips button{font:inherit;font-size:11.5px;border:1px solid var(--line);border-radius:12px;padding:2px 8px;color:var(--sub);background:#fff;cursor:pointer}
+#hwPanel .att{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center}
+#hwPanel .att .pp{font-size:12px;background:#fbf1dc;border:1px solid #f0d9a8;color:#8a5a00;border-radius:8px;padding:3px 8px}
+#hwPanel .att .pp b{cursor:pointer;margin-left:6px;font-weight:400}
+#hwPanel .att button{font:inherit;font-size:12px;color:var(--green);border:1px dashed var(--green);border-radius:8px;padding:3px 8px;background:#fff;cursor:pointer}
+#hwPanel .opt{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:7px;font-size:12.5px;color:var(--sub)}
+#hwPanel .opt select,#hwPanel .opt input[type=tel]{font:inherit;font-size:12.5px;padding:3px 5px;border:1px solid var(--line);border-radius:6px}
+#hwPanel .opt input[type=tel]{width:118px}
+#hwPanel .sent{font-size:11.5px;background:var(--green-soft);color:var(--green);border-radius:10px;padding:1px 8px;font-weight:700;white-space:nowrap}
+#hwPanel .done{font-size:12.5px;color:#3b4a42;background:var(--soft);border-radius:8px;padding:6px 8px;margin-top:6px;white-space:pre-wrap}
+#hwPanel .go{display:block;width:100%;font:inherit;font-weight:700;font-size:15px;border:0;border-radius:10px;padding:11px;background:var(--green);color:#fff;cursor:pointer;margin-top:10px}
+#hwPanel .go:disabled{opacity:.5;cursor:default}
+#hwPanel .add{display:flex;gap:6px;margin-top:6px}
+#hwPanel .add select{flex:1;font:inherit;font-size:13px;padding:5px;border:1px solid var(--line);border-radius:8px}
+#hwPanel .sum{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 8px}
+#hwPanel .sum div{background:var(--green-soft);border-radius:9px;padding:6px 2px;text-align:center;font-size:11px;color:var(--sub)}
+#hwPanel .sum b{display:block;font-size:17px;color:var(--green)}
+#hwPanel .sum div.w{background:#fbf1dc}#hwPanel .sum div.w b{color:#a26c10}
+#hwPanel .miss{font-size:12.5px;color:#c0392b;margin:0 0 8px}
+#hwPanel .row{border-bottom:1px solid var(--line);padding:8px 0}
+#hwPanel .row .h{display:flex;justify-content:space-between;gap:6px;font-size:12.5px}
+#hwPanel .row .h b{font-size:13.5px}
+#hwPanel .row .tx{font-size:13px;margin:3px 0;white-space:pre-wrap}
+#hwPanel .st{display:inline-block;font-size:11px;border-radius:9px;padding:1px 7px;margin:2px 3px 0 0;white-space:nowrap}
+#hwPanel .st.ok{background:var(--green-soft);color:var(--green)}#hwPanel .st.no{background:#f1f1f1;color:#888}#hwPanel .st.re{background:#fbf1dc;color:#a26c10}#hwPanel .st.bad{background:#fde8e6;color:#c0392b}
+#hwPanel .msg{font-size:12.5px;background:var(--soft);border-radius:7px;padding:4px 7px;margin-top:4px}
+#hwPanel .msg.tc{background:#fff;border:1px solid var(--green)}
+#hwPanel .lnk{font:inherit;font-size:12px;color:var(--green);background:none;border:0;padding:0 6px 0 0;cursor:pointer;text-decoration:underline}
+#hwPanel .lnk.del{color:#b04a3a}
+#hwPicker{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:60;display:flex;align-items:center;justify-content:center}
+#hwPicker .bx{background:#fff;border-radius:14px;width:min(440px,92vw);max-height:80vh;overflow:auto;padding:14px}
+#hwPicker h3{margin:0 0 8px;font-size:16px;color:var(--green)}
+#hwPicker .it{display:block;width:100%;text-align:left;font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-bottom:6px;background:#fff;cursor:pointer}
+#hwPicker .it:hover{border-color:var(--green)}
+#hwPicker .it small{display:block;color:var(--sub);font-size:11.5px}
+#hwPicker .lab{font-size:12px;color:var(--sub);margin:10px 0 5px}`;
+document.head.appendChild(css);
+
+const panel = document.createElement('div'); panel.id = 'hwPanel';
+window.hwMount = box => { box.appendChild(panel); paint(); if(!D) load(); };
+
+// ── 불러오기 ──
+async function load(){
+  if(!WEB){ panel.innerHTML = '<p class="hint">「오늘 과제」는 웹 주소(구글)에서만 돼요.</p>'; return; }
+  // 한 번에 앞뒤 2주 명단을 받아 두고(W), 날짜를 바꾸면 서버에 안 가고 바로 그림 (2026-12-01 원장 "화살표 누르니 한참")
+  { const c = LSG('hwKC_' + DAY, null); if(!D && c && c.today === today() && !c.error){ D = c; paint(); } } // 받아 둔 그날 명단부터 바로
+  BUSY = !D; paint();
+  const day = DAY;
+  // ① 그날 명단만 먼저(약 3초) ② 앞뒤 2주 명단은 뒤에서 조용히 받아 둠(화살표 즉시)
+  let fresh;
+  try{ fresh = await call('hwKidsW', day); }catch(e){ fresh = D && !D.error ? D : {error: String(e)}; }
+  if(day === DAY){ D = fresh; BUSY = false; if(!typing()) paint(); } // 쓰는 중이면 글자가 날아가지 않게 다시 그리지 않음
+  if(fresh && !fresh.error) LSS('hwKC_' + day, fresh);
+  prefetch(day);
+}
+// 앞뒤 수업일 명단을 하나씩 차례로 미리 받아 둠(다음 ▶, 전 ◀, 그다음…) — 화살표 누르면 바로
+async function prefetch(base){
+  if(WIDE_BUSY) return; WIDE_BUSY = true;
+  try{
+    const order = []; let a = base, b = base;
+    for(let i = 0; i < 4; i++){ a = stepDay(a, 1); b = stepDay(b, -1); order.push(a, b); }
+    for(const x of order){
+      const c = LSG('hwKC_' + x, null);
+      if(c && c.today === today() && !c.error) continue;
+      try{ const r = await call('hwKidsW', x); if(r && !r.error) LSS('hwKC_' + x, r); }catch(e){ break; }
+    }
+  } finally { WIDE_BUSY = false; }
+  // 오래된 쓰던 글 지우기
+  try{ Object.keys(localStorage).filter(k => /^hwKC_|^hwDraft_/.test(k) && k.slice(-10) < ymdOf(new Date(Date.now() - 14*864e5))).forEach(k => localStorage.removeItem(k)); }catch(e){}
+}
+let WIDE_BUSY = false;
+let W = null; // {today, around:{날짜:{label,src,groups}}, hw:[{n,d,at,t,p}], kids:[{name,grade,sp}]}
+// 받아 둔 것으로 그날 화면 자료 만들기
+function dayFrom(s){
+  const r = W.around[s], names = new Set(W.kids.map(k => k.name));
+  return { today: W.today, day: s, src: r.src || '수업일지', label: r.label, tpl: D ? D.tpl : (W.tpl || false),
+    groups: (r.groups || []).map(g => ({time: g.time, names: g.names.filter(n => names.has(n))})).filter(g => g.names.length),
+    kids: W.kids.map(k => { const mine = W.hw.filter(h => h.n === k.name);
+      return {name: k.name, grade: k.grade, sp: k.sp, today: mine.filter(h => h.d === s).reverse().map(h => ({at: h.at, text: h.t, paper: h.p})), last: (mine.filter(h => h.d < s).pop() || null) && {d: mine.filter(h => h.d < s).pop().d}}; }) };
+}
+// 수업 있는 날(월~금)로 한 칸씩
+function stepDay(s, dir){ const d = dOf(s); do { d.setDate(d.getDate() + dir); } while(d.getDay() === 0 || d.getDay() === 6); return ymdOf(d); }
+function goDay(s){
+  if(s === DAY) return; DAY = s; loadDraft();
+  const c = LSG('hwKC_' + s, null);
+  if(c && c.today === today() && !c.error){ D = c; BUSY = false; paint(); prefetch(s); return; } // 미리 받아 둔 날: 바로
+  D = null; load();
+}
+const typing = () => { const a = document.activeElement; return !!(a && panel.contains(a) && /^(TEXTAREA|INPUT)$/.test(a.tagName)); };
+// 화면을 열 때 미리 받아 두기 (한 번이라도 「오늘 과제」를 쓴 기기만)
+setTimeout(() => { if(WEB && !D && LSG('hwTeacher','')) load(); }, 1500);
+async function loadSt(){
+  // 전에 본 현황부터 바로, 새 현황은 뒤에서
+  const ck = LSG('hwStCache', null);
+  if(!ST && ck && ck.days === DAYS) { ST = ck.st; paint(); }
+  try{ ST = await call('hwStatusW', DAYS); LSS('hwStCache', {days: DAYS, st: ST}); }catch(e){ if(!ST || ST.error) ST = {error: String(e)}; }
+  if(!typing()) paint();
+}
+
+// ── 그리기 ──
+function paint(){
+  const me = LSG('hwTeacher','');
+  let h = `<p class="hint">중등만 · 과제만. 쓰고 「보내기」를 누르면 학부모님(원하면 학생도)께 알림톡이 가고, 「우리 아이 방」에 쌓여요.</p>
+    <div class="hwTop"><span style="font-size:13px;color:var(--sub)">보내는 선생님</span><input id="hwMe" value="${esc(me)}" placeholder="이름 (예: 수빈)" maxlength="10"></div>
+    <div class="hwSub"><button data-sub="write" class="${SUB==='write'?'on':''}">과제 쓰기</button><button data-sub="st" class="${SUB==='st'?'on':''}">과제 현황</button><button data-sub="re" title="다시 불러오기">↻</button></div>`;
+  if(!WEB){ panel.innerHTML = '<p class="hint">「오늘 과제」는 웹 주소(구글)에서만 돼요.</p>'; return; }
+  if(SUB === 'write') h += paintWrite(); else h += paintSt();
+  panel.innerHTML = h;
+  bind();
+}
+function kidOf(n){ return D && D.kids ? D.kids.find(k=>k.name===n) : null; }
+function dueOpts(sel){
+  const o = ['<option value="">다음 수업 (고르기)</option>']; const d = dOf(DAY);
+  for(let i = 1, c = 0; c < 7 && i < 10; i++){ const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()+i); if(x.getDay()===0) continue; c++; const v = dl(x); o.push(`<option${v===sel?' selected':''}>${v}</option>`); }
+  if(sel && !o.some(s=>s.includes('>'+sel+'<'))) o.push(`<option selected>${esc(sel)}</option>`);
+  return o.join('');
+}
+function kidCard(n){
+  const k = kidOf(n); if(!k) return '';
+  const r = DR[n] || {}; const phs = LSG('hwPhrases', PH0);
+  const sentToday = (k.today||[]).map(t=>`<div class="done"><span class="sent">보냄 ${esc(String(t.at).slice(11,16))}</span> ${esc(t.text)}${t.paper?`\n📄 ${esc(t.paper)}`:''}</div>`).join('');
+  return `<div class="hwKid" data-kid="${esc(n)}">
+    <div class="nm">${esc(n)} <em>${esc(k.grade)}${k.last?` · 지난 과제 ${md(k.last.d)}`:''}</em></div>
+    ${sentToday}
+    <textarea data-f="text" placeholder="${(k.today||[]).length?'과제 더 보내기 (없으면 비워 두기)':'과제 (없으면 비워 두기)'}">${esc(r.text||'')}</textarea>
+    <div class="chips">${phs.map(p=>`<button type="button" data-ph="${esc(p)}">+ ${esc(p)}</button>`).join('')}</div>
+    <div class="att">${r.paper?`<span class="pp">📄 ${esc(r.paper)}<b data-unatt title="빼기">✕</b></span>`:''}</div>
+    <div class="opt"><select data-f="due">${dueOpts(r.due||'')}</select>
+      <label><input type="checkbox" data-f="toStu" ${r.toStu!==false?'checked':''}> 학생 폰에도</label>
+      ${k.sp?`<span style="font-size:11.5px">학생 ${esc(k.sp)}</span>`:`<input type="tel" data-f="stuPhone" value="${esc(r.stuPhone||'')}" placeholder="학생 번호" title="학생 번호는 처음 한 번만 넣으면 기억해요">`}</div>
+  </div>`;
+}
+function paintWrite(){
+  const dd = dOf(DAY), isT = DAY === today(), rel = DAY < today() ? '지난 수업' : DAY > today() ? '앞으로 수업' : '오늘';
+  let h = `<div class="hwDay"><button type="button" data-day="-1" aria-label="전 수업일">◀</button><b>${dl(dd)}</b><span>${rel}</span><button type="button" data-day="1" aria-label="다음 수업일">▶</button>${isT?'':'<button type="button" data-day="0" class="t">오늘로</button>'}<input type="date" id="hwDate" value="${DAY}" aria-label="날짜 고르기"></div>`;
+  if(BUSY && !D) return h + `<p class="hint">${dl(dd)} 명단을 불러오는 중…</p>`;
+  if(!D) return h;
+  if(D.error) return h + `<p class="hint" style="color:#c0392b">${esc(D.error)}</p>`;
+  if(D.src === '확정 시간표') h += `<p class="hint" style="margin:0 0 6px">아직 이날 수업일지가 없어서 ${dd.getMonth()+1}월 확정 시간표(${DOW[dd.getDay()]}요일)로 보여 드려요.</p>`;
+  if(!D.tpl) h += '<div class="hwNote">과제 알림톡은 카카오 심사 중이에요. 지금 보내면 「우리 아이 방」에만 올라가고, 통과되면 알림톡도 같이 가요.</div>';
+  const shown = new Set();
+  (D.groups||[]).forEach(g=>{ h += `<div class="hwCls"><span>${esc(D.label)} ${esc(g.time)}</span></div>`; g.names.forEach(n=>{ shown.add(n); h += kidCard(n); }); });
+  if(!(D.groups||[]).length) h += `<p class="hint">${esc(D.label)} 수업에 중등 학생이 없어요. 아래에서 학생을 더해 주세요.</p>`;
+  const ex = EXTRA.filter(n=>!shown.has(n) && kidOf(n));
+  if(ex.length){ h += '<div class="hwCls"><span>더한 학생</span></div>'; ex.forEach(n=>{ shown.add(n); h += kidCard(n); }); }
+  const rest = (D.kids||[]).filter(k=>!shown.has(k.name));
+  if(rest.length) h += `<div class="add"><select id="hwAdd"><option value="">+ 다른 중등 학생 더하기</option>${rest.map(k=>`<option>${esc(k.name)}</option>`).join('')}</select></div>`;
+  const n = Object.keys(DR).filter(k=>DR[k] && String(DR[k].text||'').trim() && kidOf(k)).length;
+  h += `<button class="go" id="hwGo" ${n&&!BUSY?'':'disabled'}>${BUSY?'보내는 중…':n?n+'명에게 보내기':'과제를 쓰면 보낼 수 있어요'}</button>
+    <p class="hint" style="margin-top:6px">자주 쓰는 문구 바꾸기: <button class="lnk" id="hwPh">문구 고치기</button></p>`;
+  return h;
+}
+function paintSt(){
+  if(!ST) { setTimeout(loadSt, 0); return '<p class="hint">불러오는 중…</p>'; }
+  if(ST.error) return `<p class="hint" style="color:#c0392b">${esc(ST.error)}</p>`;
+  const td = ST.rows.filter(r=>r.d===ST.today);
+  let h = `<div class="opt" style="margin:0 0 8px"><select id="hwDays">${[[1,'오늘'],[7,'최근 7일'],[30,'최근 30일']].map(([v,t])=>`<option value="${v}"${v===DAYS?' selected':''}>${t}</option>`).join('')}</select></div>
+    <div class="sum"><div><b>${td.length}</b>오늘 보냄</div><div><b>${td.filter(r=>r.pOk).length}</b>학부모 확인</div><div><b>${td.filter(r=>r.sOk).length}</b>학생 다 함</div><div class="w"><b>${ST.missing.length}</b>아직 안 씀</div></div>`;
+  if(ST.missing.length) h += `<div class="miss">오늘 수업했는데 과제를 안 쓴 학생: ${ST.missing.map(esc).join(', ')}</div>`;
+  if(!ST.tpl) h += '<div class="hwNote">과제 알림톡 심사 중 — 지금은 아이 방에만 올라가요.</div>';
+  if(!ST.rows.length) h += '<p class="hint">아직 보낸 과제가 없어요.</p>';
+  ST.rows.forEach(r=>{
+    const ps = r.pOk ? '<span class="st ok">학부모 확인</span>' : /^보냄/.test(r.pSent) ? '<span class="st no">학부모 안 읽음</span>' : /^실패/.test(r.pSent) ? `<span class="st bad" title="${esc(r.pSent)}">알림톡 실패</span>` : '<span class="st no">아이 방에만</span>';
+    const ss = r.sOk ? '<span class="st ok">학생 다 함</span>' : '<span class="st no">학생 아직</span>';
+    const q = (r.msgs||[]).filter(m=>!m.tc).length;
+    h += `<div class="row" data-id="${esc(r.id)}"><div class="h"><b>${esc(r.name)}</b><span>${md(r.d)} · ${esc(r.who)}</span></div>
+      <div class="tx">${esc(r.text)}${r.paper?`\n📄 ${r.paperUrl?`<a href="${esc(r.paperUrl)}" target="_blank" rel="noopener">${esc(r.paper)}</a>`:esc(r.paper)}`:''}</div>
+      ${ps}${ss}${q?`<span class="st re">답장·질문 ${q}</span>`:''}
+      ${(r.msgs||[]).map(m=>`<div class="msg${m.tc?' tc':''}"><b>${esc(m.tc?m.w+' 선생님':m.w)}</b> ${esc(m.x)}</div>`).join('')}
+      <div style="margin-top:4px"><button class="lnk" data-rep>답장</button><button class="lnk" data-edit>고치기</button><button class="lnk del" data-del>지우기</button></div></div>`;
+  });
+  return h;
+}
+
+// ── 버튼 ──
+function bind(){
+  const me = $('hwMe'); if(me) me.oninput = () => LSS('hwTeacher', me.value.trim());
+  panel.querySelectorAll('[data-sub]').forEach(b=>b.onclick = () => { const s = b.dataset.sub; if(s==='re'){ if(SUB==='st'){ ST = null; paint(); } else { D = null; load(); } return; } SUB = s; if(s==='st') ST = null; paint(); });
+  panel.querySelectorAll('.hwKid').forEach(card=>{
+    const n = card.dataset.kid, r = () => (DR[n] = DR[n] || {toStu:true});
+    card.querySelectorAll('[data-f]').forEach(el=>{
+      const f = el.dataset.f;
+      const upd = () => { r()[f] = el.type==='checkbox' ? el.checked : el.value; keep(); if(f==='text') goLabel(); };
+      el.oninput = upd; el.onchange = upd;
+    });
+    card.querySelectorAll('[data-ph]').forEach(b=>b.onclick = () => { const ta = card.querySelector('textarea'); const t = ta.value.trim(); ta.value = t ? t.replace(/[.\s]*$/,'') + '. ' + b.dataset.ph : b.dataset.ph; r().text = ta.value; keep(); goLabel(); ta.focus(); });
+    const a = card.querySelector('[data-att]'); if(a) a.onclick = () => pickPaper(n);
+    const u = card.querySelector('[data-unatt]'); if(u) u.onclick = () => { delete r().paper; delete r().paperUrl; keep(); paint(); };
+  });
+  const add = $('hwAdd'); if(add) add.onchange = () => { if(add.value && !EXTRA.includes(add.value)) EXTRA.push(add.value); keep(); paint(); };
+  const go = $('hwGo'); if(go) go.onclick = send;
+  panel.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { const s = +b.dataset.day; goDay(s ? stepDay(DAY, s) : today()); });
+  const hd = $('hwDate'); if(hd) hd.onchange = () => { if(/^\d{4}-\d{2}-\d{2}$/.test(hd.value)) goDay(hd.value); };
+  const ph = $('hwPh'); if(ph) ph.onclick = () => { const cur = LSG('hwPhrases', PH0).join('\n'); const v = prompt('자주 쓰는 문구 (한 줄에 하나씩)', cur); if(v==null) return; const a = v.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,12); LSS('hwPhrases', a.length?a:PH0); paint(); };
+  const ds = $('hwDays'); if(ds) ds.onchange = () => { DAYS = +ds.value; ST = null; paint(); };
+  panel.querySelectorAll('.row[data-id]').forEach(row=>{
+    const id = row.dataset.id, it = ST.rows.find(r=>r.id===id);
+    row.querySelector('[data-del]').onclick = async () => { if(!confirm(`${it.name} 과제를 지울까요? (아이 방에서도 사라져요)`)) return; try{ ST = await call('hwDeleteW', id); paint(); }catch(e){ alert(e); } };
+    row.querySelector('[data-edit]').onclick = async () => { const v = prompt('과제 고치기 (알림톡은 다시 안 가요)', it.text); if(v==null || !v.trim()) return; try{ ST = await call('hwEditW', id, v); paint(); }catch(e){ alert(e); } };
+    row.querySelector('[data-rep]').onclick = async () => { const v = prompt(`${it.name}에게 답장 (아이 방에 보여요)`); if(v==null || !v.trim()) return; try{ ST = await call('hwReplyW', id, v, LSG('hwTeacher','')); paint(); }catch(e){ alert(e); } };
+  });
+}
+function goLabel(){ const g = $('hwGo'); if(!g || BUSY) return; const n = Object.keys(DR).filter(k=>DR[k] && String(DR[k].text||'').trim() && kidOf(k)).length; g.disabled = !n; g.textContent = n ? n+'명에게 보내기' : '과제를 쓰면 보낼 수 있어요'; }
+
+async function send(){
+  const me = LSG('hwTeacher','');
+  if(!me){ alert('위에 보내는 선생님 이름을 적어 주세요.'); $('hwMe') && $('hwMe').focus(); return; }
+  const items = Object.keys(DR).filter(n=>DR[n] && String(DR[n].text||'').trim() && kidOf(n)).map(n=>({name:n, text:DR[n].text, due:DR[n].due||'', toStu:DR[n].toStu!==false, stuPhone:DR[n].stuPhone||'', paper:DR[n].paper||'', paperUrl:DR[n].paperUrl||''}));
+  if(!items.length) return;
+  const bad = items.find(it=>it.stuPhone && !/^01\d{8,9}$/.test(it.stuPhone.replace(/\D/g,'')));
+  if(bad){ alert(bad.name + ' 학생 번호를 다시 확인해 주세요. (예: 010-1234-5678)'); return; }
+  if(!confirm(items.map(it=>`· ${it.name}: ${it.text.slice(0,30)}${it.text.length>30?'…':''}`).join('\n') + `\n\n${items.length}명에게 보낼까요?`)) return;
+  BUSY = true; paint();
+  try{
+    const res = await call('hwSendW', items, me, DAY);
+    const fail = (res.sent||[]).filter(s=>s.error || /^실패/.test(s.p||'') || /^실패/.test(s.s||''));
+    items.forEach(it=>{ const s = (res.sent||[]).find(x=>x.name===it.name); if(s && !s.error) delete DR[it.name]; });
+    D = res; keep();
+    LSS('hwKC_' + DAY, res); // 이날 명단도 보낸 내용으로
+    BUSY = false; paint();
+    toast(fail.length ? '보냈어요. 다만 ' + fail.map(f=>f.name + '(' + (f.error || f.p || f.s) + ')').join(', ') : res.tpl ? '보냈어요. 아이 방에도 올라갔어요.' : '아이 방에 올렸어요. (알림톡은 심사 통과 후)');
+  }catch(e){ BUSY = false; paint(); alert(e); }
+}
+function toast(t){ let el = $('hwToast'); if(!el){ el = document.createElement('div'); el.id = 'hwToast'; el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2328;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:70;max-width:90vw'; document.body.appendChild(el); } el.textContent = t; el.style.display = ''; clearTimeout(el._t); el._t = setTimeout(()=>el.style.display='none', 4500); }
+
+// ── 시험지 붙이기: 저장한 시험지 / 이 학생 오답 다시 풀기 → PDF(보기 전용 링크) ──
+async function pickPaper(name){
+  const m = document.createElement('div'); m.id = 'hwPicker';
+  m.innerHTML = '<div class="bx"><h3>시험지 붙이기 · ' + esc(name) + '</h3><p class="hint">불러오는 중…</p></div>';
+  m.onclick = e => { if(e.target === m) m.remove(); };
+  document.body.appendChild(m);
+  let ts; try{ ts = await call('myTests'); }catch(e){ m.querySelector('.bx').innerHTML = '<p class="hint">' + esc(e) + '</p>'; return; }
+  const tests = ts.tests || [], res = (ts.results || []).filter(r=>r.student===name && (r.wrong||[]).length);
+  let h = '<h3>시험지 붙이기 · ' + esc(name) + '</h3>';
+  if(res.length){ h += '<div class="lab">이 학생 오답 다시 풀기</div>' + res.slice(-8).reverse().map(r=>{ const t = tests.find(x=>x.id===r.testId); return t ? `<button class="it" data-w="${esc(r.id)}">✎ 오답 다시 풀기 · ${esc(t.name||t.title||'시험지')}<small>틀린 ${r.wrong.length}문항</small></button>` : ''; }).join(''); }
+  h += '<div class="lab">저장한 시험지 (시험지 탭에서 「저장」한 것)</div>' + (tests.length ? tests.slice(0,30).map(t=>`<button class="it" data-t="${esc(t.id)}">📄 ${esc(t.name||t.title||'시험지')}<small>${esc(t.date||'')}${t.n?' · '+t.n+'문항':''}</small></button>`).join('') : '<p class="hint">저장한 시험지가 없어요. 시험지 탭에서 만들고 「저장」을 누르면 여기 보여요.</p>');
+  h += '<button class="it" data-x style="text-align:center">닫기</button>';
+  m.querySelector('.bx').innerHTML = h;
+  m.querySelector('[data-x]').onclick = () => m.remove();
+  m.querySelectorAll('[data-t],[data-w]').forEach(b=>b.onclick = async () => {
+    b.disabled = true; b.querySelector('small').textContent = 'PDF 만드는 중… (10초쯤)';
+    try{
+      const r = b.dataset.w ? res.find(x=>x.id===b.dataset.w) : null;
+      const t = await call('myTestGet', r ? r.testId : b.dataset.t);
+      if(!t || !t.picked) throw '시험지를 찾지 못했어요.';
+      let p = t.picked, title = (t.name || t.title || '시험지').replace(/\s*\(\d{1,2}\/\d{1,2}\)\s*$/, '');
+      if(r){ const W = new Set(r.wrong.map(Number)); let k = 0; const q = {set:[], mc:[], sa:[], es:[], img:[]};
+        (p.set||[]).forEach(s=>{ const items = (s.items||[]).filter(()=>W.has(k++)); if(items.length) q.set.push({...s, items}); });
+        ['mc','sa','es','img'].forEach(key=>(p[key]||[]).forEach(x=>{ if(W.has(k++)) q[key].push(x); }));
+        p = q; title = title + ' 오답 다시 풀기'; }
+      const html = paperHtml(p, title);
+      const url = await call('hwPaperW', html, name + ' ' + title);
+      const d = DR[name] = DR[name] || {toStu:true}; d.paper = title + (r ? ' (' + r.wrong.length + '문항)' : ''); d.paperUrl = url; keep();
+      m.remove(); paint();
+    }catch(e){ alert(e); b.disabled = false; }
+  });
+}
+// 지금 화면의 시험지 모양으로 그려서(정답 없이) HTML 한 장으로
+function paperHtml(p, title){
+  const oldP = picked, oldT = $('title') ? $('title').value : '';
+  picked = p; if($('title')) $('title').value = title; render();
+  const el = $('testPaper'); let body = '';
+  if(el){ const c = el.cloneNode(true); c.querySelectorAll('button,input,select,textarea,[contenteditable]').forEach(x=>x.removeAttribute('contenteditable')); c.querySelectorAll('button,input,select,textarea').forEach(x=>x.remove()); body = c.outerHTML; }
+  picked = oldP; if($('title')) $('title').value = oldT; if(picked) render(); else if(el) el.innerHTML = '';
+  const styles = [...document.querySelectorAll('style')].map(s=>s.textContent).join('\n');
+  return '<!doctype html><html><head><meta charset="utf-8"><style>' + styles + '\n.toolsQ,.qtool,.swap,.drop,button{display:none!important}body{background:#fff}.paper{box-shadow:none;margin:0 auto}</style></head><body>' + body + '</body></html>';
+}
+})();
+
 function render(){
-  document.querySelectorAll('.tab').forEach(t => { t.classList.toggle('on', t.dataset.t === TAB); t.textContent = { fb:'피드백', st:'칭찬 도장', ch:'알림', mo:'일정 달력', cs:'정기상담' }[t.dataset.t]; });
+  document.querySelectorAll('.tab').forEach(t => { t.classList.toggle('on', t.dataset.t === TAB); t.textContent = { fb:'피드백', st:'칭찬 도장', ch:'알림', mo:'일정 달력', cs:'정기상담', hw:'오늘 과제' }[t.dataset.t]; });
   chBadge();
   if (TAB === 'st') return stView();
   if (TAB === 'ch') { const p = $('chPop'); if (p) p.remove(); return chView(); }
   if (TAB === 'fb') return fbView();
   if (TAB === 'cs') return csView();
+  if (TAB === 'hw') { const box = $('list'); box.innerHTML = ''; window.hwMount(box); return; }
   return moView();
 }
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { TAB = t.dataset.t; render(); }));
