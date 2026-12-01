@@ -102,7 +102,7 @@ function open_(v){
   if ($('go')) { $('go').disabled = true; $('go').textContent = '여는 중…'; }
   google.script.run.withSuccessHandler(function(d){ save(v); PW = v; D = d; try { localStorage.setItem('roomd_' + TOKEN, JSON.stringify(d)); } catch (e) {} render(); })
     .withFailureHandler(function(e){ save(''); try { localStorage.removeItem('roomd_' + TOKEN); } catch (x) {} lockView((e && e.message) || '잠시 후 다시 해 주세요.'); })
-    .roomOpen(TOKEN, v);
+    .roomOpen(TOKEN, v, /(^|[?&]|%26)s(=|%3D)1/i.test(location.search) ? 's' : 'p');
 }
 
 /* ---- 피드백: 학부모님께 보낸 편지지 이미지와 같은 모양으로 그려 보여 줌(2026-11-23 원장: "그 이미지가 아니고 글씨로") ---- */
