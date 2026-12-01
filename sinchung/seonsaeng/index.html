@@ -731,7 +731,7 @@ try{ if(!localStorage.getItem('hwTeacher') && typeof CH_ME !== 'undefined' && CH
 const WEB = typeof google!=='undefined' && google.script && google.script.run;
 const viaProxy = (fn,...a) => new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(e=>no(e&&e.message||'학원 프로그램과 연결하지 못했어요. 잠시 후 다시 해 주세요.'))[fn](...a));
 // 깃허브판(2026-12-01 원장 "이름 불러오는 게 왜 이리 오래"): 시험지 서버를 거치지 않고 학원 프로그램에 바로 (주소·열쇠는 잠근 문제 은행 안에 있음)
-const DIRECT = {hwKidsW:'hwKids', hwSendW:'hwSend', hwStatusW:'hwStatus', hwEditW:'hwEdit', hwDeleteW:'hwDelete', hwReplyW:'hwReply'};
+const DIRECT = {hwKidsW:'hwKids', hwSendW:'hwSend', hwStatusW:'hwStatus', hwEditW:'hwEdit', hwDeleteW:'hwDelete', hwReplyW:'hwReply', hwListW:'hwList'};
 const call = (fn,...a) => {
   const H = window.__HW;
   if(!H || !DIRECT[fn]) return viaProxy(fn,...a);
@@ -916,12 +916,12 @@ function dueOpts(sel){
   if(sel && !o.some(s=>s.includes('>'+sel+'<'))) o.push(`<option selected>${esc(sel)}</option>`);
   return o.join('');
 }
-function kidCard(n){
+function kidCard(n, extra){
   const k = kidOf(n); if(!k) return '';
   const r = DR[n] || {}; const phs = LSG('hwPhrases', PH0);
   const sentToday = (k.today||[]).map(t=>`<div class="done"><span class="sent">보냄 ${esc(String(t.at).slice(11,16))}</span> ${esc(t.text)}${t.paper?`\n📄 ${esc(t.paper)}`:''}</div>`).join('');
   return `<div class="hwKid" data-kid="${esc(n)}">
-    <div class="nm">${esc(n)} <em>${esc(k.grade)}${k.last?` · 지난 과제 ${md(k.last.d)}`:''}</em></div>
+    <div class="nm">${esc(n)} <em>${esc(k.grade)}${k.last?` · 지난 과제 ${md(k.last.d)}`:''}</em>${extra?`<button type="button" class="lnk del" data-unx="${esc(n)}" style="float:right" title="이 날 명단에서 빼기">✕ 빼기</button>`:''}</div>
     ${sentToday}
     <textarea data-f="text" placeholder="${(k.today||[]).length?'과제 더 보내기 (없으면 비워 두기)':'과제 (없으면 비워 두기)'}">${esc(r.text||'')}</textarea>
     <div class="chips">${phs.map(p=>`<button type="button" data-ph="${esc(p)}">+ ${esc(p)}</button>`).join('')}</div>
@@ -943,9 +943,9 @@ function paintWrite(){
   (D.groups||[]).forEach(g=>{ h += `<div class="hwCls"><span>${esc(D.label)} ${esc(g.time)}</span></div>`; g.names.forEach(n=>{ shown.add(n); h += kidCard(n); }); });
   if(!(D.groups||[]).length) h += `<p class="hint">${esc(D.label)} 수업에 중등 학생이 없어요. 아래에서 학생을 더해 주세요.</p>`;
   const ex = EXTRA.filter(n=>!shown.has(n) && kidOf(n));
-  if(ex.length){ h += '<div class="hwCls"><span>더한 학생</span></div>'; ex.forEach(n=>{ shown.add(n); h += kidCard(n); }); }
+  if(ex.length){ h += '<div class="hwCls"><span>더한 학생</span></div>'; ex.forEach(n=>{ shown.add(n); h += kidCard(n, true); }); }
   const rest = (D.kids||[]).filter(k=>!shown.has(k.name));
-  if(rest.length) h += `<div class="add"><select id="hwAdd"><option value="">+ 다른 중등 학생 더하기</option>${rest.map(k=>`<option>${esc(k.name)}</option>`).join('')}</select></div>`;
+  h += `<div class="add">${rest.length?`<select id="hwAdd"><option value="">+ 다른 중등 학생 더하기</option>${rest.map(k=>`<option>${esc(k.name)}</option>`).join('')}</select>`:''}<button type="button" class="lnk" id="hwList" style="margin-left:6px">중등 명단 고치기 (빼기·넣기)</button></div>`;
   const n = Object.keys(DR).filter(k=>DR[k] && String(DR[k].text||'').trim() && kidOf(k)).length;
   h += `<button class="go" id="hwGo" ${n&&!BUSY?'':'disabled'}>${BUSY?'보내는 중…':n?n+'명에게 보내기':'과제를 쓰면 보낼 수 있어요'}</button>
     <p class="hint" style="margin-top:6px">자주 쓰는 문구 바꾸기: <button class="lnk" id="hwPh">문구 고치기</button></p>`;
@@ -956,13 +956,23 @@ function paintSt(){
   if(ST.error) return `<p class="hint" style="color:#c0392b">${esc(ST.error)}</p>`;
   const td = ST.rows.filter(r=>r.d===ST.today);
   let h = `<div class="opt" style="margin:0 0 8px"><select id="hwDays">${[[1,'오늘'],[7,'최근 7일'],[30,'최근 30일']].map(([v,t])=>`<option value="${v}"${v===DAYS?' selected':''}>${t}</option>`).join('')}</select></div>
-    <div class="sum"><div><b>${td.length}</b>오늘 보냄</div><div><b>${td.filter(r=>r.pOk).length}</b>학부모 확인</div><div><b>${td.filter(r=>r.sOk).length}</b>학생 다 함</div><div class="w"><b>${ST.missing.length}</b>아직 안 씀</div></div>`;
+    <div class="sum"><div><b>${td.length}</b>오늘 보냄</div><div><b>${td.filter(r=>r.pOk||r.pSeen).length}</b>학부모 확인</div><div><b>${td.filter(r=>r.sOk).length}</b>학생 다 함</div><div class="w"><b>${ST.missing.length}</b>아직 안 씀</div></div>`;
   if(ST.missing.length) h += `<div class="miss">오늘 수업했는데 과제를 안 쓴 학생: ${ST.missing.map(esc).join(', ')}</div>`;
   if(!ST.tpl) h += '<div class="hwNote">과제 알림톡 심사 중 — 지금은 아이 방에만 올라가요.</div>';
   if(!ST.rows.length) h += '<p class="hint">아직 보낸 과제가 없어요.</p>';
   ST.rows.forEach(r=>{
-    const ps = r.pOk ? '<span class="st ok">학부모 확인</span>' : /^보냄/.test(r.pSent) ? '<span class="st no">학부모 안 읽음</span>' : /^실패/.test(r.pSent) ? `<span class="st bad" title="${esc(r.pSent)}">알림톡 실패</span>` : '<span class="st no">아이 방에만</span>';
-    const ss = r.sOk ? '<span class="st ok">학생 다 함</span>' : '<span class="st no">학생 아직</span>';
+    // 카카오는 읽었는지 알려 주지 않음 → 도착(솔라피) · 열어 봄(아이 방 접속) · 확인(버튼)
+    // 원장 "읽었으면 확인으로": 과제를 열어 봤거나 「확인했어요」를 누르면 「학부모 확인」
+    const ps = (r.pOk || r.pSeen) ? `<span class="st ok" title="${esc(r.pOk ? '확인 버튼 ' + r.pOk : '아이 방 열어 봄 ' + r.pSeen)}">학부모 확인 ${esc(String(r.pOk || r.pSeen).slice(11,16))}</span>`
+      : /못 받음/.test(r.pSent) ? `<span class="st bad" title="${esc(r.pSent)}">카톡 못 받음</span>`
+      : /도착/.test(r.pSent) ? '<span class="st no">카톡 도착 · 아직 안 봄</span>'
+      : /^보냄/.test(r.pSent) ? '<span class="st no">카톡 보냄</span>'
+      : /^실패/.test(r.pSent) ? `<span class="st bad" title="${esc(r.pSent)}">알림톡 실패</span>` : '<span class="st no">아이 방에만</span>';
+    const ss = r.sOk ? '<span class="st ok">학생 다 함</span>'
+      : r.sSeen ? `<span class="st ok" title="학생이 연 시각 ${esc(r.sSeen)}">학생 확인 ${esc(String(r.sSeen).slice(11,16))}</span>`
+      : /^보냄/.test(r.sSent||'') ? '<span class="st no">학생 카톡 보냄</span>'
+      : /^실패/.test(r.sSent||'') ? `<span class="st bad" title="${esc(r.sSent)}">학생 카톡 실패</span>`
+      : '<span class="st no" title="학생 번호를 넣으면 다음부터 학생 폰에도 가요">학생 번호 없음</span>';
     const q = (r.msgs||[]).filter(m=>!m.tc).length;
     h += `<div class="row" data-id="${esc(r.id)}"><div class="h"><b>${esc(r.name)}</b><span>${md(r.d)} · ${esc(r.who)}</span></div>
       <div class="tx">${esc(r.text)}${r.paper?`\n📄 ${r.paperUrl?`<a href="${esc(r.paperUrl)}" target="_blank" rel="noopener">${esc(r.paper)}</a>`:esc(r.paper)}`:''}</div>
@@ -989,6 +999,8 @@ function bind(){
     const u = card.querySelector('[data-unatt]'); if(u) u.onclick = () => { delete r().paper; delete r().paperUrl; keep(); paint(); };
   });
   const add = $('hwAdd'); if(add) add.onchange = () => { if(add.value && !EXTRA.includes(add.value)) EXTRA.push(add.value); keep(); paint(); };
+  const hl = $('hwList'); if(hl) hl.onclick = editList;
+  panel.querySelectorAll('[data-unx]').forEach(b => b.onclick = () => { const n = b.dataset.unx; EXTRA = EXTRA.filter(x => x !== n); delete DR[n]; keep(); paint(); });
   const go = $('hwGo'); if(go) go.onclick = send;
   panel.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { const s = +b.dataset.day; goDay(s ? stepDay(DAY, s) : today()); });
   const hd = $('hwDate'); if(hd) hd.onchange = () => { if(/^\d{4}-\d{2}-\d{2}$/.test(hd.value)) goDay(hd.value); };
@@ -1000,6 +1012,34 @@ function bind(){
     row.querySelector('[data-edit]').onclick = async () => { const v = prompt('과제 고치기 (알림톡은 다시 안 가요)', it.text); if(v==null || !v.trim()) return; try{ ST = await call('hwEditW', id, v); paint(); }catch(e){ alert(e); } };
     row.querySelector('[data-rep]').onclick = async () => { const v = prompt(`${it.name}에게 답장 (아이 방에 보여요)`); if(v==null || !v.trim()) return; try{ ST = await call('hwReplyW', id, v, LSG('hwTeacher','')); paint(); }catch(e){ alert(e); } };
   });
+}
+// 중등 명단 고치기: 그만둔·필요 없는 학생 빼기, 아이 방에 있는 다른 학생 넣기 (원장·선생님 모두)
+async function editList(){
+  const m = document.createElement('div'); m.id = 'hwPicker';
+  m.onclick = e => { if(e.target === m) m.remove(); };
+  m.innerHTML = '<div class="bx"><h3>중등 명단 고치기</h3><p class="hint">불러오는 중…</p></div>';
+  document.body.appendChild(m);
+  let L = null, changed = false;
+  const draw = () => {
+    if(!L || L.error){ m.querySelector('.bx').innerHTML = `<h3>중등 명단 고치기</h3><p class="hint" style="color:#c0392b">${esc(L ? L.error : '')}</p><button class="it" data-x style="text-align:center">닫기</button>`; m.querySelector('[data-x]').onclick = () => m.remove(); return; }
+    m.querySelector('.bx').innerHTML = `<h3>중등 명단 고치기</h3>
+      <p class="hint">빼면 과제 쓰기 명단에 안 나와요(지난 과제 기록은 그대로). 아이 방이 있는 학생만 넣을 수 있어요.</p>
+      <div class="lab">지금 명단 ${L.on.length}명</div>
+      ${L.on.map(k=>`<div class="it" style="display:flex;justify-content:space-between;align-items:center">${esc(k.name)} <small style="margin:0 auto 0 6px">${esc(k.grade)}</small><button type="button" class="lnk del" data-hide="${esc(k.name)}">빼기</button></div>`).join('')}
+      <div class="lab">넣기</div>
+      <div class="add"><select id="hwPut"><option value="">학생 고르기</option>${L.off.map(k=>`<option value="${esc(k.name)}">${esc(k.name)} (${esc(k.grade||'학년 없음')})${k.hid?' · 뺀 학생':''}</option>`).join('')}</select><button type="button" class="lnk" id="hwPutGo">넣기</button></div>
+      <button class="it" data-x style="text-align:center;margin-top:10px">닫기</button>`;
+    m.querySelector('[data-x]').onclick = () => { m.remove(); if(changed){ D = null; load(); } };
+    m.querySelectorAll('[data-hide]').forEach(b => b.onclick = () => { const n = b.dataset.hide; if(confirm(n + ' 학생을 명단에서 뺄까요?')) go('hide', n); });
+    const pg = m.querySelector('#hwPutGo'); pg.onclick = () => { const v = m.querySelector('#hwPut').value; if(v) go('add', v); };
+  };
+  const go = async (op, n) => {
+    m.querySelector('.bx').style.opacity = .5;
+    try{ L = await call('hwListW', op, n); changed = true; if(op === 'hide'){ EXTRA = EXTRA.filter(x => x !== n); delete DR[n]; keep(); } }catch(e){ alert(e); }
+    m.querySelector('.bx').style.opacity = 1; draw();
+  };
+  try{ L = await call('hwListW', 'get', ''); }catch(e){ L = {error: String(e)}; }
+  draw();
 }
 function goLabel(){ const g = $('hwGo'); if(!g || BUSY) return; const n = Object.keys(DR).filter(k=>DR[k] && String(DR[k].text||'').trim() && kidOf(k)).length; g.disabled = !n; g.textContent = n ? n+'명에게 보내기' : '과제를 쓰면 보낼 수 있어요'; }
 
