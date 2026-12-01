@@ -1025,13 +1025,31 @@ async function editList(){
     m.querySelector('.bx').innerHTML = `<h3>중등 명단 고치기</h3>
       <p class="hint">빼면 과제 쓰기 명단에 안 나와요(지난 과제 기록은 그대로). 아이 방이 있는 학생만 넣을 수 있어요.</p>
       <div class="lab">지금 명단 ${L.on.length}명</div>
-      ${L.on.map(k=>`<div class="it" style="display:flex;justify-content:space-between;align-items:center">${esc(k.name)} <small style="margin:0 auto 0 6px">${esc(k.grade)}</small><button type="button" class="lnk del" data-hide="${esc(k.name)}">빼기</button></div>`).join('')}
+      <p class="hint" style="margin:4px 0">학생 휴대폰 번호는 한 번만 넣으면 저절로 저장되고, 다음 과제부터 학생 폰에도 알림톡이 가요.</p>
+      ${L.on.map(k=>`<div class="it" style="display:flex;gap:6px;align-items:center">${esc(k.name)} <small style="margin:0">${esc(k.grade)}</small>
+        <input type="tel" data-ph="${esc(k.name)}" value="${esc(k.sp ? k.sp.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3') : '')}" placeholder="학생 번호" style="margin-left:auto;width:130px;font-size:13px;padding:4px 6px;border:1px solid #ccc;border-radius:6px">
+        <span data-phs="${esc(k.name)}" style="font-size:11px;width:34px;color:#1F4D3A"></span>
+        <button type="button" class="lnk del" data-hide="${esc(k.name)}">빼기</button></div>`).join('')}
       <div class="lab">넣기</div>
       <div class="add"><select id="hwPut"><option value="">학생 고르기</option>${L.off.map(k=>`<option value="${esc(k.name)}">${esc(k.name)} (${esc(k.grade||'학년 없음')})${k.hid?' · 뺀 학생':''}</option>`).join('')}</select><button type="button" class="lnk" id="hwPutGo">넣기</button></div>
       <button class="it" data-x style="text-align:center;margin-top:10px">닫기</button>`;
     m.querySelector('[data-x]').onclick = () => { m.remove(); if(changed){ D = null; load(); } };
     m.querySelectorAll('[data-hide]').forEach(b => b.onclick = () => { const n = b.dataset.hide; if(confirm(n + ' 학생을 명단에서 뺄까요?')) go('hide', n); });
     const pg = m.querySelector('#hwPutGo'); pg.onclick = () => { const v = m.querySelector('#hwPut').value; if(v) go('add', v); };
+    // 번호를 다 치면(또는 칸을 벗어나면) 바로 저장
+    m.querySelectorAll('input[data-ph]').forEach(inp => {
+      const n = inp.dataset.ph, st = m.querySelector(`[data-phs="${CSS.escape(n)}"]`);
+      let last = inp.value.replace(/\D/g,''), tm = null;
+      const save = async () => {
+        const d = inp.value.replace(/\D/g,''); if(d === last) return;
+        if(d && !/^01\d{8,9}$/.test(d)){ st.textContent = '확인'; st.style.color = '#c0392b'; return; }
+        st.textContent = '저장 중'; st.style.color = '#888';
+        try{ await call('hwListW', 'phone', n, d); last = d; st.textContent = d ? '저장됨' : '지움'; st.style.color = '#1F4D3A'; changed = true; }
+        catch(e){ st.textContent = '실패'; st.style.color = '#c0392b'; alert(e); }
+      };
+      inp.oninput = () => { clearTimeout(tm); const d = inp.value.replace(/\D/g,''); if(/^01\d{8,9}$/.test(d) && d.length === 11) tm = setTimeout(save, 400); };
+      inp.onchange = save; inp.onkeydown = e => { if(e.key === 'Enter') save(); };
+    });
   };
   const go = async (op, n) => {
     m.querySelector('.bx').style.opacity = .5;
