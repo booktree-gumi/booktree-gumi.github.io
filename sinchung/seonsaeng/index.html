@@ -901,7 +901,7 @@ async function loadSt(){
 // ── 그리기 ──
 function paint(){
   const me = LSG('hwTeacher','');
-  let h = `<p class="hint">중등만 · 과제만. 쓰고 「보내기」를 누르면 학부모님(원하면 학생도)께 알림톡이 가고, 「우리 아이 방」에 쌓여요.</p>
+  let h = `<p class="hint">중등만 · 과제만. 「보내기」를 누르면 학생 폰으로 알림톡이 가고(「학부모님께도」를 체크하면 학부모님께도), 「우리 아이 방」에 쌓여요.</p>
     <div class="hwTop"><span style="font-size:13px;color:var(--sub)">보내는 선생님</span><input id="hwMe" value="${esc(me)}" placeholder="이름 (예: 수빈)" maxlength="10"></div>
     <div class="hwSub"><button data-sub="write" class="${SUB==='write'?'on':''}">과제 쓰기</button><button data-sub="st" class="${SUB==='st'?'on':''}">과제 현황</button><button data-sub="re" title="다시 불러오기">↻</button></div>`;
   if(!WEB){ panel.innerHTML = '<p class="hint">「오늘 과제」는 웹 주소(구글)에서만 돼요.</p>'; return; }
@@ -927,8 +927,9 @@ function kidCard(n, extra){
     <div class="chips">${phs.map(p=>`<button type="button" data-ph="${esc(p)}">+ ${esc(p)}</button>`).join('')}</div>
     <div class="att">${r.paper?`<span class="pp">📄 ${esc(r.paper)}<b data-unatt title="빼기">✕</b></span>`:''}</div>
     <div class="opt"><select data-f="due">${dueOpts(r.due||'')}</select>
-      <label><input type="checkbox" data-f="toStu" ${r.toStu!==false?'checked':''}> 학생 폰에도</label>
-      ${k.sp?`<span style="font-size:11.5px">학생 ${esc(k.sp)}</span>`:`<input type="tel" data-f="stuPhone" value="${esc(r.stuPhone||'')}" placeholder="학생 번호" title="학생 번호는 처음 한 번만 넣으면 기억해요">`}</div>
+      ${k.sp?`<span style="font-size:11.5px">학생 폰 ${esc(k.sp)}</span>`:`<input type="tel" data-f="stuPhone" value="${esc(r.stuPhone||'')}" placeholder="학생 번호 (처음 한 번)" title="학생 번호는 처음 한 번만 넣으면 기억해요">`}
+      <label><input type="checkbox" data-f="toPar" ${r.toPar?'checked':''}> 학부모님께도</label></div>
+      ${!k.sp && !String(r.stuPhone||'').replace(/\D/g,'') ? '<div style="font-size:11.5px;color:#a06a00;margin-top:3px">학생 번호가 없으면 학부모님께 가요</div>' : ''}
   </div>`;
 }
 function paintWrite(){
@@ -967,7 +968,8 @@ function paintSt(){
       : /못 받음/.test(r.pSent) ? `<span class="st bad" title="${esc(r.pSent)}">카톡 못 받음</span>`
       : /도착/.test(r.pSent) ? '<span class="st no">카톡 도착 · 아직 안 봄</span>'
       : /^보냄/.test(r.pSent) ? '<span class="st no">카톡 보냄</span>'
-      : /^실패/.test(r.pSent) ? `<span class="st bad" title="${esc(r.pSent)}">알림톡 실패</span>` : '<span class="st no">아이 방에만</span>';
+      : /^실패/.test(r.pSent) ? `<span class="st bad" title="${esc(r.pSent)}">알림톡 실패</span>`
+      : r.pSent === '안 보냄' ? '<span class="st no">학부모 안 보냄</span>' : '<span class="st no">아이 방에만</span>';
     const ss = r.sOk ? '<span class="st ok">학생 다 함</span>'
       : r.sSeen ? `<span class="st ok" title="학생이 연 시각 ${esc(r.sSeen)}">학생 확인 ${esc(String(r.sSeen).slice(11,16))}</span>`
       : /^보냄/.test(r.sSent||'') ? '<span class="st no">학생 카톡 보냄</span>'
@@ -1064,11 +1066,12 @@ function goLabel(){ const g = $('hwGo'); if(!g || BUSY) return; const n = Object
 async function send(){
   const me = LSG('hwTeacher','');
   if(!me){ alert('위에 보내는 선생님 이름을 적어 주세요.'); $('hwMe') && $('hwMe').focus(); return; }
-  const items = Object.keys(DR).filter(n=>DR[n] && String(DR[n].text||'').trim() && kidOf(n)).map(n=>({name:n, text:DR[n].text, due:DR[n].due||'', toStu:DR[n].toStu!==false, stuPhone:DR[n].stuPhone||'', paper:DR[n].paper||'', paperUrl:DR[n].paperUrl||''}));
+  const items = Object.keys(DR).filter(n=>DR[n] && String(DR[n].text||'').trim() && kidOf(n)).map(n=>({name:n, text:DR[n].text, due:DR[n].due||'', toPar:!!DR[n].toPar, toStu:true, stuPhone:DR[n].stuPhone||'', paper:DR[n].paper||'', paperUrl:DR[n].paperUrl||''}));
   if(!items.length) return;
   const bad = items.find(it=>it.stuPhone && !/^01\d{8,9}$/.test(it.stuPhone.replace(/\D/g,'')));
   if(bad){ alert(bad.name + ' 학생 번호를 다시 확인해 주세요. (예: 010-1234-5678)'); return; }
-  if(!confirm(items.map(it=>`· ${it.name}: ${it.text.slice(0,30)}${it.text.length>30?'…':''}`).join('\n') + `\n\n${items.length}명에게 보낼까요?`)) return;
+  const who = it => { const has = (kidOf(it.name)||{}).sp || /^01\d{8,9}$/.test(String(it.stuPhone||'').replace(/\D/g,'')); return has ? (it.toPar ? '학생+학부모' : '학생') : '학부모(학생 번호 없음)'; };
+  if(!confirm(items.map(it=>`· ${it.name} → ${who(it)}: ${it.text.slice(0,24)}${it.text.length>24?'…':''}`).join('\n') + `\n\n${items.length}명에게 보낼까요?`)) return;
   BUSY = true; paint();
   try{
     const res = await call('hwSendW', items, me, DAY);
