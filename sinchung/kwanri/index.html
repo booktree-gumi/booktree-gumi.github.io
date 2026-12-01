@@ -275,6 +275,7 @@
     <button class="tab" data-t="fb">피드백</button>
     <button class="tab" data-t="rm">아이 방</button>
     <button class="tab" data-t="sp">칭찬 도장</button>
+    <button class="tab" data-t="rc">정기상담</button>
   </div>
   <div id="list"><div class="empty">불러오는 중...</div></div>
 </div>
@@ -1053,11 +1054,74 @@ function addRecForm(){
   f.appendChild(el('p',{cls:'help', style:'margin:0'}, ADD.type === '보강' ? '보강은 바로 「확정·안내 완료」로 들어가고 일정 달력에 보입니다. 지난 날짜도 넣을 수 있어요.' : '결석은 바로 확인 처리되고 일정 달력에 보입니다. 학부모님께 알림톡은 가지 않아요.'));
   return f;
 }
+/* ===== 정기상담 (2026-12-01): 자동 명단 보고 고치기 → 「선생님께 보이기」 ===== */
+let RC = null, RC_M = '', RC_BUSY = false;
+const rcMon = (m, d) => { const [y, mo] = m.split('-').map(Number); const x = new Date(y, mo - 1 + d, 1); return x.getFullYear() + '-' + pad(x.getMonth() + 1); };
+const rcThis = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1); };
+function rcLoad(){
+  if (!RC_M) RC_M = rcThis();
+  let c = null; try { c = JSON.parse(localStorage.getItem('rc_' + RC_M) || 'null'); } catch (e) {}
+  if (c && !RC) { RC = c; if (TAB === 'rc') render(); }
+  RC_BUSY = true;
+  google.script.run.withSuccessHandler(rcGot).withFailureHandler(e => { RC_BUSY = false; RC = RC || { err: (e && e.message) || '불러오지 못했습니다.' }; if (TAB === 'rc') render(); }).rcAdmin(KEY, RC_M);
+}
+function rcGot(r){ RC_BUSY = false; RC = r; try { localStorage.setItem('rc_' + r.m, JSON.stringify(r)); } catch (e) {} if (TAB === 'rc') render(); }
+function rcCall(fn, ...a){ RC_BUSY = true; render(); google.script.run.withSuccessHandler(r => { rcGot(r); }).withFailureHandler(e => { RC_BUSY = false; toast((e && e.message) || '저장하지 못했습니다', 2600); render(); })[fn](KEY, ...a); }
+const RC_TAG = { '신입생': ['신입생', '#e7efe9', '#1F4D3A'], '밀린': ['지난달 못 함', '#fde8e6', '#b03a2e'], '꼭': ['꼭 할 학생', '#fde8e6', '#b03a2e'], '오래된': ['오래된 학생', '#fbf1dc', '#8a5a00'], '직접': ['원장님이 넣음', '#eef2f7', '#3b5a80'] };
+function rcTag(k){ const x = RC_TAG[k]; return x ? el('span',{style:'font-size:11px;font-weight:700;border-radius:9px;padding:1px 7px;margin-left:6px;background:' + x[1] + ';color:' + x[2]}, x[0]) : null; }
+function rcView(){
+  const box = $('list'); box.innerHTML = '';
+  if (!RC_M) RC_M = rcThis();
+  if (!RC || RC.m !== RC_M) { if (!RC_BUSY) rcLoad(); }
+  const nav = el('div',{style:'display:flex;align-items:center;gap:8px;margin:0 4px 10px;flex-wrap:wrap'},
+    el('button',{cls:'btn', on:{click:() => { RC_M = rcMon(RC_M, -1); RC = null; rcLoad(); render(); }}}, '◀'),
+    el('b',{style:'font-size:18px;color:var(--green-d)'}, Number(RC_M.slice(5)) + '월 정기상담'),
+    el('button',{cls:'btn', on:{click:() => { RC_M = rcMon(RC_M, 1); RC = null; rcLoad(); render(); }}}, '▶'),
+    RC_BUSY ? el('span',{cls:'help', style:'margin:0'}, '불러오는 중…') : null);
+  box.appendChild(nav);
+  if (!RC || RC.m !== RC_M) { box.appendChild(el('div',{cls:'empty'}, '명단을 짜는 중이에요… (처음 한 번은 수업일지를 읽느라 조금 걸려요)')); return; }
+  if (RC.err) { box.appendChild(el('div',{cls:'empty'}, RC.err)); return; }
+  // 보이기
+  const pubBtn = el('button',{cls:'btn' + (RC.pub ? '' : ' pri'), style:'font-size:15px;padding:10px 16px', on:{click:() => {
+    if (!RC.pub && !confirm(Number(RC_M.slice(5)) + '월 정기상담 명단을 수빈T·열매T 화면에 보이게 할까요?')) return;
+    rcCall('rcPublish', RC_M, !RC.pub); }}}, RC.pub ? '선생님 화면에서 숨기기' : '✓ 선생님께 보이기');
+  box.appendChild(el('div',{cls:'card', style:'display:flex;align-items:center;gap:10px;flex-wrap:wrap'},
+    el('span',{style:'font-weight:700;color:' + (RC.pub ? 'var(--green-d)' : '#a26c10')}, RC.pub ? '● 선생님 화면에 보이는 중' : '○ 아직 선생님 화면에 안 보여요'),
+    el('span',{style:'flex:1'}), pubBtn));
+  box.appendChild(el('p',{cls:'help', style:'margin:0 4px 10px'}, '자동으로 고르는 순서: 지난달 못 한 학생 → 신입생(수업일지에 나온 지 두 달 안) → ⭐ 꼭 할 학생 → 마지막 상담이 오래된 학생. 칸의 이름을 바꾸거나 비우면 바로 저장돼요.'));
+  Object.keys(RC.teachers).forEach(t => {
+    const slots = RC.teachers[t], done = slots.filter(s => s.name && s.done).length, total = slots.filter(s => s.name).length;
+    const pool = (RC.pool && RC.pool[t]) || [];
+    const card = el('div',{cls:'card'});
+    card.appendChild(el('div',{cls:'sec', style:'display:flex;align-items:center;gap:8px'}, t, el('span',{cls:'help', style:'margin:0;font-weight:400'}, '완료 ' + done + ' / ' + total),
+      el('span',{style:'flex:1'}), el('button',{cls:'btn', style:'font-size:12px;padding:4px 9px', on:{click:() => { if (confirm(t + ' 명단에서 아직 상담 안 한 칸을 다시 짤까요? (원장님이 고친 칸도 다시 짜여요)')) rcCall('rcRedo', RC_M, t); }}}, '다시 짜기')));
+    for (let w = 1; w <= 4; w++) {
+      card.appendChild(el('div',{style:'font-size:12px;font-weight:700;color:var(--sub,#5d6b63);margin:8px 0 4px'}, w + '주'));
+      slots.filter(s => s.w === w).forEach(s => {
+        const used = new Set(slots.filter(x => x !== s && x.name).map(x => x.name));
+        const sel = el('select',{style:'font:inherit;font-size:14px;padding:5px 6px;border:1px solid var(--line,#ddd);border-radius:8px;min-width:150px', on:{change:() => rcCall('rcSet', RC_M, t, s.w, s.s, sel.value)}});
+        sel.appendChild(el('option',{value:''}, '— 비움 (시험대비 등) —'));
+        const opts = pool.filter(p => !used.has(p.n));
+        if (s.name && !opts.some(p => p.n === s.name)) opts.unshift({ n: s.name, last: s.last ? s.last.d : '' });
+        opts.forEach(p => { const o = el('option',{value:p.n}, p.n + (p.isNew ? ' · 신입생' : p.last ? ' · 마지막 ' + p.last.slice(2).replace(/-/g, '.') : ' · 상담 기록 없음') + (p.star ? ' ⭐' : '')); if (p.n === s.name) o.selected = true; sel.appendChild(o); });
+        if (RC.others && RC.others.length) { const g = el('optgroup',{label:'담당이 안 정해진 학생'}); RC.others.filter(n => !used.has(n)).forEach(n => g.appendChild(el('option',{value:n}, n))); sel.appendChild(g); }
+        if (s.done) sel.disabled = true;
+        const star = s.name ? el('button',{cls:'btn', title:'꼭 할 학생', style:'font-size:13px;padding:3px 8px;' + (s.star ? 'background:#fff4cc' : ''), on:{click:() => rcCall('rcStar', RC_M, s.name, !s.star)}}, s.star ? '⭐' : '☆') : null;
+        card.appendChild(el('div',{style:'display:flex;align-items:center;gap:6px;margin-bottom:5px;flex-wrap:wrap'}, sel,
+          s.name ? el('span',{style:'font-size:12px;color:var(--sub,#5d6b63)'}, s.grade || '') : null, rcTag(s.kind), star,
+          s.done ? el('span',{style:'font-size:12.5px;font-weight:700;color:var(--green-d)'}, '✓ 상담 완료' + (s.rec ? ' ' + s.rec.d.slice(5).replace('-', '/') : '')) : null));
+      });
+    }
+    box.appendChild(card);
+  });
+  box.appendChild(el('p',{cls:'help', style:'margin:6px 4px 20px'}, '⭐는 다음 달에도 먼저 넣어 드려요(상담하면 별을 끄셔도 돼요). 기록은 「(확정)정기상담일지」 선생님 탭에, 명단은 같은 파일 「자동명단」 탭에 쌓여요.'));
+}
+
 function render(){
   const c = counts();
   document.querySelectorAll('.tab').forEach(t => {
     t.classList.toggle('on', t.dataset.t === TAB);
-    const label = { tn:'한 장면 보내기', wait:'보강 처리', done:'안내 완료', ab:'결석', tc:'시간 변경', car:'차량 변경', cs:'상담 신청', mo:'일정 달력', cl:'시간 마감', wk:'겨울 특강', ch:'알림', fb:'피드백', rm:'아이 방', sp:'칭찬 도장' }[t.dataset.t];
+    const label = { tn:'한 장면 보내기', wait:'보강 처리', done:'안내 완료', ab:'결석', tc:'시간 변경', car:'차량 변경', cs:'상담 신청', mo:'일정 달력', cl:'시간 마감', wk:'겨울 특강', ch:'알림', fb:'피드백', rm:'아이 방', sp:'칭찬 도장', rc:'정기상담' }[t.dataset.t];
     t.textContent = label;
     const n = t.dataset.t === 'wait' ? c.wait : t.dataset.t === 'ab' ? c.ab : t.dataset.t === 'cs' ? c.cs : t.dataset.t === 'tc' ? c.tc : t.dataset.t === 'car' ? c.car : 0;
     if (n) t.appendChild(el('span',{cls:'n'}, String(n)));
@@ -1068,6 +1132,7 @@ function render(){
   if (TAB === 'fb') return afbView();
   if (TAB === 'rm') return rmView();
   if (TAB === 'sp') return stView();
+  if (TAB === 'rc') return rcView();
   if (TAB === 'cl') return closeView();
   if (TAB === 'wk') return wkView();
   if (TAB === 'cs') return csView();
