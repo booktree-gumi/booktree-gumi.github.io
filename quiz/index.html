@@ -172,13 +172,28 @@ let busy = false;
 function drawPin() { [...$('pin').children].forEach((s, i) => { s.textContent = pin[i] ? '●' : ''; s.classList.toggle('on', i === pin.length); }); }
 $('pad').onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (!k || busy) return; if (k === '지우기') pin = pin.slice(0, -1); else if (k === '모두 지움') pin = ''; else if (pin.length < 4) pin += k;
   $('err').textContent = ''; $('pickBox').classList.add('hide'); drawPin(); if (pin.length === 4) login(''); };
+// 2026-12-03 원장 "100번 넘게 말했지만 로딩 느리면 안 된다" → 한 번 들어온 아이는 이 패드에 기억해 두고 번호를 누르자마자 바로 들어감.
+// 서버 확인(틀린 말·레벨·오늘 기록)은 뒤에서 하고 화면만 살짝 맞춤. 처음 오는 아이만 서버를 기다림.
+function showRes(r) {
+  if (r && r.pick) { $('err').textContent = ''; $('pickList').innerHTML = r.pick.map(p => `<button type="button" data-n="${esc(p.name)}"><span class="n">✓</span><span>${esc(p.name)} <small style="color:var(--sub)">${esc(p.grade || '')}</small></span></button>`).join('');
+    // 형제: 아이마다 자료가 같이 와 있으면 이름을 누르자마자 시작
+    $('pickList').querySelectorAll('button').forEach((b, i) => b.onclick = () => { const d = r.pick[i]; if (d && d.code) { ME = Object.assign({}, d); $('pickBox').classList.add('hide'); ready(); } else login(b.dataset.n); }); $('pickBox').classList.remove('hide'); }
+  else { ME = Object.assign({}, r); $('err').textContent = ''; $('pickBox').classList.add('hide'); ready(); }
+}
+function freshen(r) { // 뒤에서 받은 최신 자료로 지금 아이 정보 맞추기
+  if (!ME || !r) return; const d = r.pick ? r.pick.find(p => p.name === ME.name) : (r.name === ME.name ? r : null); if (!d || !d.code) return;
+  const lv0 = ME.lv; ['wrong', 'seen', 'lv', 'recent', 'todayDone', 'code', 'grade'].forEach(k => { if (d[k] !== undefined) ME[k] = d[k]; });
+  if (!$('sReady').classList.contains('hide') && (lv0 !== ME.lv || d.todayDone)) ready();
+}
 async function login(name) {
+  const ck = 'qz_me_' + pin, c = name ? null : LS.get(ck, null), p0 = pin;
+  if (c) { // 기억해 둔 아이 → 바로
+    showRes(c);
+    call('quizLogin', '', p0).then(r => { LS.set(ck, r); freshen(r); }).catch(e => { if (/맞지 않/.test(e.message)) { try { localStorage.removeItem(ck); } catch (x) {} } });
+    return;
+  }
   busy = true; $('err').style.color = 'var(--sub)'; $('err').textContent = '확인하는 중…';
-  try { const r = await call('quizLogin', name, pin);
-    if (r && r.pick) { $('err').textContent = ''; $('pickList').innerHTML = r.pick.map(p => `<button type="button" data-n="${esc(p.name)}"><span class="n">✓</span><span>${esc(p.name)} <small style="color:var(--sub)">${esc(p.grade || '')}</small></span></button>`).join('');
-      // 형제: 서버가 아이마다 자료를 같이 보내 주면 이름을 누르자마자 바로 시작 (2026-12-03 원장 "로딩이 한나절")
-      $('pickList').querySelectorAll('button').forEach((b, i) => b.onclick = () => { const d = r.pick[i]; if (d && d.code) { ME = d; $('pickBox').classList.add('hide'); ready(); } else login(b.dataset.n); }); $('pickBox').classList.remove('hide'); }
-    else { ME = r; $('err').textContent = ''; $('pickBox').classList.add('hide'); ready(); } }
+  try { const r = await call('quizLogin', name, pin); if (!name) LS.set(ck, r); showRes(r); }
   catch (e) { $('err').style.color = ''; $('err').textContent = e.message; pin = ''; drawPin(); $('pickBox').classList.add('hide'); }
   busy = false;
 }
