@@ -144,6 +144,9 @@ function call(fn, ...args) {
   return fetch(API, { method: 'POST', body: JSON.stringify({ fn, args }) }).then(r => r.json()).then(j => { if (!j || !j.ok) throw new Error((j && j.error) || '연결이 잠시 안 돼요. 다시 눌러 주세요.'); return j.res; });
 }
 let ME = null, QS = [], qi = 0, right = 0, wrong = [], t0 = 0, pin = '';
+// 2026-12-03 원장 "번호 4자리 누르니 너무 느리다" → 화면을 열 때와 8분마다 서버를 미리 깨워 명단을 기억시켜 둠(번호 누르면 바로 확인)
+const warm = () => { if (!/demo=/.test(location.search)) call('quizWarm').catch(() => {}); };
+warm(); setInterval(warm, 8 * 60 * 1000);
 const show = id => ['sLogin', 'sReady', 'sLearn', 'sQuiz', 'sDone'].forEach(s => $(s).classList.toggle('hide', s !== id));
 
 // ── 1. 들어가기 ──
@@ -164,9 +167,9 @@ async function login(name) {
   busy = false;
 }
 
-// 레벨 1~4 (2026-12-02 원장 "학년보다는 레벨로") — 서버가 아이 레벨을 알려 줌(처음엔 학년으로 시작, 점수 따라 오르내림, 선생님이 바꿈). 바로 아래 레벨 문제도 조금 섞음
-function baseLv(g) { g = String(g || ''); const n = Number((g.match(/\d/) || [0])[0]); if (/^중|^고/.test(g)) return 4; if (/^초/.test(g) && n >= 5) return 3; if (/^초/.test(g) && n >= 3) return 2; return 1; }
-function levelsOf() { const v = Math.min(Math.max(Number(ME && ME.lv) || baseLv(ME && ME.grade), 1), 4);
+// 레벨 1~8 (2026-12-03 원장 "초1~6, 중등 기본·심화로 세분화") — 1~6 = 초1~초6, 7 = 중등 기본, 8 = 중등 심화. 서버가 아이 레벨을 알려 줌(처음엔 학년으로 시작, 점수 따라 오르내림, 선생님이 바꿈). 바로 아래 레벨 문제도 조금 섞음
+function baseLv(g) { g = String(g || ''); const n = Number((g.match(/\d/) || [0])[0]); if (/^고/.test(g)) return 8; if (/^중/.test(g)) return 7; if (/^초/.test(g) && n >= 1 && n <= 6) return n; return 1; }
+function levelsOf() { const v = Math.min(Math.max(Number(ME && ME.lv) || baseLv(ME && ME.grade), 1), 8);
   return { v, lv: v === 1 ? [1] : [v, v - 1], w: { [v]: 4, [v - 1]: 1 }, name: '레벨 ' + v }; }
 
 function ready() {
