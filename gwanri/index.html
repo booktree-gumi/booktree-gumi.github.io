@@ -1,6 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* 학원 프로그램(구글)과 잇는 연결: 저장·시트 읽기·파일 저장 */
+window.__GW = true;
 (function(){
   var API = "https://script.google.com/macros/s/AKfycbyHF7n45c1megX__O8njci1_iwdSp65hH0Q23R0VwfR_oBo5C1ZOeNhqhpjyyjwI_Zh/exec";
   var KEY = (function(){ var k = (new URLSearchParams(location.search).get('k') || '').replace(/[^0-9a-f]/g, '');
@@ -499,6 +500,13 @@ function attSub(){
 }
 
 async function boot(){
+  // 2026-12-02 깃허브로 옮김: 옛 클로드 페이지에서 열면 기록이 두 곳으로 갈라지지 않게 새 주소로만 안내
+  if(!window.__GW){
+    const b=$('#banner');b.hidden=false;
+    b.innerHTML='학원 관리는 새 주소로 옮겼어요. 여기서는 더 이상 저장되지 않아요.<br><a class="btn primary" style="margin-top:8px;display:inline-block" href="https://booktree-gumi.github.io/gwanri/?k=d92985b1d589aeae03a95fd0" target="_blank" rel="noopener">새 학원 관리 열기</a>';
+    const conn=$('#conn');conn.className='conn off';conn.querySelector('span').textContent='옮김';
+    return;
+  }
   fastLoad();
   render();
   try{db=window.claude?await window.claude.use('db'):null}catch(e){db=null}
