@@ -1793,8 +1793,7 @@ function qzView(){
   const rows = QZ.rows || [], W = QZ.wrongIds || {}, LD = QZ.learnedIds || {}, P = qzIds(), KL = {}; (QZ.kids || []).forEach(k => KL[k.name] = k);
   const S = 'font-size:13px;padding:3px 8px;border-radius:7px;border:1px solid #1F4D3A;background:#fff;color:#1F4D3A;font-weight:700;cursor:pointer';
   const SO = S + ';background:#1F4D3A;color:#fff';
-  let h = `<div style="margin:4px 0 8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="hint" style="margin:0">기간</span>${[[1,'오늘'],[7,'7일'],[30,'30일'],[365,'전체']].map(([d,t]) => `<button type="button" class="lnk" data-qd="${d}" style="font-weight:${d===QZ_D?800:400}">${t}</button>`).join('')}
-    <span class="hint" style="margin:0">패드 주소: booktree-gumi.github.io/quiz/ (인덕 quiz/induk/)</span></div>
+  let h = `<div style="margin:4px 0 8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="hint" style="margin:0">기간</span>${[[1,'오늘'],[7,'7일'],[30,'30일'],[365,'전체']].map(([d,t]) => `<button type="button" class="lnk" data-qd="${d}" style="font-weight:${d===QZ_D?800:400}">${t}</button>`).join('')}</div>
     <div class="it" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="hint" style="margin:0">학습지 종류</span>
       <button type="button" data-qkind="wrong" style="${QZ_KIND === 'wrong' ? SO : S}">못 맞힌 말 (쌓인 것 전부)</button>
       <button type="button" data-qkind="learn" style="${QZ_KIND === 'learn' ? SO : S}">배운 말 모두 (위 기간)</button>
