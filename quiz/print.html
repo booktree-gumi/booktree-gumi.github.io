@@ -74,13 +74,19 @@ const byId = {}; BANK.forEach(b => byId[b.id] = b);
 const today = new Date(), ds = `${today.getFullYear()}. ${today.getMonth() + 1}. ${today.getDate()}.`;
 const kids = (new URLSearchParams(location.search).get('k') || '').split('|').map(s => { const [n, ids] = s.split(':'); return { name: (n || '').trim(), items: (ids || '').split(',').map(id => byId[id]).filter(Boolean) }; }).filter(k => k.name && k.items.length);
 const PER = 9; // 한 쪽에 9개 (「내 문장」·확인 문제를 빼서)
+// 학습지 종류: 기본 = 못 맞힌 말(쌓인 것 전부) / t=learn = 기간 안에 배운 말 모두(다 맞히는 아이 복습용)
+const QP = new URLSearchParams(location.search), PD = Number(QP.get('p')) || 0;
+const SHEET = QP.get('t') === 'learn'
+  ? { t: '어휘 복습', s: '어휘 테스트에서 ' + (PD >= 365 ? '그동안' : PD <= 1 ? '오늘' : '최근 ' + PD + '일 동안') + ' 배운 말', f: '어휘 복습', tip: '배운 말을 소리 내어 읽고 뜻을 다시 떠올려 보세요!' }
+  : { t: '어휘 다시 보기', s: '어휘 테스트에서 아직 못 맞힌 말', f: '어휘 다시 보기', tip: '다음 어휘 테스트에서 이 말들이 다시 나와요. 소리 내어 읽고 뜻을 기억해 두세요!' };
+document.title = SHEET.t;
 function page(k, items, pi, pn) {
-  let h = `<div class="page"><div class="head"><img src="../img/logo.png" alt=""><span class="ac">책나무 산동독서논술학원</span><div class="ttl"><b>어휘 다시 보기</b><small>어휘 테스트에서 아직 못 맞힌 말 ${pn > 1 ? `· ${pi + 1}/${pn}쪽` : ''}</small></div></div>
-    <div class="who"><span>이름 <b>${esc(k.name)}</b></span><span>날짜 <b>${ds}</b></span><span>모두 <b>${k.items.length}개</b></span></div>`;
+  let h = `<div class="page"><div class="head"><img src="../img/logo.png" alt=""><span class="ac">책나무 산동독서논술학원</span><div class="ttl"><b>${SHEET.t}</b><small>${SHEET.s} ${pn > 1 ? `· ${pi + 1}/${pn}쪽` : ''}</small></div></div>
+    <div class="who"><span>이름 <b>${esc(k.name)}</b></span><span>모두 <b>${k.items.length}개</b></span><span>인쇄한 날 <b>${ds}</b></span></div>`;
   h += items.map((b, i) => `<div class="it"><div class="top"><span class="no">${pi * PER + i + 1}</span><span class="w">${esc(b.w)}</span>${b.h ? `<span class="h">${esc(b.h)}</span>` : ''}<span class="k">${esc(b.k)}</span></div>
     <div class="m">뜻 · ${esc(b.m)}</div><div class="ex">예) ${esc(b.ex)}</div></div>`).join(''); // 「내 문장」 칸은 뺌 (2026-12-02 원장)
   // 확인 문제·정답은 넣지 않음 (2026-12-02 원장 "이걸로 또 검사까지 하면 힘들어") — 익혔는지는 다음 어휘 테스트에서 그 말이 다시 나와 저절로 확인
-  if (pi === pn - 1) h += `<div class="tip">다음 어휘 테스트에서 이 말들이 다시 나와요. 소리 내어 읽고 뜻을 기억해 두세요!</div>`;
+  if (pi === pn - 1) h += `<div class="tip">${SHEET.tip}</div>`;
   h += `</div>`;
   return h;
 }
@@ -94,7 +100,7 @@ document.getElementById('info').textContent = kids.length ? `${kids.length}명 �
 
 // ── 아이별 PDF 저장 · 카톡으로 보내기 (2026-12-02 원장 "PDF 파일, 카톡으로 보내고 싶어") ──
 // 폰: 공유 창(카카오톡 고르기)에 PDF가 붙음 / 컴퓨터: PDF 파일로 저장 → 카톡 PC에 끌어다 놓기
-const fname = k => `${k.name}_어휘 다시 보기_${today.getMonth() + 1}월 ${today.getDate()}일.pdf`;
+const fname = k => `${k.name}_${SHEET.f}_${today.getMonth() + 1}월 ${today.getDate()}일.pdf`;
 const canShare = f => { try { return !!(navigator.canShare && navigator.canShare({ files: [f] })); } catch (e) { return false; } };
 const $list = document.getElementById('kids');
 $list.innerHTML = kids.map((k, i) => `<div class="kr"><b>${esc(k.name)}</b><span>${k.items.length}개</span><button data-pdf="${i}" disabled>준비 중…</button><button data-kt="${i}" disabled>카톡으로 보내기</button></div>`).join('');
@@ -125,7 +131,7 @@ $list.onclick = async e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.pdf) { const k = kids[+b.dataset.pdf]; save(await makePdf(+b.dataset.pdf), fname(k)); return; }
   if (b.dataset.kt) { const k = kids[+b.dataset.kt], blob = await makePdf(+b.dataset.kt), f = new File([blob], fname(k), { type: 'application/pdf' });
-    if (canShare(f)) { try { await navigator.share({ files: [f], title: k.name + ' 어휘 다시 보기' }); } catch (x) {} }
+    if (canShare(f)) { try { await navigator.share({ files: [f], title: k.name + ' ' + SHEET.f }); } catch (x) {} }
     else { save(blob, fname(k)); alert('PDF를 저장했어요. 카카오톡 PC 대화창에 이 파일을 끌어다 놓으면 보내져요.'); } }
 };
 </script>
