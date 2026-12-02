@@ -591,6 +591,7 @@ function switchBranch(b){
   fastLoad();
   fillForm(null);mon.msg='';
   if(sync.unsub){sync.unsub();sync.unsub=null}sync.date=null;
+  if(sync.mcp)ntTitles();
   if(db)subscribe();
   render();
 }
@@ -608,22 +609,26 @@ const arrOf=s=>{const x=(sync.date===state.date&&sync.arr)?sync.arr[s.id]:null;i
   if(B().car){if(x.car)parts.push('차량 '+x.car);else if(x.self)parts.push('자가하원')}return parts.join(' · ')};
 const SHEET_ST={'출석':'present','지각':'late','결석':'absent','보강':'makeup','보강완료':'makeup'};
 const tabName=ds=>{const d=parse(ds);return `${d.getMonth()+1}/${d.getDate()}(${DAYS[d.getDay()]})`};
-const sheetInput=ds=>({spreadsheetId:B().sheet,range:`'${tabName(ds)}'!A1:H200`});
+// 날짜 탭 이름이 지점·달마다 달라도 찾기: 「12/1(화)」「12월1(화)」「11월30(월)」「10/14수)」 (2026-12-02 인덕 「12월1(화)」로 바뀌어 못 읽던 것)
+const findDateTab=(list,ds)=>{const d=parse(ds),want=tabName(ds);if(!list)return null;if(list.includes(want))return want;
+  return list.find(t=>{const x=String(t).replace(/\s/g,'').match(/^(\d{1,2})(?:월\/?|\/)(\d{1,2})(?!\d)/);return x&&+x[1]===d.getMonth()+1&&+x[2]===d.getDate()&&!/사본|확정/.test(t)})||null};
+const dateTab=ds=>{const list=(NTT.br===BR)?NTT.list:null;return (list&&list.length&&findDateTab(list,ds))||tabName(ds)};
+const sheetInput=ds=>({spreadsheetId:B().sheet,range:`'${dateTab(ds)}'!A1:H200`});
 const sync={mcp:null,unsub:null,date:null,status:'wait',msg:'',at:null,values:null,applying:false,matched:0,unknown:[],arr:{}};
 
 async function initSync(){
   try{sync.mcp=window.claude?await window.claude.use('mcp'):null}catch(e){sync.mcp=null}
   renderMonMsg();
   if(!sync.mcp){sync.status='off';renderSync();if(state.tab==='log')render();return}
-  watchDate();ntWatch();ntStatus();cfAuto();
+  ntTitles();watchDate();ntWatch();ntStatus();cfAuto();
   if(state.tab==='log')render();
   if(state.tab==='pay')ctLoad(false);
 }
 function watchDate(){
-  if(!sync.mcp||(sync.unsub&&sync.date===state.date))return;
+  if(!sync.mcp||(sync.unsub&&sync.date===state.date&&sync.tab===dateTab(state.date)))return;
   if(sync.unsub)sync.unsub();
   const date=state.date;
-  Object.assign(sync,{date,values:null,status:'loading',msg:'',matched:0,unknown:[],arr:{}});
+  Object.assign(sync,{date,tab:dateTab(date),values:null,status:'loading',msg:'',matched:0,unknown:[],arr:{}});
   sync.unsub=sync.mcp.watchTool(SERVER,'get_values',sheetInput(date),ev=>{
     if(date!==sync.date)return;
     if(ev.type==='data')gotSheet(ev.result);else onSyncErr(ev.error);
@@ -643,6 +648,8 @@ async function syncNow(){
 }
 function onSyncErr(e){
   const c=e&&e.code;sync.status='err';
+  // 탭을 못 찾으면 탭 목록을 다시 읽어 이름이 다른 탭(예: 「12월2(수)」)을 찾아 봄 — 50초에 한 번만
+  if(c==='tool_error'&&Date.now()-(NTT.at||0)>50000){NTT.list=null;ntTitles()}
   if(c==='tool_error')sync.msg=`수업일지에 「${tabName(sync.date)}」 탭이 아직 없거나 읽을 수 없어요. 탭이 생기면 1분 안에 자동으로 읽습니다.`;
   else if(c==='server_not_connected'){sync.values=null;sync.msg='Google Sheets를 연결하면 시트 출결이 자동으로 들어옵니다.'}
   else if(c==='needs_reauth'){sync.values=null;sync.msg='Google Sheets 연결이 만료됐어요. 연결을 다시 해 주세요.'}
@@ -705,7 +712,7 @@ async function loadMonth(){
     let r=null,stop=false;
     // 지금 수업일지 → 지난 기록 시트(옮겨 둔 날짜 탭) 순서로 찾는다
     look: for(const sid of [B().sheet,...(B().old||[])]){
-      for(const name of [tabName(ds),`${m}월/${i}(${DAYS[wd]})`,`${m}/${i}${DAYS[wd]})`]){
+      for(const name of [tabName(ds),`${m}월${i}(${DAYS[wd]})`,`${m}월/${i}(${DAYS[wd]})`,`${m}/${i}${DAYS[wd]})`]){
         try{r=await sync.mcp.callTool(SERVER,'get_values',{spreadsheetId:sid,range:`'${name}'!A1:E200`});break look}
         catch(e){if(!(e&&e.code==='tool_error')){stop=true;break look}}
       }
@@ -725,7 +732,7 @@ async function loadMonth(){
 }
 function renderSync(){
   const el=$('#sync');if(!el)return;
-  const tab=`「${tabName(state.date)}」`;
+  const tab=`「${dateTab(state.date)}」`;
   if(sync.status==='off'){el.className='syncbar off';el.textContent='구글 시트 자동 반영은 원래 쓰던 주소에서 이 페이지를 열었을 때 동작합니다.';return}
   if(sync.status==='wait'){el.className='syncbar off';el.textContent='구글 시트 연결을 확인하는 중…';return}
   if(sync.status==='loading'){el.className='syncbar';el.innerHTML=`<span>수업일지 <b>${esc(tab)}</b> 탭을 읽는 중…</span>`;return}
@@ -748,7 +755,8 @@ function ntTitles(){
   if(!NTT.busy&&sync.mcp){
     NTT.busy=true;const br=BR;
     sync.mcp.callTool(SERVER,'get_spreadsheet',{spreadsheetId:B().sheet,fields:['sheets.properties.title']},{cache:false})
-      .then(r=>{const p=unwrap(r);if(br===BR){NTT.br=br;NTT.list=((p&&p.sheets)||[]).map(s=>s.properties&&s.properties.title).filter(Boolean)}})
+      .then(r=>{const p=unwrap(r);if(br===BR){NTT.br=br;NTT.at=Date.now();NTT.list=((p&&p.sheets)||[]).map(s=>s.properties&&s.properties.title).filter(Boolean);
+        if(sync.mcp&&sync.tab!==dateTab(state.date))watchDate()}})
       .catch(()=>{if(br===BR){NTT.br=br;NTT.list=[]}})
       .finally(()=>{NTT.busy=false;render()});
   }
@@ -761,8 +769,8 @@ function ntTab(){
   if(BR==='sd')return `${d.getMonth()+1}월(${DAYS[d.getDay()]})확정`;
   const want=tabName(state.date),list=ntTitles();
   if(!list)return null;
-  if(!list.length||list.includes(want))return want;
-  return list.find(t=>{const x=String(t).trim().match(/^(\d{1,2})\s*월?\s*\/\s*(\d{1,2})/);return x&&+x[1]===d.getMonth()+1&&+x[2]===d.getDate()&&!/사본/.test(t)})||null;
+  if(!list.length)return want;
+  return findDateTab(list,state.date);
 }
 const ntInput=t=>({spreadsheetId:B().sheet,range:`'${t}'!A1:M`});
 const ntTyping=()=>{const a=document.activeElement;return !!(a&&a.classList&&a.classList.contains('noteIn'))};
