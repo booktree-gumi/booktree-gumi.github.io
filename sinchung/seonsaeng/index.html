@@ -1242,17 +1242,20 @@ function qzView(){
     : `<p class="hint">학습지에 넣을 ${kw}이 있는 아이가 없어요.</p>`;
   // ④ 맨 아래 작게: 레벨 정하기 · 신입생 번호 넣기 (자주 안 씀)
   const MS = (QZ.missing || []).filter(n => /^[가-힣]{2,5}$/.test(n)); // 시트 제목 칸(「12/」 등)은 빼고
-  h += `<details style="margin-top:18px;font-size:13px"><summary class="hint" style="cursor:pointer">레벨 정하기 · 신입생 번호 넣기${MS.length ? ` <b style="color:#c0392b">(번호 없는 아이 ${MS.length}명)</b>` : ''}</summary>
+  h += `<details style="margin-top:18px;font-size:13px"><summary class="hint" style="cursor:pointer">명단 넣기·빼기 · 레벨 정하기${MS.length ? ` <b style="color:#c0392b">(번호 없는 아이 ${MS.length}명)</b>` : ''}</summary>
     <div class="it" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px"><span class="hint" style="margin:0">레벨 정하기</span><input id="qzLvName" list="qzLvList" placeholder="이름" style="width:90px;font-size:13px;padding:3px 6px;border:1px solid #ccc;border-radius:6px"><datalist id="qzLvList">${(QZ.kids || []).map(k => `<option value="${qzEsc(k.name)}">`).join('')}</datalist>
       <select id="qzLvPick" style="font-size:13px;padding:2px 4px;border-radius:6px">${[1,2,3,4,5,6,7,8].map(v => `<option value="${v}">레벨 ${v} (${QZ_LVN[v]})</option>`).join('')}<option value="0">저절로 (학년부터)</option></select><button type="button" class="lnk" id="qzLvGo">정하기</button>
       <span class="hint" style="margin:0;width:100%">레벨 1~6 = 초1~초6 수준 · 7 = 중등 기본 · 8 = 중등 심화. 처음엔 학년대로 시작해요. 같은 레벨에서 세 번 연속 다 맞히면 저절로 올라가고, 세 번 평균 2개 이하면 내려가요.</span></div>
-    <div class="it"><div style="font-weight:700;color:#1F4D3A;margin-bottom:4px">신입생 번호 넣기</div>
+    <div class="it"><div style="font-weight:700;color:#1F4D3A;margin-bottom:4px">명단에서 빼기 <small>(그만둔 아이 · 시험 안 볼 아이 — 출석부와 상관없이)</small></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input id="qzOffName" list="qzLvList" placeholder="이름" style="width:90px;font-size:13px;padding:4px 6px;border:1px solid #ccc;border-radius:7px"><button type="button" id="qzOffGo" style="${S};border-color:#e0b4ae;color:#c0392b">빼기</button></div>
+      ${(QZ.off || []).length ? `<div class="hint" style="margin:6px 0 0">뺀 아이 · 누르면 다시 넣어요</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${QZ.off.map(n => `<button type="button" data-qon="${qzEsc(n)}" style="${S};font-weight:600">${qzEsc(n)} ↩</button>`).join('')}</div>` : ''}</div>
+    <div class="it"><div style="font-weight:700;color:#1F4D3A;margin-bottom:4px">명단에 넣기 (신입생 등) <small>— 넣으면 바로 패드에 들어가요</small></div>
       ${MS.length ? `<div class="hint" style="margin:0 0 6px">출석부(확정 탭)에 있는데 엄마 번호가 없어서 패드에 못 들어가는 아이 · 이름을 누르면 칸에 들어가요</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${MS.map(n => `<button type="button" data-qmiss="${qzEsc(n)}" style="${S};font-weight:600">${qzEsc(n)}</button>`).join('')}</div>` : '<div class="hint" style="margin:0 0 6px">지금 출석부의 아이는 모두 번호가 있어요.</div>'}
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input id="qzNewName" placeholder="이름" style="width:90px;font-size:13px;padding:4px 6px;border:1px solid #ccc;border-radius:7px">
         <select id="qzNewGrade" style="font-size:13px;padding:3px;border-radius:7px">${['', '유치부', '초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3'].map(g => `<option value="${g}">${g || '학년'}</option>`).join('')}</select>
         <input id="qzNewPhone" type="tel" placeholder="엄마 휴대폰 번호" style="width:140px;font-size:13px;padding:4px 6px;border:1px solid #ccc;border-radius:7px">
         <button type="button" id="qzNewGo" style="${S}">넣기</button><span id="qzNewMsg" class="hint" style="margin:0"></span></div>
-      <div class="hint" style="margin:6px 0 0">「학부모 연락처」 시트에 저장돼요. 형제는 같은 번호로 각각 넣으면 패드에서 이름을 골라 들어가요.</div></div></details>`;
+      <div class="hint" style="margin:6px 0 0">출석부에 없어도 바로 들어가요(「학부모 연락처」 시트에도 같이 적어 둬요). 형제는 같은 번호로 각각 넣으면 패드에서 이름을 골라 들어가요.</div></div></details>`;
   box.innerHTML = '<div class="qzp">' + h + '</div>'; qzBind(box);
 }
 function qzBind(box){
@@ -1278,6 +1281,9 @@ function qzBind(box){
   box.querySelectorAll('[data-qprint]').forEach(b => b.onclick = () => { const ns = Object.keys(QZ_CHK).filter(n => QZ_CHK[n]); if (ns.length) window.open(qzSheetUrl(ns, ''), '_blank'); });
   box.querySelectorAll('[data-qone]').forEach(b => b.onclick = () => window.open(qzSheetUrl([b.dataset.qone], b.dataset.act), '_blank'));
   box.querySelectorAll('[data-qtn]').forEach(b => b.onclick = () => qzToTn(b.dataset.qtn, qzWords(b.dataset.qtn)));
+  const og = $('qzOffGo'); if (og) og.onclick = () => { const n = ($('qzOffName').value || '').trim(); if (!n) { alert('이름을 적어 주세요.'); return; } if (!confirm(n + ' — 어휘 테스트 명단에서 뺄까요?\n(기록은 지워지지 않고, 아래에서 다시 넣을 수 있어요)')) return;
+    og.disabled = true; google.script.run.withSuccessHandler(r => { QZ = r; render(); }).withFailureHandler(e => { og.disabled = false; alert((e && e.message) || '빼지 못했어요.'); }).quizKidOff(KEY, n); };
+  box.querySelectorAll('[data-qon]').forEach(b => b.onclick = () => { b.disabled = true; google.script.run.withSuccessHandler(r => { QZ = r; render(); }).withFailureHandler(e => { b.disabled = false; alert((e && e.message) || '넣지 못했어요.'); }).quizKidOn(KEY, b.dataset.qon); });
   box.querySelectorAll('[data-qmiss]').forEach(b => b.onclick = () => { $('qzNewName').value = b.dataset.qmiss; $('qzNewPhone').focus(); });
   const ng = $('qzNewGo'); if (ng) ng.onclick = () => {
     const n = ($('qzNewName').value || '').trim(), g = $('qzNewGrade').value, p = ($('qzNewPhone').value || '').replace(/\D/g, ''), msg = $('qzNewMsg');
