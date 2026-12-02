@@ -1762,7 +1762,8 @@ function wkClose(box){
 /* ===== 어휘 테스트 탭 (2026-12-02) — 선생님 화면(산동)·원장 관리 화면(산동·인덕) 공통. teacher_build.js·admin_build.js가 QZ_PANEL 표시 자리에 끼워 넣음 =====
  * 학원 패드 「어휘 테스트」(booktree-gumi.github.io/quiz/) 점수 · 레벨 바꾸기 · 틀린 말 모아 학습지(인쇄·PDF·카톡) · (관리 화면) 한마디로 보내기
  * 필요한 것: google.script.run(빠른 화면 shim), KEY, TAB, render(), $('list') */
-let QZ_G = '', QZ_NAME = '', QZ_D0 = 1; // 학년 고르기 · 한 아이 기록 보기(이름 누름) · 그 전 기간
+let QZ_G = '', QZ_NAME = '', QZ_D0 = 1;
+const QZ_LVN = { 1: '초1', 2: '초2', 3: '초3', 4: '초4', 5: '초5', 6: '초6', 7: '중등 기본', 8: '중등 심화' }; // 레벨 1~8 (2026-12-03 원장) // 학년 고르기 · 한 아이 기록 보기(이름 누름) · 그 전 기간
 const qzGr = g => { const m = String(g).match(/(유|초|중|고)\D*(\d)?/); return m ? ({ 유: 0, 초: 10, 중: 20, 고: 30 }[m[1]] + (+m[2] || 0)) : 99; };
 let QZ = null, QZ_D = 1,QZ_SORT = 'wrong', QZ_CHK = {}, QZ_BANK = null, QZ_KIND = 'wrong'; // 학습지 종류: wrong 못 맞힌 말(쌓인 것 전부) / learn 기간 안에 배운 말 모두
 const QZ_SITE = 'https://booktree-gumi.github.io/quiz/';
@@ -1813,14 +1814,14 @@ function qzView(){
   const TD = 'padding:7px 8px;border-bottom:1px solid #e3e8e5;font-size:14px;vertical-align:middle';
   const day1 = QZ_D === 1 && !QZ_NAME;
   h += shown.length ? `<div style="overflow-x:auto;border:1px solid #e3e8e5;border-radius:10px;background:#fff"><table style="border-collapse:collapse;width:100%;min-width:560px">
-    <tr><th style="${TH}">${day1 ? '시각' : '푼 날'}</th><th style="${TH}">학생</th><th style="${TH}">학년</th><th style="${TH}">레벨</th><th style="${TH};text-align:right">점수</th><th style="${TH};text-align:center">결과</th><th style="${TH}">틀린 말</th></tr>
+    <tr><th style="${TH}">${day1 ? '시각' : '푼 날'}</th><th style="${TH}">학생</th><th style="${TH}">학년</th><th style="${TH}">레벨</th><th style="${TH};text-align:right">점수</th><th style="${TH};text-align:center">결과</th><th style="${TH}">틀린 말</th><th style="${TH};text-align:center">삭제</th></tr>
     ${shown.slice(0, 200).map(r => { const ok = pass(r), pt = r.n ? Math.round(r.s / r.n * 100) : 0;
       return `<tr><td style="${TD};color:#6b7a72;white-space:nowrap">${qzEsc(day1 ? r.t.slice(11, 16) : r.t.slice(5, 16).replace('-', '/'))}</td>
         <td style="${TD};white-space:nowrap">${QZ_NAME ? `<b>${qzEsc(r.name)}</b>` : `<button type="button" data-qkid="${qzEsc(r.name)}" style="background:none;border:0;padding:0;font-size:15px;font-weight:800;color:#1F4D3A;text-decoration:underline;cursor:pointer">${qzEsc(r.name)}</button>`}</td>
         <td style="${TD};white-space:nowrap">${qzEsc(r.grade || '')}</td><td style="${TD};white-space:nowrap">${qzEsc(String(r.set || '').replace('레벨 ', 'L'))}</td>
         <td style="${TD};text-align:right;white-space:nowrap"><b style="font-size:16px;color:${ok ? '#1F4D3A' : '#c0392b'}">${pt}점</b> <small>${r.s}/${r.n}</small></td>
         <td style="${TD};text-align:center"><span style="display:inline-block;padding:2px 9px;border-radius:20px;font-size:12.5px;font-weight:800;${ok ? 'background:#e6efe9;color:#1F4D3A' : 'background:#fbe9e7;color:#c0392b'}">${ok ? '통과' : '비통과'}</span></td>
-        <td style="${TD};font-size:13px;color:${r.wrong.length ? '#c0392b' : '#6b7a72'}">${r.wrong.length ? qzEsc(r.wrong.join(', ')) : '-'}</td></tr>`; }).join('')}</table></div>`
+        <td style="${TD};font-size:13px;color:${r.wrong.length ? '#c0392b' : '#6b7a72'}">${r.wrong.length ? qzEsc(r.wrong.join(', ')) : '-'}</td><td style="${TD};text-align:center"><button type="button" data-qdel="${qzEsc(r.t)}" data-qdn="${qzEsc(r.name)}" title="이 기록 지우기" style="background:#fff;border:1px solid #e0b4ae;color:#c0392b;border-radius:7px;font-size:12.5px;padding:2px 8px;cursor:pointer">삭제</button></td></tr>`; }).join('')}</table></div>`
     : `<p class="hint">${QZ_NAME ? '최근 1년 동안 푼 기록이 없어요.' : PN + ' 푼 기록이 아직 없어요.'}</p>`;
   // ② 많이 틀린 말
   const cnt = {}; shown.forEach(r => r.wrong.forEach(w => cnt[w] = (cnt[w] || 0) + 1));
@@ -1849,8 +1850,8 @@ function qzView(){
   const MS = (QZ.missing || []).filter(n => /^[가-힣]{2,5}$/.test(n)); // 시트 제목 칸(「12/」 등)은 빼고
   h += `<details style="margin-top:18px;font-size:13px"><summary class="hint" style="cursor:pointer">레벨 정하기 · 신입생 번호 넣기${MS.length ? ` <b style="color:#c0392b">(번호 없는 아이 ${MS.length}명)</b>` : ''}</summary>
     <div class="it" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px"><span class="hint" style="margin:0">레벨 정하기</span><input id="qzLvName" list="qzLvList" placeholder="이름" style="width:90px;font-size:13px;padding:3px 6px;border:1px solid #ccc;border-radius:6px"><datalist id="qzLvList">${(QZ.kids || []).map(k => `<option value="${qzEsc(k.name)}">`).join('')}</datalist>
-      <select id="qzLvPick" style="font-size:13px;padding:2px 4px;border-radius:6px">${[1,2,3,4].map(v => `<option value="${v}">레벨 ${v}</option>`).join('')}<option value="0">저절로 (학년부터)</option></select><button type="button" class="lnk" id="qzLvGo">정하기</button>
-      <span class="hint" style="margin:0;width:100%">레벨 1 초1·2 수준 · 2 초3·4 · 3 초5·6 · 4 중등. 같은 레벨에서 세 번 연속 다 맞히면 저절로 올라가고, 세 번 평균 2개 이하면 내려가요.</span></div>
+      <select id="qzLvPick" style="font-size:13px;padding:2px 4px;border-radius:6px">${[1,2,3,4,5,6,7,8].map(v => `<option value="${v}">레벨 ${v} (${QZ_LVN[v]})</option>`).join('')}<option value="0">저절로 (학년부터)</option></select><button type="button" class="lnk" id="qzLvGo">정하기</button>
+      <span class="hint" style="margin:0;width:100%">레벨 1~6 = 초1~초6 수준 · 7 = 중등 기본 · 8 = 중등 심화. 처음엔 학년대로 시작해요. 같은 레벨에서 세 번 연속 다 맞히면 저절로 올라가고, 세 번 평균 2개 이하면 내려가요.</span></div>
     <div class="it"><div style="font-weight:700;color:#1F4D3A;margin-bottom:4px">신입생 번호 넣기</div>
       ${MS.length ? `<div class="hint" style="margin:0 0 6px">출석부(확정 탭)에 있는데 엄마 번호가 없어서 패드에 못 들어가는 아이 · 이름을 누르면 칸에 들어가요</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${MS.map(n => `<button type="button" data-qmiss="${qzEsc(n)}" style="${S};font-weight:600">${qzEsc(n)}</button>`).join('')}</div>` : '<div class="hint" style="margin:0 0 6px">지금 출석부의 아이는 모두 번호가 있어요.</div>'}
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input id="qzNewName" placeholder="이름" style="width:90px;font-size:13px;padding:4px 6px;border:1px solid #ccc;border-radius:7px">
@@ -1866,6 +1867,10 @@ function qzBind(box){
   const gs = $('qzGrade'); if (gs) gs.onchange = () => { QZ_G = gs.value; re(); };
   box.querySelectorAll('[data-qkid]').forEach(b => b.onclick = () => { QZ_NAME = b.dataset.qkid; QZ_D0 = QZ_D; if (QZ_D !== 365) { QZ_D = 365; qzLoad(); } re(); window.scrollTo(0, 0); });
   const bk = $('qzBack'); if (bk) bk.onclick = () => { QZ_NAME = ''; if (QZ_D !== QZ_D0) { QZ_D = QZ_D0; qzLoad(); } re(); };
+  box.querySelectorAll('[data-qdel]').forEach(b => b.onclick = () => { // 2026-12-03 원장 "제일 우측편 삭제 버튼" — 잘못 푼 기록(시범 등) 지우기
+    if (!confirm(b.dataset.qdn + ' ' + b.dataset.qdel.slice(5) + ' 기록을 지울까요?\n(지우면 그날 다시 푼 것이 기록돼요)')) return;
+    b.disabled = true; google.script.run.withSuccessHandler(r => { QZ = r; render(); }).withFailureHandler(e => { b.disabled = false; alert((e && e.message) || '지우지 못했어요.'); }).quizDel(KEY, b.dataset.qdel, b.dataset.qdn, QZ_D);
+  });
   const cv = $('qzCsv'); if (cv) cv.onclick = () => { // 엑셀에서 열리는 표 파일
     const rs = qzView.shown || [], q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
     const t = '﻿' + [['푼 시각', '학생', '학년', '레벨', '점수', '맞힌 수', '문제 수', '결과', '틀린 말']].concat(rs.map(r => [r.t, r.name, r.grade, r.set, r.n ? Math.round(r.s / r.n * 100) : 0, r.s, r.n, r.n && r.s / r.n >= 0.6 ? '통과' : '비통과', r.wrong.join(', ')])).map(a => a.map(q).join(',')).join('\r\n');
