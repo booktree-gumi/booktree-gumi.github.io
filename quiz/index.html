@@ -3,8 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>책나무 마무리 퀴즈</title>
+<title>어휘 테스트</title>
 <link rel="icon" href="../img/logo.png">
+<link rel="apple-touch-icon" href="../img/logo.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1F4D3A">
 <style>
 :root{--g:#1F4D3A;--g2:#2E6B53;--soft:#EAF1EC;--cream:#FBF8F1;--ink:#22302A;--sub:#6B7A72;--line:#DCE5DF;--ok:#2E7D4F;--no:#C0392B;--gold:#C9A227}
@@ -62,23 +66,27 @@ input.name:focus{border-color:var(--g)}
 .recent{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:4px 0 6px}
 .recent span{background:var(--soft);border-radius:12px;padding:6px 12px;font-size:16px;color:var(--g)}
 .hide{display:none!important}
+.lc{border:2px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:12px;background:#fff}
+.lc .lt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lc .n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--g);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:17px}
+.lc .w{font-size:26px;font-weight:900;color:var(--g)}
+.lc .h{font-size:18px;color:var(--sub)}
+.lc .lm{font-size:21px;margin:8px 0 2px;line-height:1.5}
+.lc .le{font-size:17px;color:var(--sub)}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header><img src="../img/logo.png" alt=""><b>책나무 마무리 퀴즈</b><span class="who" id="who"></span></header>
+  <header><img src="../img/logo.png" alt=""><b>어휘 테스트</b><span class="who" id="who"></span></header>
 
   <!-- 1. 들어가기 -->
   <section class="card" id="sLogin">
-    <h1>오늘의 마무리 퀴즈</h1>
-    <p class="lead">속담 · 관용어 · 사자성어 10문제! 이름과 비밀번호를 넣어 주세요.</p>
-    <label class="l" for="name">이름</label>
-    <input class="name" id="name" autocomplete="off" placeholder="예) 김책솔">
-    <label class="l">비밀번호 <span style="font-weight:400;color:var(--sub);font-size:16px">엄마 휴대폰 번호 뒷자리 4개</span></label>
+    <h1>오늘의 어휘 테스트</h1>
+    <p class="lead">오늘 배울 말 5개를 먼저 보고, 5문제를 풀어요!<br><b style="color:var(--ink)">엄마 휴대폰 번호 뒷자리 4개</b>를 눌러 주세요.</p>
     <div class="pin" id="pin"><span></span><span></span><span></span><span></span></div>
     <div class="pad" id="pad"></div>
     <div class="err" id="err"></div>
-    <button class="btn" id="go" disabled>들어가기</button>
+    <div id="pickBox" class="hide"><p class="lead" style="text-align:center;margin:10px 0">누구인가요? 내 이름을 눌러 주세요.</p><div class="ch" id="pickList"></div></div>
   </section>
 
   <!-- 2. 시작 -->
@@ -86,8 +94,16 @@ input.name:focus{border-color:var(--g)}
     <h1 id="hi"></h1>
     <p class="lead" id="lvInfo"></p>
     <div id="recentBox"></div>
-    <button class="btn" id="start">문제 풀기 시작</button>
+    <button class="btn" id="start">오늘 배울 말 보기</button>
     <button class="btn ghost" id="out1">내 이름이 아니에요</button>
+  </section>
+
+  <!-- 2-1. 오늘 배울 말 (2026-12-02 원장 "개념부터 나오고 시작 누르면 문제") -->
+  <section class="card hide" id="sLearn">
+    <h1>오늘 배울 말</h1>
+    <p class="lead">천천히 소리 내어 읽어 보세요. 다 읽으면 아래 「시작」을 눌러요.</p>
+    <div id="learnList"></div>
+    <button class="btn" id="go2">다 읽었어요! 시작</button>
   </section>
 
   <!-- 3. 문제 -->
@@ -108,9 +124,17 @@ input.name:focus{border-color:var(--g)}
 </div>
 
 <script src="bank.js"></script>
+<script src="bank_lv1.js" onerror="this.remove()"></script>
+<script src="bank_lv2.js" onerror="this.remove()"></script>
+<script src="bank_lv3.js" onerror="this.remove()"></script>
+<script src="bank_lv4.js" onerror="this.remove()"></script>
+<script src="bank_lv1b.js" onerror="this.remove()"></script>
+<script src="bank_lv2b.js" onerror="this.remove()"></script>
+<script src="bank_lv3b.js" onerror="this.remove()"></script>
+<script src="bank_lv4b.js" onerror="this.remove()"></script>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbyHF7n45c1megX__O8njci1_iwdSp65hH0Q23R0VwfR_oBo5C1ZOeNhqhpjyyjwI_Zh/exec';
-const N = 10; // 한 번에 푸는 문제 수
+const N = 5; // 한 번에 배우고 푸는 말 수 (2026-12-02 원장 "5문제, 개념 먼저")
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -119,32 +143,37 @@ function call(fn, ...args) {
   return fetch(API, { method: 'POST', body: JSON.stringify({ fn, args }) }).then(r => r.json()).then(j => { if (!j || !j.ok) throw new Error((j && j.error) || '연결이 잠시 안 돼요. 다시 눌러 주세요.'); return j.res; });
 }
 let ME = null, QS = [], qi = 0, right = 0, wrong = [], t0 = 0, pin = '';
-const show = id => ['sLogin', 'sReady', 'sQuiz', 'sDone'].forEach(s => $(s).classList.toggle('hide', s !== id));
+const show = id => ['sLogin', 'sReady', 'sLearn', 'sQuiz', 'sDone'].forEach(s => $(s).classList.toggle('hide', s !== id));
 
 // ── 1. 들어가기 ──
 const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '지우기', '0', '모두 지움'];
 $('pad').innerHTML = keys.map(k => `<button type="button" data-k="${k}" style="${k.length > 1 ? 'font-size:18px' : ''}">${k}</button>`).join('');
-function drawPin() { [...$('pin').children].forEach((s, i) => { s.textContent = pin[i] ? '●' : ''; s.classList.toggle('on', i === pin.length); }); $('go').disabled = !($('name').value.trim() && pin.length === 4); }
-$('pad').onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; if (k === '지우기') pin = pin.slice(0, -1); else if (k === '모두 지움') pin = ''; else if (pin.length < 4) pin += k; $('err').textContent = ''; drawPin(); };
-$('name').oninput = drawPin;
-$('go').onclick = async () => {
-  const b = $('go'); b.disabled = true; b.textContent = '확인하는 중…'; $('err').textContent = '';
-  try { ME = await call('quizLogin', $('name').value.trim(), pin); ready(); }
-  catch (e) { $('err').textContent = e.message; pin = ''; drawPin(); }
-  b.textContent = '들어가기'; drawPin();
-};
+// 번호 4개를 누르면 바로 확인 (2026-12-02 원장 "패드라 타자치기 힘들어, 뒷번호만") — 같은 번호 아이가 여럿이면 이름 버튼
+let busy = false;
+function drawPin() { [...$('pin').children].forEach((s, i) => { s.textContent = pin[i] ? '●' : ''; s.classList.toggle('on', i === pin.length); }); }
+$('pad').onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (!k || busy) return; if (k === '지우기') pin = pin.slice(0, -1); else if (k === '모두 지움') pin = ''; else if (pin.length < 4) pin += k;
+  $('err').textContent = ''; $('pickBox').classList.add('hide'); drawPin(); if (pin.length === 4) login(''); };
+async function login(name) {
+  busy = true; $('err').style.color = 'var(--sub)'; $('err').textContent = '확인하는 중…';
+  try { const r = await call('quizLogin', name, pin);
+    if (r && r.pick) { $('err').textContent = ''; $('pickList').innerHTML = r.pick.map(p => `<button type="button" data-n="${esc(p.name)}"><span class="n">✓</span><span>${esc(p.name)} <small style="color:var(--sub)">${esc(p.grade || '')}</small></span></button>`).join('');
+      $('pickList').querySelectorAll('button').forEach(b => b.onclick = () => login(b.dataset.n)); $('pickBox').classList.remove('hide'); }
+    else { ME = r; $('err').textContent = ''; $('pickBox').classList.add('hide'); ready(); } }
+  catch (e) { $('err').style.color = ''; $('err').textContent = e.message; pin = ''; drawPin(); $('pickBox').classList.add('hide'); }
+  busy = false;
+}
 
-// 학년 → 문제 단계 (1 초등 저학년 / 2 초등 고학년 / 3 중등)
-function levelsOf(g) { g = String(g || ''); const n = Number((g.match(/\d/) || [0])[0]);
-  if (/^중|^고/.test(g)) return { lv: [2, 3], w: { 2: 1, 3: 2 }, name: '중등 단계' };
-  if (/^초/.test(g) && n >= 5) return { lv: [2, 3], w: { 2: 3, 3: 1 }, name: '초등 고학년 단계' };
-  if (/^초/.test(g) && n >= 3) return { lv: [1, 2], w: { 1: 1, 2: 1 }, name: '초등 중학년 단계' };
-  return { lv: [1], w: { 1: 1 }, name: '초등 저학년 단계' }; }
+// 레벨 1~4 (2026-12-02 원장 "학년보다는 레벨로") — 서버가 아이 레벨을 알려 줌(처음엔 학년으로 시작, 점수 따라 오르내림, 선생님이 바꿈). 바로 아래 레벨 문제도 조금 섞음
+function baseLv(g) { g = String(g || ''); const n = Number((g.match(/\d/) || [0])[0]); if (/^중|^고/.test(g)) return 4; if (/^초/.test(g) && n >= 5) return 3; if (/^초/.test(g) && n >= 3) return 2; return 1; }
+function levelsOf() { const v = Math.min(Math.max(Number(ME && ME.lv) || baseLv(ME && ME.grade), 1), 4);
+  return { v, lv: v === 1 ? [1] : [v, v - 1], w: { [v]: 4, [v - 1]: 1 }, name: '레벨 ' + v }; }
 
 function ready() {
-  $('who').textContent = ME.name + ' · ' + (ME.grade || '');
+  $('who').textContent = ME.name + ' · ' + levelsOf().name;
   $('hi').textContent = ME.name + ', 안녕!';
-  $('lvInfo').textContent = levelsOf(ME.grade).name + ' 문제 ' + N + '개를 풀어요. 지난번에 틀린 말도 다시 나와요.';
+  const wn = (ME.wrong || []).filter(id => BANK.some(b => b.id === id)).length;
+  $('lvInfo').innerHTML = esc(levelsOf().name + ' · 오늘 배울 말 ' + N + '개를 먼저 보고, 그 말로 ' + N + '문제를 풀어요.' + (wn ? ` 지난번에 틀린 말도 다시 나와요. 이번엔 꼭 맞혀 봐요!` : ''))
+    + (ME.todayDone ? '<br><b style="color:var(--no)">오늘 점수는 이미 남겼어요. 지금 푸는 건 연습이에요.</b>' : '');
   $('recentBox').innerHTML = ME.recent && ME.recent.length ? '<p class="lead" style="margin:0 0 6px;text-align:center">지난 점수</p><div class="recent">' + ME.recent.map(r => `<span>${esc(r.t.slice(5, 10).replace('-', '/'))} · ${r.s}/${r.n}</span>`).join('') + '</div>' : '';
   show('sReady'); flushPending();
 }
@@ -152,19 +181,21 @@ $('out1').onclick = () => logout();
 
 // ── 2. 문제 만들기 ──
 function pickItems() {
-  const L = levelsOf(ME.grade), pool = BANK.filter(b => L.lv.includes(b.lv));
-  const wrongIds = LS.get('qz_w_' + ME.name, []), seen = new Set(LS.get('qz_s_' + ME.name, []));
+  const L = levelsOf(), pool = BANK.filter(b => L.lv.includes(b.lv));
+  // 지난번에 틀린 말(학원 서버에 아이별로 기억, 다른 패드에서도 같음)을 먼저 — 한 번에 최대 2개, 나머지는 아직 안 배운 새 말
+  const wrongIds = [...new Set([...(ME.wrong || []), ...LS.get('qz_w_' + ME.name, [])])], seen = new Set([...(ME.seen || []), ...LS.get('qz_s_' + ME.name, [])]);
   const out = [], used = new Set();
   const add = b => { if (b && !used.has(b.id) && out.length < N) { used.add(b.id); out.push(b); } };
-  shuffle(wrongIds).slice(0, 3).forEach(id => add(pool.find(b => b.id === id)));
-  // 아직 안 본 말 먼저, 단계 비율에 맞춰
+  shuffle(wrongIds).map(id => BANK.find(b => b.id === id)).filter(Boolean).slice(0, 2).forEach(add);
+  // 아직 안 배운 말 먼저, 레벨 비율에 맞춰 (다 배웠으면 배운 말에서 복습)
   const weighted = shuffle(pool).sort((a, b) => (seen.has(a.id) - seen.has(b.id)) || (Math.random() * (L.w[b.lv] || 1) - Math.random() * (L.w[a.lv] || 1)));
   weighted.forEach(add);
   return shuffle(out);
 }
-function makeQ(b, pool) {
-  const same = pool.filter(x => x.id !== b.id && x.k === b.k), any = pool.filter(x => x.id !== b.id);
-  const others = n => shuffle(same.length >= n ? same : any).slice(0, n);
+function makeQ(b, pool, today) {
+  // 오답 보기는 오늘 배운 다른 말을 먼저 (방금 본 말끼리 구별하는 연습), 모자라면 같은 갈래 → 아무 말
+  const T = (today || []).filter(x => x.id !== b.id), same = pool.filter(x => x.id !== b.id && x.k === b.k && !T.includes(x)), any = pool.filter(x => x.id !== b.id && !T.includes(x));
+  const others = n => { const a = shuffle(T.filter(x => x.k === b.k)).concat(shuffle(T.filter(x => x.k !== b.k))).slice(0, 2); return a.concat(shuffle(same.length >= n ? same : any)).filter((x, i, s) => s.findIndex(y => y.w === x.w || y.m === x.m) === i && x.m !== b.m && x.w !== b.w).slice(0, n); };
   const types = ['mean', 'word', 'ctx']; if (b.b) types.push('blank');
   const t = types[Math.floor(Math.random() * types.length)];
   if (t === 'mean') return { b, tag: b.k + ' · 뜻 고르기', q: `‘${b.w}’${b.h ? `(${b.h})` : ''}의 뜻으로 알맞은 것은?`, box: '', ch: shuffle([b.m, ...others(3).map(x => x.m)]), ans: b.m };
@@ -174,9 +205,18 @@ function makeQ(b, pool) {
   const x = b.x || b.w;
   return { b, tag: b.k + ' · 문장에 넣기', q: '빈칸에 들어갈 말로 가장 알맞은 것은?' + (b.x ? ' (말 끝은 문장에 맞게 바뀌어요)' : ''), box: esc(b.ex).replace(esc(x), '<span class="blank"></span>'), ch: shuffle([b.w, ...others(3).map(y => y.w)]), ans: b.w };
 }
+// 오늘 배울 말 5개를 먼저 보여 주고 → 「시작」 → 그 5개로 5문제
+let TODAY = [];
 $('start').onclick = () => {
-  const L = levelsOf(ME.grade), pool = BANK.filter(b => L.lv.includes(b.lv));
-  QS = pickItems().map(b => makeQ(b, pool)); qi = 0; right = 0; wrong = []; t0 = Date.now();
+  TODAY = pickItems();
+  const again = new Set([...(ME.wrong || []), ...LS.get('qz_w_' + ME.name, [])]);
+  $('learnList').innerHTML = TODAY.map((b, i) => `<div class="lc"><div class="lt"><span class="n">${i + 1}</span><span class="w">${esc(b.w)}</span>${b.h ? `<span class="h">${esc(b.h)}</span>` : ''}<span class="tag" style="margin:0 0 0 auto">${esc(b.k)}</span>${again.has(b.id) ? '<span class="tag" style="margin:0 0 0 6px;background:#FCEDEB;color:var(--no)">다시</span>' : ''}</div>
+    <div class="lm">${esc(b.m)}</div><div class="le">예) ${esc(b.ex)}</div></div>`).join('');
+  show('sLearn'); window.scrollTo(0, 0);
+};
+$('go2').onclick = () => {
+  const L = levelsOf(), pool = BANK.filter(b => L.lv.includes(b.lv));
+  QS = shuffle(TODAY).map(b => makeQ(b, pool, TODAY)); qi = 0; right = 0; wrong = []; t0 = Date.now();
   show('sQuiz'); drawQ();
 };
 
@@ -184,7 +224,8 @@ $('start').onclick = () => {
 function drawQ() {
   const q = QS[qi];
   $('barIn').style.width = (qi / QS.length * 100) + '%'; $('cnt').textContent = (qi + 1) + ' / ' + QS.length;
-  $('qArea').innerHTML = `<span class="tag">${esc(q.tag)}</span><p class="q">${esc(q.q)}</p>${q.box ? `<div class="box">${q.box}</div>` : ''}
+  const again = (ME.wrong || []).includes(q.b.id) || LS.get('qz_w_' + ME.name, []).includes(q.b.id);
+  $('qArea').innerHTML = `<span class="tag">${esc(q.tag)}</span>${again ? ' <span class="tag" style="background:#FCEDEB;color:var(--no)">지난번에 틀린 말</span>' : ''}<p class="q">${esc(q.q)}</p>${q.box ? `<div class="box">${q.box}</div>` : ''}
     <div class="ch">${q.ch.map((c, i) => `<button type="button" data-i="${i}"><span class="n">${i + 1}</span><span>${esc(c)}</span></button>`).join('')}</div><div id="fb"></div>`;
   $('qArea').querySelectorAll('.ch button').forEach(bt => bt.onclick = () => pick(+bt.dataset.i));
   window.scrollTo(0, 0);
@@ -215,20 +256,26 @@ function done() {
   LS.set(wk, [...new Set([...w0, ...wrong.map(b => b.id)])].slice(-30));
   LS.set(sk, [...new Set([...LS.get(sk, []), ...QS.map(q => q.b.id)])].slice(-300));
   show('sDone'); window.scrollTo(0, 0);
-  const rec = { name: ME.name, code: ME.code, r: { n, s: right, wrong: wrong.map(b => b.w), sec, set: levelsOf(ME.grade).name } };
+  const rec = { name: ME.name, code: ME.code, r: { n, s: right, wrong: wrong.map(b => b.w), sec, set: levelsOf().name, ids: QS.map(q => q.b.id), wid: wrong.map(b => b.id) } };
   $('saveMsg').textContent = '점수를 선생님께 보내는 중…';
-  call('quizSave', rec.name, rec.code, rec.r).then(() => { $('saveMsg').textContent = '선생님께 점수를 보냈어요.'; })
+  call('quizSave', rec.name, rec.code, rec.r).then(res => { $('saveMsg').textContent = res && res.practice ? '오늘은 연습이라 점수는 남기지 않았어요.' : '선생님께 점수를 보냈어요.';
+      if (res && res.move > 0) { $('msg').innerHTML = `🎉 <b>레벨 ${res.lv}</b>로 올라갔어요! 다음엔 조금 더 어려운 말이 나와요.`; }
+      else if (res && res.move < 0) { $('msg').textContent = `다음엔 레벨 ${res.lv} 문제로 차근차근 다시 해 봐요.`; } })
     .catch(() => { const p = LS.get('qz_pending', []); p.push(rec); LS.set('qz_pending', p.slice(-50)); $('saveMsg').textContent = '인터넷이 잠깐 안 돼서 다음에 같이 보낼게요.'; });
 }
 function flushPending() { const p = LS.get('qz_pending', []); if (!p.length) return; LS.set('qz_pending', []);
   p.forEach(rec => call('quizSave', rec.name, rec.code, rec.r).catch(() => { const q = LS.get('qz_pending', []); q.push(rec); LS.set('qz_pending', q); })); }
 
 // 패드는 여러 아이가 함께 쓰니 끝나면 처음 화면으로
-function logout() { ME = null; pin = ''; $('name').value = ''; $('who').textContent = ''; drawPin(); show('sLogin'); window.scrollTo(0, 0); }
+function logout() { ME = null; pin = ''; $('who').textContent = ''; $('err').textContent = ''; $('pickBox').classList.add('hide'); drawPin(); show('sLogin'); window.scrollTo(0, 0); }
 $('bye').onclick = logout;
 let idle = null; const poke = () => { clearTimeout(idle); idle = setTimeout(() => { if (ME && !$('sQuiz').classList.contains('hide')) return; logout(); }, 3 * 60 * 1000); };
 ['click', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, poke, { passive: true })); poke();
 drawPin();
+// 원장 미리 보기: 주소 끝 ?demo=2 처럼(레벨 1~4) → 로그인 없이 그 레벨 문제, 점수 저장 안 함
+(function () { const d = new URLSearchParams(location.search).get('demo'); if (!d) return;
+  window.call = function (fn) { return fn === 'quizSave' ? Promise.resolve({ ok: true }) : Promise.reject(new Error('미리 보기')); };
+  ME = { name: '미리 보기', grade: '', lv: Number(d) || 1, code: '', recent: [] }; ready(); $('out1').textContent = '처음 화면으로'; })();
 </script>
 </body>
 </html>
