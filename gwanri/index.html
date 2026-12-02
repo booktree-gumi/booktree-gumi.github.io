@@ -13,7 +13,7 @@ window.__GW = true;
       return fetch(API, { method: 'POST', body: JSON.stringify({ fn: fn, args: [KEY].concat(args) }), signal: c.signal }).finally(function(){ clearTimeout(t); }); };
     return go().catch(function(){ return new Promise(function(r){ setTimeout(r, 600); }).then(go); })
       .then(function(r){ return r.json(); })
-      .then(function(j){ if (!j || !j.ok) { var e = new Error((j && j.error) || '학원 프로그램 오류'); e.code = 'server'; throw e; } return j.res; });
+      .then(function(j){ if (!j || !j.ok) { var e = new Error((j && j.error) || '학원 프로그램 오류'); e.code = /탭을 찾지 못했/.test(e.message) ? 'tool_error' : 'server'; throw e; } return j.res; });
   }
   /* 저장(db) */
   var listeners = {};
