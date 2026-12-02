@@ -2,6 +2,8 @@
 <script>
 /* 학원 프로그램(구글)과 잇는 연결: 저장·시트 읽기·파일 저장 */
 window.__GW = true;
+/* 주소 끝 &b=id 면 인덕, &b=sd 면 산동으로 바로 열기 */
+(function(){ try { var b = new URLSearchParams(location.search).get('b'); if (b === 'id' || b === 'sd') localStorage.setItem('cn-branch', b); } catch (e) {} })();
 (function(){
   var API = "https://script.google.com/macros/s/AKfycbyHF7n45c1megX__O8njci1_iwdSp65hH0Q23R0VwfR_oBo5C1ZOeNhqhpjyyjwI_Zh/exec";
   var KEY = (function(){ var k = (new URLSearchParams(location.search).get('k') || '').replace(/[^0-9a-f]/g, '');
