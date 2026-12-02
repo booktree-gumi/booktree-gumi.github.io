@@ -119,6 +119,7 @@ input.name:focus{border-color:var(--g)}
     <div class="msg" id="msg"></div>
     <div class="wl" id="wl"></div>
     <div class="err" id="saveMsg" style="color:var(--sub)"></div>
+    <button class="btn ghost hide" id="again">틀린 말만 바로 다시 풀기</button>
     <button class="btn" id="bye">끝내기</button>
   </section>
 </div>
@@ -242,9 +243,21 @@ function pick(i) {
 }
 
 // ── 4. 결과 ──
+// 틀린 말만 바로 다시 풀기 (2026-12-02 원장 OK) — 연습: 점수·레벨에 넣지 않음
+let RETRY = false;
+$('again').onclick = () => { const W = wrong.slice(); if (!W.length) return; const L = levelsOf(), pool = BANK.filter(b => L.lv.includes(b.lv));
+  RETRY = true; QS = shuffle(W).map(b => makeQ(b, pool, TODAY)); qi = 0; right = 0; wrong = []; t0 = Date.now(); show('sQuiz'); drawQ(); };
 function done() {
   const n = QS.length, sec = Math.round((Date.now() - t0) / 1000);
   $('barIn').style.width = '100%';
+  if (RETRY) { // 다시 풀기 결과: 보여 주기만
+    RETRY = false; $('stars').textContent = ''; $('score').textContent = right + ' / ' + n;
+    $('msg').textContent = right === n ? '이번엔 다 맞혔어요! 이제 기억났죠?' : '아직 헷갈리는 말이 있어요. 아래 뜻을 한 번 더 읽어 봐요.';
+    $('wl').innerHTML = wrong.length ? '<p class="lead" style="margin:0 0 4px">다시 보기</p>' + wrong.map(b => `<div><span class="w">${esc(b.w)}</span>${b.h ? ` (${esc(b.h)})` : ''}<br>${esc(b.m)}<small>예) ${esc(b.ex)}</small></div>`).join('') : '';
+    $('saveMsg').textContent = '다시 풀기는 연습이라 점수에 넣지 않아요. 틀렸던 말은 다음 테스트에 또 나와요.';
+    $('again').classList.toggle('hide', !wrong.length); show('sDone'); window.scrollTo(0, 0); return;
+  }
+  $('again').classList.toggle('hide', !wrong.length);
   const st = right === n ? 3 : right >= n * 0.7 ? 2 : right >= n * 0.4 ? 1 : 0;
   $('stars').textContent = '★'.repeat(st) + '☆'.repeat(3 - st);
   $('score').textContent = right + ' / ' + n;
@@ -267,7 +280,7 @@ function flushPending() { const p = LS.get('qz_pending', []); if (!p.length) ret
   p.forEach(rec => call('quizSave', rec.name, rec.code, rec.r).catch(() => { const q = LS.get('qz_pending', []); q.push(rec); LS.set('qz_pending', q); })); }
 
 // 패드는 여러 아이가 함께 쓰니 끝나면 처음 화면으로
-function logout() { ME = null; pin = ''; $('who').textContent = ''; $('err').textContent = ''; $('pickBox').classList.add('hide'); drawPin(); show('sLogin'); window.scrollTo(0, 0); }
+function logout() { ME = null; pin = ''; RETRY = false; $('again').classList.add('hide'); $('who').textContent = ''; $('err').textContent = ''; $('pickBox').classList.add('hide'); drawPin(); show('sLogin'); window.scrollTo(0, 0); }
 $('bye').onclick = logout;
 let idle = null; const poke = () => { clearTimeout(idle); idle = setTimeout(() => { if (ME && !$('sQuiz').classList.contains('hide')) return; logout(); }, 3 * 60 * 1000); };
 ['click', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, poke, { passive: true })); poke();
