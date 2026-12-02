@@ -91,6 +91,8 @@ body.adv .score{font-size:46px}
 .lc .h{font-size:18px;color:var(--sub)}
 .lc .lm{font-size:21px;margin:8px 0 2px;line-height:1.5}
 .lc .le{font-size:17px;color:var(--sub)}
+.lx{font-size:15px;color:#4a5a52;margin-top:4px;line-height:1.5}.lx b{color:var(--g);font-weight:800;margin-right:4px}
+body.adv .lx{font-size:13.5px}
 </style>
 </head>
 <body>
@@ -142,7 +144,7 @@ body.adv .score{font-size:46px}
   </section>
 </div>
 
-<script src="bank_all.js?v=7252c22c"></script>
+<script src="bank_all.js?v=46e60cb3"></script>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbyHF7n45c1megX__O8njci1_iwdSp65hH0Q23R0VwfR_oBo5C1ZOeNhqhpjyyjwI_Zh/exec';
 // 한 번에 배우고 푸는 말 수 — 2026-12-03 원장 "레벨 3까지는 5문제, 올라갈수록 늘리자" → 1~3: 5개, 4~5: 7개, 6~8: 10개
@@ -249,11 +251,13 @@ function makeQ(b, pool, today) {
 }
 // 오늘 배울 말 5개를 먼저 보여 주고 → 「시작」 → 그 5개로 5문제
 let TODAY = [], SEEN0 = new Set();
+// 한자 풀이·비슷한 말·유래 (원장님 어휘집, 2026-12-03 "이것도 참고해") — 뜻을 깊이 익히게
+const more = b => (b.hh ? `<div class="lx"><b>한자</b> ${esc(b.hh)}</div>` : '') + (b.ref ? `<div class="lx"><b>참고</b> ${esc(b.ref)}</div>` : '') + (b.org && levelsOf().v >= 4 ? `<div class="lx"><b>유래</b> ${esc(b.org)}</div>` : '');
 $('start').onclick = () => {
   TODAY = pickItems(); SEEN0 = new Set([...(ME.seen || []), ...LS.get('qz_s_' + ME.name, [])]);
   const again = new Set([...(ME.wrong || []), ...LS.get('qz_w_' + ME.name, [])]);
   $('learnList').innerHTML = TODAY.map((b, i) => `<div class="lc"><div class="lt"><span class="n">${i + 1}</span><span class="w">${esc(b.w)}</span>${b.h ? `<span class="h">${esc(b.h)}</span>` : ''}<span class="tag" style="margin:0 0 0 auto">${esc(b.k)}</span>${again.has(b.id) ? '<span class="tag" style="margin:0 0 0 6px;background:#FCEDEB;color:var(--no)">다시</span>' : ''}${!again.has(b.id) && SEEN0.has(b.id) ? '<span class="tag" style="margin:0 0 0 6px">복습</span>' : ''}</div>
-    <div class="lm">${esc(b.m)}</div><div class="le">예) ${esc(b.ex)}</div></div>`).join('');
+    <div class="lm">${esc(b.m)}</div><div class="le">예) ${esc(b.ex)}</div>${more(b)}</div>`).join('');
   show('sLearn'); window.scrollTo(0, 0);
 };
 $('go2').onclick = () => {
@@ -277,7 +281,7 @@ function pick(i) {
   bs.forEach((bt, k) => { bt.disabled = true; if (q.ch[k] === q.ans) bt.classList.add('ok'); else if (k === i) bt.classList.add('no'); });
   if (ok) right++; else wrong.push(q.b);
   const b = q.b;
-  $('fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><b>${document.body.classList.contains('adv') ? (ok ? '정답' : '오답 — 뜻과 예문을 다시 읽어 보세요') : (ok ? '맞았어요! 👍' : '아쉬워요!')}</b><br><span class="w">${esc(b.w)}</span>${b.h ? ` (${esc(b.h)})` : ''} : ${esc(b.m)}<br><small style="color:var(--sub)">예) ${esc(b.ex)}</small></div>
+  $('fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><b>${document.body.classList.contains('adv') ? (ok ? '정답' : '오답 — 뜻과 예문을 다시 읽어 보세요') : (ok ? '맞았어요! 👍' : '아쉬워요!')}</b><br><span class="w">${esc(b.w)}</span>${b.h ? ` (${esc(b.h)})` : ''} : ${esc(b.m)}<br><small style="color:var(--sub)">예) ${esc(b.ex)}</small>${b.hh || b.ref ? `<div style="margin-top:6px">${more(b)}</div>` : ''}</div>
     <button class="btn" id="next">${qi + 1 < QS.length ? '다음 문제' : '결과 보기'}</button>`;
   $('next').onclick = () => { qi++; if (qi < QS.length) drawQ(); else done(); };
   $('next').scrollIntoView({ behavior: 'smooth', block: 'center' });
