@@ -161,7 +161,8 @@ async function login(name) {
   busy = true; $('err').style.color = 'var(--sub)'; $('err').textContent = '확인하는 중…';
   try { const r = await call('quizLogin', name, pin);
     if (r && r.pick) { $('err').textContent = ''; $('pickList').innerHTML = r.pick.map(p => `<button type="button" data-n="${esc(p.name)}"><span class="n">✓</span><span>${esc(p.name)} <small style="color:var(--sub)">${esc(p.grade || '')}</small></span></button>`).join('');
-      $('pickList').querySelectorAll('button').forEach(b => b.onclick = () => login(b.dataset.n)); $('pickBox').classList.remove('hide'); }
+      // 형제: 서버가 아이마다 자료를 같이 보내 주면 이름을 누르자마자 바로 시작 (2026-12-03 원장 "로딩이 한나절")
+      $('pickList').querySelectorAll('button').forEach((b, i) => b.onclick = () => { const d = r.pick[i]; if (d && d.code) { ME = d; $('pickBox').classList.add('hide'); ready(); } else login(b.dataset.n); }); $('pickBox').classList.remove('hide'); }
     else { ME = r; $('err').textContent = ''; $('pickBox').classList.add('hide'); ready(); } }
   catch (e) { $('err').style.color = ''; $('err').textContent = e.message; pin = ''; drawPin(); $('pickBox').classList.add('hide'); }
   busy = false;
