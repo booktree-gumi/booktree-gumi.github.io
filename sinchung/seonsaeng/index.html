@@ -289,6 +289,7 @@
     <button class="tab" data-t="mo">일정 달력</button>
     <button class="tab" data-t="cs">정기상담</button>
     <button class="tab" data-t="hw">오늘 과제</button>
+    <button class="tab" data-t="qz">어휘 테스트</button>
   </div>
   <div id="list"></div>
 </div>
@@ -1134,8 +1135,9 @@ function paperHtml(p, title){
 })();
 
 function render(){
-  document.querySelectorAll('.tab').forEach(t => { t.classList.toggle('on', t.dataset.t === TAB); t.textContent = { fb:'피드백', st:'칭찬 도장', ch:'알림', mo:'일정 달력', cs:'정기상담', hw:'오늘 과제' }[t.dataset.t]; });
+  document.querySelectorAll('.tab').forEach(t => { t.classList.toggle('on', t.dataset.t === TAB); t.textContent = { fb:'피드백', st:'칭찬 도장', ch:'알림', mo:'일정 달력', cs:'정기상담', hw:'오늘 과제', qz:'어휘 테스트' }[t.dataset.t]; });
   chBadge();
+  if (TAB === 'qz') return qzView();
   if (TAB === 'st') return stView();
   if (TAB === 'ch') { const p = $('chPop'); if (p) p.remove(); return chView(); }
   if (TAB === 'fb') return fbView();
@@ -1150,6 +1152,111 @@ render();
 load();
 if (FB) setTimeout(() => fbLoad(false), 300); // 전에 본 명단을 먼저 보여 주고 새로 확인
 setInterval(() => { if (!document.hidden && TAB === 'mo') load(); }, 300000); // 5분마다 달력 새로
+
+/* ===== 어휘 테스트 탭 (2026-12-02) — 선생님 화면(산동)·원장 관리 화면(산동·인덕) 공통. teacher_build.js·admin_build.js가 QZ_PANEL 표시 자리에 끼워 넣음 =====
+ * 학원 패드 「어휘 테스트」(booktree-gumi.github.io/quiz/) 점수 · 레벨 바꾸기 · 틀린 말 모아 학습지(인쇄·PDF·카톡) · (관리 화면) 한마디로 보내기
+ * 필요한 것: google.script.run(빠른 화면 shim), KEY, TAB, render(), $('list') */
+let QZ = null, QZ_D = 7, QZ_SORT = 'wrong', QZ_CHK = {}, QZ_BANK = null, QZ_KIND = 'wrong'; // 학습지 종류: wrong 못 맞힌 말(쌓인 것 전부) / learn 기간 안에 배운 말 모두
+const QZ_SITE = 'https://booktree-gumi.github.io/quiz/';
+(function(){ const st = document.createElement('style'); st.textContent = '.qzp .it{background:#fff;border:1px solid #e3e8e5;border-radius:10px;padding:8px 10px;margin:6px 0}.qzp .lab{font-weight:800;color:#1F4D3A;margin:12px 0 4px}.qzp .hint{color:#6b7a72;font-size:13px}.qzp .lnk{background:none;border:0;color:#1F4D3A;text-decoration:underline;cursor:pointer;font-size:13px;padding:0}.qzp small{color:#6b7a72;margin:0}.qzp button:disabled{opacity:.4}'; document.head.appendChild(st); })();
+const qzEsc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// 틀린 말 번호 → 말: 퀴즈 문제 파일을 그대로 불러 씀 (한 번만)
+function qzBankLoad(){
+  if (QZ_BANK || qzBankLoad.busy) return; qzBankLoad.busy = 1;
+  window.BANK = window.BANK || [];
+  const files = ['bank_lv1.js', 'bank_lv2.js', 'bank_lv3.js', 'bank_lv4.js', 'bank_lv1b.js', 'bank_lv2b.js', 'bank_lv3b.js', 'bank_lv4b.js'];
+  let left = files.length + 1;
+  const done = () => { if (--left) return; QZ_BANK = {}; (window.BANK || []).forEach(b => QZ_BANK[b.id] = b); if (TAB === 'qz') render(); };
+  // bank.js는 const BANK = [...] 이라 글로 받아 고쳐 실행
+  fetch(QZ_SITE + 'bank.js').then(r => r.text()).then(t => { try { (0, eval)(t.replace('const BANK = [', 'window.BANK.push(...[').replace(/\];\s*$/, ']);')); } catch (e) {} done(); }).catch(done);
+  files.forEach(f => { const s = document.createElement('script'); s.src = QZ_SITE + f; s.onload = s.onerror = done; document.head.appendChild(s); });
+}
+function qzLoad(){ QZ = null; google.script.run.withSuccessHandler(r => { QZ = r; if (TAB === 'qz') render(); }).withFailureHandler(e => { QZ = { err: (e && e.message) || '불러오지 못했습니다.' }; if (TAB === 'qz') render(); }).quizList(KEY, QZ_D); }
+const qzWords = name => ((QZ && QZ.wrongIds && QZ.wrongIds[name]) || []).map(id => QZ_BANK && QZ_BANK[id] ? QZ_BANK[id].w : null).filter(Boolean);
+const qzIds = () => (QZ && (QZ_KIND === 'learn' ? QZ.learnedIds : QZ.wrongIds)) || {};
+function qzSheetUrl(names, act){
+  const W = qzIds();
+  const k = names.filter(n => (W[n] || []).length).map(n => String(n).replace(/[:|]/g, '') + ':' + W[n].join(',')).join('|');
+  return QZ_SITE + 'print.html?k=' + encodeURIComponent(k) + (QZ_KIND === 'learn' ? '&t=learn&p=' + QZ_D : '') + (act ? '&do=' + act : '');
+}
+function qzView(){
+  const box = $('list');
+  qzBankLoad();
+  if (!QZ) { box.innerHTML = '<p class="hint">불러오는 중…</p>'; if (!qzView.busy) { qzView.busy = 1; qzLoad(); setTimeout(() => qzView.busy = 0, 3000); } return; }
+  if (QZ.err) { box.innerHTML = '<p class="hint" style="color:#c0392b">' + qzEsc(QZ.err) + '</p>'; return; }
+  const rows = QZ.rows || [], W = QZ.wrongIds || {}, LD = QZ.learnedIds || {}, P = qzIds(), KL = {}; (QZ.kids || []).forEach(k => KL[k.name] = k);
+  const S = 'font-size:13px;padding:3px 8px;border-radius:7px;border:1px solid #1F4D3A;background:#fff;color:#1F4D3A;font-weight:700;cursor:pointer';
+  const SO = S + ';background:#1F4D3A;color:#fff';
+  let h = `<div style="margin:4px 0 8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="hint" style="margin:0">기간</span>${[[1,'오늘'],[7,'7일'],[30,'30일'],[365,'전체']].map(([d,t]) => `<button type="button" class="lnk" data-qd="${d}" style="font-weight:${d===QZ_D?800:400}">${t}</button>`).join('')}
+    <span class="hint" style="margin:0">패드 주소: booktree-gumi.github.io/quiz/ (인덕 quiz/induk/)</span></div>
+    <div class="it" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="hint" style="margin:0">학습지 종류</span>
+      <button type="button" data-qkind="wrong" style="${QZ_KIND === 'wrong' ? SO : S}">못 맞힌 말 (쌓인 것 전부)</button>
+      <button type="button" data-qkind="learn" style="${QZ_KIND === 'learn' ? SO : S}">배운 말 모두 (위 기간)</button>
+      <span class="hint" style="margin:0;width:100%">못 맞힌 말은 날짜와 상관없이 다시 맞힐 때까지 쌓여요. 다 맞히는 아이는 「배운 말 모두」로 복습 학습지를 뽑아요.</span></div>`;
+  // 신입생 번호 넣기 (2026-12-02 원장 "선생님 화면에 학생 이름이랑 번호 넣는 거") — 확정 탭(출석부)에 있는데 번호가 없는 아이를 먼저 보여 줌
+  const MS = QZ.missing || [];
+  h += `<div class="it" style="border-color:${MS.length ? '#e8b4ad' : '#e3e8e5'}"><div style="font-weight:800;color:#1F4D3A;margin-bottom:4px">신입생 번호 넣기</div>
+    ${MS.length ? `<div class="hint" style="margin:0 0 6px">출석부(확정 탭)에 있는데 엄마 번호가 없어서 패드에 못 들어가는 아이 ${MS.length}명 · 이름을 누르면 아래 칸에 들어가요</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${MS.map(n => `<button type="button" data-qmiss="${qzEsc(n)}" style="${S};font-weight:600">${qzEsc(n)}</button>`).join('')}</div>` : '<div class="hint" style="margin:0 0 6px">지금 출석부의 아이는 모두 번호가 있어요.</div>'}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input id="qzNewName" placeholder="이름" style="width:90px;font-size:14px;padding:5px 7px;border:1px solid #ccc;border-radius:7px">
+      <select id="qzNewGrade" style="font-size:14px;padding:4px;border-radius:7px">${['', '유치부', '초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3'].map(g => `<option value="${g}">${g || '학년'}</option>`).join('')}</select>
+      <input id="qzNewPhone" type="tel" placeholder="엄마 휴대폰 번호" style="width:150px;font-size:14px;padding:5px 7px;border:1px solid #ccc;border-radius:7px">
+      <button type="button" id="qzNewGo" style="${S};background:#1F4D3A;color:#fff">넣기</button><span id="qzNewMsg" class="hint" style="margin:0"></span></div>
+    <div class="hint" style="margin:6px 0 0">「학부모 연락처」 시트에 저장돼요. 형제는 같은 번호로 각각 넣으면 패드에서 이름을 골라 들어가요. 퇴원한 아이는 출석부에서 빠지면 저절로 못 들어가요.</div></div>`;
+  // 레벨 정하기 (아직 안 푼 아이도)
+  h += `<div class="it" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="hint" style="margin:0">아이 레벨 정하기</span><input id="qzLvName" list="qzLvList" placeholder="이름" style="width:90px;font-size:13px;padding:3px 6px;border:1px solid #ccc;border-radius:6px"><datalist id="qzLvList">${(QZ.kids || []).map(k => `<option value="${qzEsc(k.name)}">`).join('')}</datalist>
+    <select id="qzLvPick" style="font-size:13px;padding:2px 4px;border-radius:6px">${[1,2,3,4].map(v => `<option value="${v}">레벨 ${v}</option>`).join('')}<option value="0">저절로 (학년부터)</option></select><button type="button" class="lnk" id="qzLvGo">정하기</button>
+    <span class="hint" style="margin:0;width:100%">레벨 1 초1·2 수준 · 2 초3·4 · 3 초5·6 · 4 중등. 같은 레벨에서 세 번 연속 다 맞히면 저절로 올라가고, 세 번 평균 2개 이하면 내려가요.</span></div>`;
+  // 아이별: 이 기간에 푼 아이 + 못 맞힌 말이 쌓인 아이
+  const by = {}; rows.forEach(r => { (by[r.name] = by[r.name] || { name: r.name, grade: r.grade, list: [] }).list.push(r); });
+  Object.keys(W).concat(Object.keys(LD)).forEach(n => { if (!by[n]) by[n] = { name: n, grade: (KL[n] || {}).grade || '', list: [] }; });
+  let kids = Object.values(by);
+  kids.sort(QZ_SORT === 'wrong' ? (a, b) => ((P[b.name] || []).length - (P[a.name] || []).length) || a.name.localeCompare(b.name) : (a, b) => a.name.localeCompare(b.name));
+  const lvSel = name => { const k = KL[name] || {}; return `<select data-lvn="${qzEsc(name)}" style="font-size:12.5px;padding:2px 3px;border-radius:6px">${[0,1,2,3,4].map(v => `<option value="${v}"${(v === 0 ? !k.set : k.set && k.lv === v) ? ' selected' : ''}>${v === 0 ? '레벨 ' + (k.lv || '-') + ' (저절로)' : '레벨 ' + v + ' 고정'}</option>`).join('')}</select>`; };
+  const pct = r => r.n ? Math.round(r.s / r.n * 100) : 0;
+  const nChk = Object.keys(QZ_CHK).filter(n => QZ_CHK[n] && (P[n] || []).length).length;
+  const kw = QZ_KIND === 'learn' ? '배운 말' : '못 맞힌 말';
+  h += `<div class="lab" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">아이별 (${kids.length}명)
+    <button type="button" class="lnk" data-qsort="1">${QZ_SORT === 'wrong' ? '이름순으로' : kw + ' 많은 순으로'}</button>
+    <button type="button" class="lnk" data-qall="1">${kw} 있는 아이 모두 체크</button>
+    <button type="button" data-qprint="1" style="${S};margin-left:auto"${nChk ? '' : ' disabled'}>체크한 ${nChk}명 학습지 (인쇄·PDF·카톡)</button></div>`;
+  h += kids.map(k => { const wn = (W[k.name] || []).length, ln = (LD[k.name] || []).length, pn = (P[k.name] || []).length, last = k.list[0], avg = k.list.length ? Math.round(k.list.reduce((a, r) => a + pct(r), 0) / k.list.length) : 0, ws = qzWords(k.name);
+    return `<div class="it" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <input type="checkbox" data-qchk="${qzEsc(k.name)}"${QZ_CHK[k.name] ? ' checked' : ''}${pn ? '' : ' disabled'} style="width:18px;height:18px">
+      <b>${qzEsc(k.name)}</b><small style="margin:0">${qzEsc(k.grade || '')}</small>${lvSel(k.name)}
+      <span style="color:${wn ? '#c0392b' : '#6b7a72'};font-weight:${wn ? 700 : 400}">못 맞힌 말 ${wn}개</span><span style="color:#6b7a72">· 배운 말 ${ln}개</span>
+      <span style="color:#6b7a72">${last ? `최근 ${last.s}/${last.n} · ${k.list.length}번 · 평균 ${avg}점` : '이 기간 기록 없음'}</span>
+      ${pn ? `<span style="margin-left:auto;display:flex;gap:6px"><button type="button" data-qone="${qzEsc(k.name)}" data-act="print" style="${S}">인쇄</button><button type="button" data-qone="${qzEsc(k.name)}" data-act="kt" style="${S};background:#FEE500;border-color:#FEE500;color:#3c1e1e">카톡으로 보내기</button>${typeof qzToTn === 'function' ? `<button type="button" data-qtn="${qzEsc(k.name)}" style="${S}">한마디로 보내기</button>` : ''}</span>` : ''}
+      ${ws.length ? `<div style="width:100%;font-size:12.5px;color:#6b7a72;margin-left:26px">${qzEsc(ws.join(', '))}</div>` : ''}</div>`; }).join('');
+  // 많이 틀린 말 · 푼 차례
+  const cnt = {}; rows.forEach(r => r.wrong.forEach(w => cnt[w] = (cnt[w] || 0) + 1));
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  if (top.length) h += `<div class="lab" style="margin-top:12px">많이 틀린 말</div><div class="it">${top.map(([w, n]) => `${qzEsc(w)} <small style="margin:0">${n}번</small>`).join(' · ')}</div>`;
+  if (rows.length) h += `<div class="lab" style="margin-top:12px">푼 차례 (최근 것 위)</div>` + rows.slice(0, 80).map(r => `<div class="it"><span style="color:#6b7a72">${qzEsc(r.t.slice(5).replace('-', '/'))}</span> <b>${qzEsc(r.name)}</b> ${r.s}/${r.n} <small style="margin:0">${qzEsc(r.set || '')}</small>${r.wrong.length ? `<br><small style="margin:0">틀림: ${qzEsc(r.wrong.join(', '))}</small>` : ''}</div>`).join('');
+  else h += '<p class="hint">이 기간에 푼 기록이 없어요.</p>';
+  box.innerHTML = '<div class="qzp">' + h + '</div>'; qzBind(box);
+}
+function qzBind(box){
+  box.querySelectorAll('[data-qd]').forEach(b => b.onclick = () => { QZ_D = +b.dataset.qd; qzLoad(); render(); });
+  const re = () => render();
+  box.querySelectorAll('[data-qsort]').forEach(b => b.onclick = () => { QZ_SORT = QZ_SORT === 'wrong' ? 'name' : 'wrong'; re(); });
+  box.querySelectorAll('[data-qall]').forEach(b => b.onclick = () => { Object.keys(qzIds()).forEach(n => QZ_CHK[n] = true); re(); });
+  box.querySelectorAll('[data-qkind]').forEach(b => b.onclick = () => { QZ_KIND = b.dataset.qkind; re(); });
+  box.querySelectorAll('[data-qchk]').forEach(c => c.onchange = () => { QZ_CHK[c.dataset.qchk] = c.checked; re(); });
+  box.querySelectorAll('[data-qprint]').forEach(b => b.onclick = () => { const ns = Object.keys(QZ_CHK).filter(n => QZ_CHK[n]); if (ns.length) window.open(qzSheetUrl(ns, ''), '_blank'); });
+  box.querySelectorAll('[data-qone]').forEach(b => b.onclick = () => window.open(qzSheetUrl([b.dataset.qone], b.dataset.act), '_blank'));
+  box.querySelectorAll('[data-qtn]').forEach(b => b.onclick = () => qzToTn(b.dataset.qtn, qzWords(b.dataset.qtn)));
+  box.querySelectorAll('[data-qmiss]').forEach(b => b.onclick = () => { $('qzNewName').value = b.dataset.qmiss; $('qzNewPhone').focus(); });
+  const ng = $('qzNewGo'); if (ng) ng.onclick = () => {
+    const n = ($('qzNewName').value || '').trim(), g = $('qzNewGrade').value, p = ($('qzNewPhone').value || '').replace(/\D/g, ''), msg = $('qzNewMsg');
+    if (!n) { alert('이름을 적어 주세요.'); return; } if (!/^01\d{8,9}$/.test(p)) { alert('엄마 휴대폰 번호를 다시 확인해 주세요. (예: 010-1234-5678)'); return; }
+    ng.disabled = true; msg.textContent = '저장하는 중…';
+    google.script.run.withSuccessHandler(r => { msg.textContent = r && r.already ? '이미 들어 있어요.' : '넣었어요! 이제 패드에서 들어갈 수 있어요.'; ng.disabled = false; setTimeout(qzLoad, 800); })
+      .withFailureHandler(e => { ng.disabled = false; msg.textContent = ''; alert((e && e.message) || '넣지 못했어요.'); }).quizAddContact(KEY, n, g, p);
+  };
+  const setLv = (name, lv) => { if (!name) return; google.script.run.withSuccessHandler(() => qzLoad()).withFailureHandler(e => alert((e && e.message) || '바꾸지 못했어요.')).quizSetLv(KEY, name, lv); };
+  box.querySelectorAll('[data-lvn]').forEach(s => s.onchange = () => setLv(s.dataset.lvn, +s.value));
+  const go = $('qzLvGo'); if (go) go.onclick = () => { const n = ($('qzLvName').value || '').trim(); if (!n) { alert('이름을 적어 주세요.'); return; } if (QZ.kids && !QZ.kids.some(k => k.name === n)) { alert('아이 방 명단에 없는 이름이에요.'); return; } setLv(n, +$('qzLvPick').value); };
+}
 
 const ST_TAB = 'st';
 /* ===== 칭찬 도장 주기 (원장·선생님 화면 공통, 2026-11-22) =====
