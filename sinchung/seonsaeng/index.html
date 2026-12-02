@@ -1156,7 +1156,7 @@ setInterval(() => { if (!document.hidden && TAB === 'mo') load(); }, 300000); //
 /* ===== 어휘 테스트 탭 (2026-12-02) — 선생님 화면(산동)·원장 관리 화면(산동·인덕) 공통. teacher_build.js·admin_build.js가 QZ_PANEL 표시 자리에 끼워 넣음 =====
  * 학원 패드 「어휘 테스트」(booktree-gumi.github.io/quiz/) 점수 · 레벨 바꾸기 · 틀린 말 모아 학습지(인쇄·PDF·카톡) · (관리 화면) 한마디로 보내기
  * 필요한 것: google.script.run(빠른 화면 shim), KEY, TAB, render(), $('list') */
-let QZ = null, QZ_D = 7, QZ_SORT = 'wrong', QZ_CHK = {}, QZ_BANK = null, QZ_KIND = 'wrong'; // 학습지 종류: wrong 못 맞힌 말(쌓인 것 전부) / learn 기간 안에 배운 말 모두
+let QZ = null, QZ_D = 1, QZ_SORT = 'wrong', QZ_CHK = {}, QZ_BANK = null, QZ_KIND = 'wrong'; // 학습지 종류: wrong 못 맞힌 말(쌓인 것 전부) / learn 기간 안에 배운 말 모두
 const QZ_SITE = 'https://booktree-gumi.github.io/quiz/';
 (function(){ const st = document.createElement('style'); st.textContent = '.qzp .it{background:#fff;border:1px solid #e3e8e5;border-radius:10px;padding:8px 10px;margin:6px 0}.qzp .lab{font-weight:800;color:#1F4D3A;margin:12px 0 4px}.qzp .hint{color:#6b7a72;font-size:13px}.qzp .lnk{background:none;border:0;color:#1F4D3A;text-decoration:underline;cursor:pointer;font-size:13px;padding:0}.qzp small{color:#6b7a72;margin:0}.qzp button:disabled{opacity:.4}'; document.head.appendChild(st); })();
 const qzEsc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -1180,6 +1180,7 @@ function qzSheetUrl(names, act){
   return QZ_SITE + 'print.html?k=' + encodeURIComponent(k) + (QZ_KIND === 'learn' ? '&t=learn&p=' + QZ_D : '') + (act ? '&do=' + act : '');
 }
 function qzView(){
+  // 2026-12-02 원장 "어휘 테스트 누르면 바로 그날 한 학생들 점수가 나오는 게 중요, 신입생 번호 넣기는 제일 아래 작게"
   const box = $('list');
   qzBankLoad();
   if (!QZ) { box.innerHTML = '<p class="hint">불러오는 중…</p>'; if (!qzView.busy) { qzView.busy = 1; qzLoad(); setTimeout(() => qzView.busy = 0, 3000); } return; }
@@ -1187,51 +1188,53 @@ function qzView(){
   const rows = QZ.rows || [], W = QZ.wrongIds || {}, LD = QZ.learnedIds || {}, P = qzIds(), KL = {}; (QZ.kids || []).forEach(k => KL[k.name] = k);
   const S = 'font-size:13px;padding:3px 8px;border-radius:7px;border:1px solid #1F4D3A;background:#fff;color:#1F4D3A;font-weight:700;cursor:pointer';
   const SO = S + ';background:#1F4D3A;color:#fff';
-  let h = `<div style="margin:4px 0 8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="hint" style="margin:0">기간</span>${[[1,'오늘'],[7,'7일'],[30,'30일'],[365,'전체']].map(([d,t]) => `<button type="button" class="lnk" data-qd="${d}" style="font-weight:${d===QZ_D?800:400}">${t}</button>`).join('')}</div>
-    <div class="it" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="hint" style="margin:0">학습지 종류</span>
-      <button type="button" data-qkind="wrong" style="${QZ_KIND === 'wrong' ? SO : S}">못 맞힌 말 (쌓인 것 전부)</button>
-      <button type="button" data-qkind="learn" style="${QZ_KIND === 'learn' ? SO : S}">배운 말 모두 (위 기간)</button>
-      <span class="hint" style="margin:0;width:100%">못 맞힌 말은 날짜와 상관없이 다시 맞힐 때까지 쌓여요. 다 맞히는 아이는 「배운 말 모두」로 복습 학습지를 뽑아요.</span></div>`;
-  // 신입생 번호 넣기 (2026-12-02 원장 "선생님 화면에 학생 이름이랑 번호 넣는 거") — 확정 탭(출석부)에 있는데 번호가 없는 아이를 먼저 보여 줌
-  const MS = (QZ.missing || []).filter(n => /^[가-힣]{2,5}$/.test(n)); // 시트 제목 칸(「12/」 등)은 빼고
-  h += `<div class="it" style="border-color:${MS.length ? '#e8b4ad' : '#e3e8e5'}"><div style="font-weight:800;color:#1F4D3A;margin-bottom:4px">신입생 번호 넣기</div>
-    ${MS.length ? `<div class="hint" style="margin:0 0 6px">출석부(확정 탭)에 있는데 엄마 번호가 없어서 패드에 못 들어가는 아이 ${MS.length}명 · 이름을 누르면 아래 칸에 들어가요</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${MS.map(n => `<button type="button" data-qmiss="${qzEsc(n)}" style="${S};font-weight:600">${qzEsc(n)}</button>`).join('')}</div>` : '<div class="hint" style="margin:0 0 6px">지금 출석부의 아이는 모두 번호가 있어요.</div>'}
-    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input id="qzNewName" placeholder="이름" style="width:90px;font-size:14px;padding:5px 7px;border:1px solid #ccc;border-radius:7px">
-      <select id="qzNewGrade" style="font-size:14px;padding:4px;border-radius:7px">${['', '유치부', '초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3'].map(g => `<option value="${g}">${g || '학년'}</option>`).join('')}</select>
-      <input id="qzNewPhone" type="tel" placeholder="엄마 휴대폰 번호" style="width:150px;font-size:14px;padding:5px 7px;border:1px solid #ccc;border-radius:7px">
-      <button type="button" id="qzNewGo" style="${S};background:#1F4D3A;color:#fff">넣기</button><span id="qzNewMsg" class="hint" style="margin:0"></span></div>
-    <div class="hint" style="margin:6px 0 0">「학부모 연락처」 시트에 저장돼요. 형제는 같은 번호로 각각 넣으면 패드에서 이름을 골라 들어가요. 퇴원한 아이는 출석부에서 빠지면 저절로 못 들어가요.</div></div>`;
-  // 레벨 정하기 (아직 안 푼 아이도)
-  h += `<div class="it" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="hint" style="margin:0">아이 레벨 정하기</span><input id="qzLvName" list="qzLvList" placeholder="이름" style="width:90px;font-size:13px;padding:3px 6px;border:1px solid #ccc;border-radius:6px"><datalist id="qzLvList">${(QZ.kids || []).map(k => `<option value="${qzEsc(k.name)}">`).join('')}</datalist>
-    <select id="qzLvPick" style="font-size:13px;padding:2px 4px;border-radius:6px">${[1,2,3,4].map(v => `<option value="${v}">레벨 ${v}</option>`).join('')}<option value="0">저절로 (학년부터)</option></select><button type="button" class="lnk" id="qzLvGo">정하기</button>
-    <span class="hint" style="margin:0;width:100%">레벨 1 초1·2 수준 · 2 초3·4 · 3 초5·6 · 4 중등. 같은 레벨에서 세 번 연속 다 맞히면 저절로 올라가고, 세 번 평균 2개 이하면 내려가요.</span></div>`;
-  // 아이별: 이 기간에 푼 아이 + 못 맞힌 말이 쌓인 아이
-  const by = {}; rows.forEach(r => { (by[r.name] = by[r.name] || { name: r.name, grade: r.grade, list: [] }).list.push(r); });
-  Object.keys(W).concat(Object.keys(LD)).forEach(n => { if (!by[n]) by[n] = { name: n, grade: (KL[n] || {}).grade || '', list: [] }; });
-  let kids = Object.values(by);
-  kids.sort(QZ_SORT === 'wrong' ? (a, b) => ((P[b.name] || []).length - (P[a.name] || []).length) || a.name.localeCompare(b.name) : (a, b) => a.name.localeCompare(b.name));
-  const lvSel = name => { const k = KL[name] || {}; return `<select data-lvn="${qzEsc(name)}" style="font-size:12.5px;padding:2px 3px;border-radius:6px">${[0,1,2,3,4].map(v => `<option value="${v}"${(v === 0 ? !k.set : k.set && k.lv === v) ? ' selected' : ''}>${v === 0 ? '레벨 ' + (k.lv || '-') + ' (저절로)' : '레벨 ' + v + ' 고정'}</option>`).join('')}</select>`; };
-  const pct = r => r.n ? Math.round(r.s / r.n * 100) : 0;
-  const nChk = Object.keys(QZ_CHK).filter(n => QZ_CHK[n] && (P[n] || []).length).length;
-  const kw = QZ_KIND === 'learn' ? '배운 말' : '못 맞힌 말';
-  h += `<div class="lab" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">아이별 (${kids.length}명)
-    <button type="button" class="lnk" data-qsort="1">${QZ_SORT === 'wrong' ? '이름순으로' : kw + ' 많은 순으로'}</button>
-    <button type="button" class="lnk" data-qall="1">${kw} 있는 아이 모두 체크</button>
-    <button type="button" data-qprint="1" style="${S};margin-left:auto"${nChk ? '' : ' disabled'}>체크한 ${nChk}명 학습지 (인쇄·PDF·카톡)</button></div>`;
-  h += kids.map(k => { const wn = (W[k.name] || []).length, ln = (LD[k.name] || []).length, pn = (P[k.name] || []).length, last = k.list[0], avg = k.list.length ? Math.round(k.list.reduce((a, r) => a + pct(r), 0) / k.list.length) : 0, ws = qzWords(k.name);
-    return `<div class="it" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-      <input type="checkbox" data-qchk="${qzEsc(k.name)}"${QZ_CHK[k.name] ? ' checked' : ''}${pn ? '' : ' disabled'} style="width:18px;height:18px">
-      <b>${qzEsc(k.name)}</b><small style="margin:0">${qzEsc(k.grade || '')}</small>${lvSel(k.name)}
-      <span style="color:${wn ? '#c0392b' : '#6b7a72'};font-weight:${wn ? 700 : 400}">못 맞힌 말 ${wn}개</span><span style="color:#6b7a72">· 배운 말 ${ln}개</span>
-      <span style="color:#6b7a72">${last ? `최근 ${last.s}/${last.n} · ${k.list.length}번 · 평균 ${avg}점` : '이 기간 기록 없음'}</span>
-      ${pn ? `<span style="margin-left:auto;display:flex;gap:6px"><button type="button" data-qone="${qzEsc(k.name)}" data-act="print" style="${S}">인쇄</button><button type="button" data-qone="${qzEsc(k.name)}" data-act="kt" style="${S};background:#FEE500;border-color:#FEE500;color:#3c1e1e">카톡으로 보내기</button>${typeof qzToTn === 'function' ? `<button type="button" data-qtn="${qzEsc(k.name)}" style="${S}">한마디로 보내기</button>` : ''}</span>` : ''}
-      ${ws.length ? `<div style="width:100%;font-size:12.5px;color:#6b7a72;margin-left:26px">${qzEsc(ws.join(', '))}</div>` : ''}</div>`; }).join('');
-  // 많이 틀린 말 · 푼 차례
+  const PN = { 1: '오늘', 7: '최근 7일', 30: '최근 30일', 365: '전체' }[QZ_D] || '';
+  // ① 기간 + 점수 (맨 위)
+  let h = `<div style="margin:4px 0 6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">${[[1,'오늘'],[7,'7일'],[30,'30일'],[365,'전체']].map(([d,t]) => `<button type="button" data-qd="${d}" style="${d === QZ_D ? SO : S}">${t}</button>`).join('')}</div>`;
+  const sc = r => { const p = r.n ? r.s / r.n : 0; return p >= 1 ? '#1F4D3A' : p >= 0.6 ? '#B08D57' : '#c0392b'; };
+  h += `<div class="lab">${PN} 푼 아이 ${new Set(rows.map(r => r.name)).size}명</div>`;
+  h += rows.length ? rows.slice(0, 120).map(r => `<div class="it" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <span style="color:#6b7a72;font-size:13px;min-width:${QZ_D === 1 ? 40 : 78}px">${qzEsc(QZ_D === 1 ? r.t.slice(11) : r.t.slice(5).replace('-', '/'))}</span>
+      <b style="font-size:16px">${qzEsc(r.name)}</b><small>${qzEsc(r.grade || '')}</small>
+      <span style="font-size:19px;font-weight:900;color:${sc(r)}">${r.s} / ${r.n}</span><small>${qzEsc(r.set || '')}</small>
+      ${r.wrong.length ? `<span style="font-size:13px;color:#c0392b">틀림: ${qzEsc(r.wrong.join(', '))}</span>` : '<span style="font-size:13px;color:#1F4D3A">다 맞힘</span>'}</div>`).join('')
+    : `<p class="hint">${PN} 푼 기록이 아직 없어요.</p>`;
+  // ② 많이 틀린 말
   const cnt = {}; rows.forEach(r => r.wrong.forEach(w => cnt[w] = (cnt[w] || 0) + 1));
   const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 10);
-  if (top.length) h += `<div class="lab" style="margin-top:12px">많이 틀린 말</div><div class="it">${top.map(([w, n]) => `${qzEsc(w)} <small style="margin:0">${n}번</small>`).join(' · ')}</div>`;
-  if (rows.length) h += `<div class="lab" style="margin-top:12px">푼 차례 (최근 것 위)</div>` + rows.slice(0, 80).map(r => `<div class="it"><span style="color:#6b7a72">${qzEsc(r.t.slice(5).replace('-', '/'))}</span> <b>${qzEsc(r.name)}</b> ${r.s}/${r.n} <small style="margin:0">${qzEsc(r.set || '')}</small>${r.wrong.length ? `<br><small style="margin:0">틀림: ${qzEsc(r.wrong.join(', '))}</small>` : ''}</div>`).join('');
-  else h += '<p class="hint">이 기간에 푼 기록이 없어요.</p>';
+  if (top.length) h += `<div class="lab" style="margin-top:12px">${PN} 많이 틀린 말</div><div class="it">${top.map(([w, n]) => `${qzEsc(w)} <small>${n}번</small>`).join(' · ')}</div>`;
+  // ③ 학습지 (인쇄·PDF·카톡) — 학습지에 넣을 말이 있는 아이만
+  const kw = QZ_KIND === 'learn' ? '배운 말' : '못 맞힌 말';
+  let kids = Object.keys(P).filter(n => (P[n] || []).length).map(n => ({ name: n, grade: (KL[n] || {}).grade || '' }));
+  kids.sort(QZ_SORT === 'wrong' ? (a, b) => ((P[b.name] || []).length - (P[a.name] || []).length) || a.name.localeCompare(b.name) : (a, b) => a.name.localeCompare(b.name));
+  const nChk = Object.keys(QZ_CHK).filter(n => QZ_CHK[n] && (P[n] || []).length).length;
+  h += `<div class="lab" style="margin-top:14px">학습지 (인쇄·PDF·카톡)</div>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px">
+      <button type="button" data-qkind="wrong" style="${QZ_KIND === 'wrong' ? SO : S}">못 맞힌 말 (쌓인 것 전부)</button>
+      <button type="button" data-qkind="learn" style="${QZ_KIND === 'learn' ? SO : S}">배운 말 모두 (${PN})</button>
+      <button type="button" class="lnk" data-qsort="1">${QZ_SORT === 'wrong' ? '이름순' : kw + ' 많은 순'}</button>
+      <button type="button" class="lnk" data-qall="1">모두 체크</button>
+      <button type="button" data-qprint="1" style="${S};margin-left:auto"${nChk ? '' : ' disabled'}>체크한 ${nChk}명 학습지</button></div>`;
+  h += kids.length ? kids.map(k => { const pn = (P[k.name] || []).length, ws = QZ_KIND === 'wrong' ? qzWords(k.name) : [];
+    return `<div class="it" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <input type="checkbox" data-qchk="${qzEsc(k.name)}"${QZ_CHK[k.name] ? ' checked' : ''} style="width:18px;height:18px">
+      <b>${qzEsc(k.name)}</b><small>${qzEsc(k.grade)}</small><span style="color:${QZ_KIND === 'wrong' ? '#c0392b' : '#6b7a72'};font-weight:700">${kw} ${pn}개</span>
+      <span style="margin-left:auto;display:flex;gap:6px"><button type="button" data-qone="${qzEsc(k.name)}" data-act="print" style="${S}">인쇄</button><button type="button" data-qone="${qzEsc(k.name)}" data-act="kt" style="${S};background:#FEE500;border-color:#FEE500;color:#3c1e1e">카톡으로 보내기</button>${typeof qzToTn === 'function' ? `<button type="button" data-qtn="${qzEsc(k.name)}" style="${S}">한마디로 보내기</button>` : ''}</span>
+      ${ws.length ? `<div style="width:100%;font-size:12.5px;color:#6b7a72;margin-left:26px">${qzEsc(ws.join(', '))}</div>` : ''}</div>`; }).join('')
+    : `<p class="hint">학습지에 넣을 ${kw}이 있는 아이가 없어요.</p>`;
+  // ④ 맨 아래 작게: 레벨 정하기 · 신입생 번호 넣기 (자주 안 씀)
+  const MS = (QZ.missing || []).filter(n => /^[가-힣]{2,5}$/.test(n)); // 시트 제목 칸(「12/」 등)은 빼고
+  h += `<details style="margin-top:18px;font-size:13px"><summary class="hint" style="cursor:pointer">레벨 정하기 · 신입생 번호 넣기${MS.length ? ` <b style="color:#c0392b">(번호 없는 아이 ${MS.length}명)</b>` : ''}</summary>
+    <div class="it" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px"><span class="hint" style="margin:0">레벨 정하기</span><input id="qzLvName" list="qzLvList" placeholder="이름" style="width:90px;font-size:13px;padding:3px 6px;border:1px solid #ccc;border-radius:6px"><datalist id="qzLvList">${(QZ.kids || []).map(k => `<option value="${qzEsc(k.name)}">`).join('')}</datalist>
+      <select id="qzLvPick" style="font-size:13px;padding:2px 4px;border-radius:6px">${[1,2,3,4].map(v => `<option value="${v}">레벨 ${v}</option>`).join('')}<option value="0">저절로 (학년부터)</option></select><button type="button" class="lnk" id="qzLvGo">정하기</button>
+      <span class="hint" style="margin:0;width:100%">레벨 1 초1·2 수준 · 2 초3·4 · 3 초5·6 · 4 중등. 같은 레벨에서 세 번 연속 다 맞히면 저절로 올라가고, 세 번 평균 2개 이하면 내려가요.</span></div>
+    <div class="it"><div style="font-weight:700;color:#1F4D3A;margin-bottom:4px">신입생 번호 넣기</div>
+      ${MS.length ? `<div class="hint" style="margin:0 0 6px">출석부(확정 탭)에 있는데 엄마 번호가 없어서 패드에 못 들어가는 아이 · 이름을 누르면 칸에 들어가요</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${MS.map(n => `<button type="button" data-qmiss="${qzEsc(n)}" style="${S};font-weight:600">${qzEsc(n)}</button>`).join('')}</div>` : '<div class="hint" style="margin:0 0 6px">지금 출석부의 아이는 모두 번호가 있어요.</div>'}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input id="qzNewName" placeholder="이름" style="width:90px;font-size:13px;padding:4px 6px;border:1px solid #ccc;border-radius:7px">
+        <select id="qzNewGrade" style="font-size:13px;padding:3px;border-radius:7px">${['', '유치부', '초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3'].map(g => `<option value="${g}">${g || '학년'}</option>`).join('')}</select>
+        <input id="qzNewPhone" type="tel" placeholder="엄마 휴대폰 번호" style="width:140px;font-size:13px;padding:4px 6px;border:1px solid #ccc;border-radius:7px">
+        <button type="button" id="qzNewGo" style="${S}">넣기</button><span id="qzNewMsg" class="hint" style="margin:0"></span></div>
+      <div class="hint" style="margin:6px 0 0">「학부모 연락처」 시트에 저장돼요. 형제는 같은 번호로 각각 넣으면 패드에서 이름을 골라 들어가요.</div></div></details>`;
   box.innerHTML = '<div class="qzp">' + h + '</div>'; qzBind(box);
 }
 function qzBind(box){
