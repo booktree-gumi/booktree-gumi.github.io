@@ -1725,7 +1725,7 @@ function qzView(){
   const grs = [...new Set(rows.map(r => r.grade).filter(Boolean))].sort((a, b) => qzGr(a) - qzGr(b));
   if (!QZ_NAME) h += `<select id="qzGrade" style="font-size:13px;padding:3px 6px;border-radius:7px;border:1px solid #1F4D3A;color:#1F4D3A;font-weight:700"><option value="">전체 학년</option>${grs.map(g => `<option${g === QZ_G ? ' selected' : ''}>${qzEsc(g)}</option>`).join('')}</select>`;
   h += `<button type="button" class="lnk" id="qzCsv" style="margin-left:auto">결과 내려받기</button></div>`;
-  const pass = r => r.n && r.s / r.n >= 0.8; // 5문제 중 4개 이상 통과
+  const pass = r => r.n && r.s / r.n >= 0.6; // 5문제 중 3개 이상 통과 (원장 2026-12-03)
   const shown = rows.filter(r => QZ_NAME ? r.name === QZ_NAME : (!QZ_G || r.grade === QZ_G));
   qzView.shown = shown;
   const np = shown.filter(pass).length;
@@ -1791,7 +1791,7 @@ function qzBind(box){
   const bk = $('qzBack'); if (bk) bk.onclick = () => { QZ_NAME = ''; if (QZ_D !== QZ_D0) { QZ_D = QZ_D0; qzLoad(); } re(); };
   const cv = $('qzCsv'); if (cv) cv.onclick = () => { // 엑셀에서 열리는 표 파일
     const rs = qzView.shown || [], q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-    const t = '﻿' + [['푼 시각', '학생', '학년', '레벨', '점수', '맞힌 수', '문제 수', '결과', '틀린 말']].concat(rs.map(r => [r.t, r.name, r.grade, r.set, r.n ? Math.round(r.s / r.n * 100) : 0, r.s, r.n, r.n && r.s / r.n >= 0.8 ? '통과' : '비통과', r.wrong.join(', ')])).map(a => a.map(q).join(',')).join('\r\n');
+    const t = '﻿' + [['푼 시각', '학생', '학년', '레벨', '점수', '맞힌 수', '문제 수', '결과', '틀린 말']].concat(rs.map(r => [r.t, r.name, r.grade, r.set, r.n ? Math.round(r.s / r.n * 100) : 0, r.s, r.n, r.n && r.s / r.n >= 0.6 ? '통과' : '비통과', r.wrong.join(', ')])).map(a => a.map(q).join(',')).join('\r\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv;charset=utf-8' }));
     a.download = '어휘 테스트 결과 ' + (QZ_NAME || ({ 1: '오늘', 7: '7일', 30: '30일', 365: '전체' }[QZ_D] || '')) + ' ' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
   };
