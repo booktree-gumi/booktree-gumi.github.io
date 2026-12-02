@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>책나무 마무리 퀴즈</title>
+<link rel="icon" href="../img/logo.png">
+<meta name="theme-color" content="#1F4D3A">
+<style>
+:root{--g:#1F4D3A;--g2:#2E6B53;--soft:#EAF1EC;--cream:#FBF8F1;--ink:#22302A;--sub:#6B7A72;--line:#DCE5DF;--ok:#2E7D4F;--no:#C0392B;--gold:#C9A227}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--cream);color:var(--ink);font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;font-size:20px;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding:18px 18px 40px;min-height:100%}
+header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+header img{width:34px;height:34px}
+header b{color:var(--g);font-size:19px}
+header .who{margin-left:auto;font-size:16px;color:var(--sub)}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:0 2px 10px rgba(31,77,58,.06)}
+h1{margin:0 0 6px;font-size:30px;color:var(--g)}
+.lead{color:var(--sub);margin:0 0 20px;font-size:18px}
+label.l{display:block;font-weight:700;margin:14px 0 8px;font-size:18px}
+input.name{width:100%;font-size:26px;padding:14px 16px;border:2px solid var(--line);border-radius:14px;outline:none}
+input.name:focus{border-color:var(--g)}
+.pin{display:flex;gap:12px;justify-content:center;margin:6px 0 14px}
+.pin span{width:58px;height:66px;border:2px solid var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;color:var(--g)}
+.pin span.on{border-color:var(--g)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:420px;margin:0 auto}
+.pad button{font-size:28px;padding:14px 0;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600}
+.pad button:active{background:var(--soft)}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:18px;font-size:24px;font-weight:800;background:var(--g);color:#fff;margin-top:18px}
+.btn:disabled{opacity:.4}
+.btn.ghost{background:#fff;color:var(--g);border:2px solid var(--g)}
+.err{color:var(--no);text-align:center;min-height:28px;margin-top:10px;font-size:17px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.bar{flex:1;height:14px;background:var(--soft);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--g);border-radius:8px;transition:width .3s}
+.cnt{font-weight:800;color:var(--g);font-size:18px;min-width:60px;text-align:right}
+.tag{display:inline-block;background:var(--soft);color:var(--g);font-weight:700;font-size:15px;padding:4px 12px;border-radius:20px;margin-bottom:12px}
+.q{font-size:25px;font-weight:700;margin:0 0 8px;line-height:1.45}
+.box{background:var(--cream);border:1px dashed #cfd9d2;border-radius:14px;padding:16px 18px;font-size:23px;margin:10px 0 18px;line-height:1.6}
+.box .blank{display:inline-block;min-width:90px;border-bottom:3px solid var(--g);margin:0 4px}
+.ch{display:grid;gap:12px}
+.ch button{text-align:left;font-size:22px;padding:18px 20px;border-radius:16px;border:2px solid var(--line);background:#fff;color:var(--ink);display:flex;gap:14px;align-items:flex-start;line-height:1.45}
+.ch button .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--g);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:18px;margin-top:1px}
+.ch button.ok{border-color:var(--ok);background:#EAF6EE}
+.ch button.ok .n{background:var(--ok);color:#fff}
+.ch button.no{border-color:var(--no);background:#FCEDEB}
+.ch button.no .n{background:var(--no);color:#fff}
+.ch button:disabled{color:var(--ink)}
+.fb{margin-top:16px;border-radius:16px;padding:16px 18px;font-size:19px}
+.fb.ok{background:#EAF6EE}.fb.no{background:#FCEDEB}
+.fb b{font-size:22px}
+.fb .w{font-weight:800;color:var(--g)}
+.score{font-size:64px;font-weight:900;color:var(--g);text-align:center;margin:6px 0}
+.stars{text-align:center;font-size:40px;color:var(--gold);letter-spacing:6px}
+.msg{text-align:center;font-size:21px;margin:6px 0 18px}
+.wl{margin-top:14px}
+.wl div{border-top:1px solid var(--line);padding:12px 0}
+.wl .w{font-weight:800;color:var(--g);font-size:21px}
+.wl small{display:block;color:var(--sub);font-size:16px;margin-top:2px}
+.recent{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:4px 0 6px}
+.recent span{background:var(--soft);border-radius:12px;padding:6px 12px;font-size:16px;color:var(--g)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="../img/logo.png" alt=""><b>책나무 마무리 퀴즈</b><span class="who" id="who"></span></header>
+
+  <!-- 1. 들어가기 -->
+  <section class="card" id="sLogin">
+    <h1>오늘의 마무리 퀴즈</h1>
+    <p class="lead">속담 · 관용어 · 사자성어 10문제! 이름과 비밀번호를 넣어 주세요.</p>
+    <label class="l" for="name">이름</label>
+    <input class="name" id="name" autocomplete="off" placeholder="예) 김책솔">
+    <label class="l">비밀번호 <span style="font-weight:400;color:var(--sub);font-size:16px">엄마 휴대폰 번호 뒷자리 4개</span></label>
+    <div class="pin" id="pin"><span></span><span></span><span></span><span></span></div>
+    <div class="pad" id="pad"></div>
+    <div class="err" id="err"></div>
+    <button class="btn" id="go" disabled>들어가기</button>
+  </section>
+
+  <!-- 2. 시작 -->
+  <section class="card hide" id="sReady">
+    <h1 id="hi"></h1>
+    <p class="lead" id="lvInfo"></p>
+    <div id="recentBox"></div>
+    <button class="btn" id="start">문제 풀기 시작</button>
+    <button class="btn ghost" id="out1">내 이름이 아니에요</button>
+  </section>
+
+  <!-- 3. 문제 -->
+  <section class="card hide" id="sQuiz">
+    <div class="top"><div class="bar"><i id="barIn"></i></div><span class="cnt" id="cnt"></span></div>
+    <div id="qArea"></div>
+  </section>
+
+  <!-- 4. 결과 -->
+  <section class="card hide" id="sDone">
+    <div class="stars" id="stars"></div>
+    <div class="score" id="score"></div>
+    <div class="msg" id="msg"></div>
+    <div class="wl" id="wl"></div>
+    <div class="err" id="saveMsg" style="color:var(--sub)"></div>
+    <button class="btn" id="bye">끝내기</button>
+  </section>
+</div>
+
+<script src="bank.js"></script>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbyHF7n45c1megX__O8njci1_iwdSp65hH0Q23R0VwfR_oBo5C1ZOeNhqhpjyyjwI_Zh/exec';
+const N = 10; // 한 번에 푸는 문제 수
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+function call(fn, ...args) {
+  return fetch(API, { method: 'POST', body: JSON.stringify({ fn, args }) }).then(r => r.json()).then(j => { if (!j || !j.ok) throw new Error((j && j.error) || '연결이 잠시 안 돼요. 다시 눌러 주세요.'); return j.res; });
+}
+let ME = null, QS = [], qi = 0, right = 0, wrong = [], t0 = 0, pin = '';
+const show = id => ['sLogin', 'sReady', 'sQuiz', 'sDone'].forEach(s => $(s).classList.toggle('hide', s !== id));
+
+// ── 1. 들어가기 ──
+const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '지우기', '0', '모두 지움'];
+$('pad').innerHTML = keys.map(k => `<button type="button" data-k="${k}" style="${k.length > 1 ? 'font-size:18px' : ''}">${k}</button>`).join('');
+function drawPin() { [...$('pin').children].forEach((s, i) => { s.textContent = pin[i] ? '●' : ''; s.classList.toggle('on', i === pin.length); }); $('go').disabled = !($('name').value.trim() && pin.length === 4); }
+$('pad').onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; if (k === '지우기') pin = pin.slice(0, -1); else if (k === '모두 지움') pin = ''; else if (pin.length < 4) pin += k; $('err').textContent = ''; drawPin(); };
+$('name').oninput = drawPin;
+$('go').onclick = async () => {
+  const b = $('go'); b.disabled = true; b.textContent = '확인하는 중…'; $('err').textContent = '';
+  try { ME = await call('quizLogin', $('name').value.trim(), pin); ready(); }
+  catch (e) { $('err').textContent = e.message; pin = ''; drawPin(); }
+  b.textContent = '들어가기'; drawPin();
+};
+
+// 학년 → 문제 단계 (1 초등 저학년 / 2 초등 고학년 / 3 중등)
+function levelsOf(g) { g = String(g || ''); const n = Number((g.match(/\d/) || [0])[0]);
+  if (/^중|^고/.test(g)) return { lv: [2, 3], w: { 2: 1, 3: 2 }, name: '중등 단계' };
+  if (/^초/.test(g) && n >= 5) return { lv: [2, 3], w: { 2: 3, 3: 1 }, name: '초등 고학년 단계' };
+  if (/^초/.test(g) && n >= 3) return { lv: [1, 2], w: { 1: 1, 2: 1 }, name: '초등 중학년 단계' };
+  return { lv: [1], w: { 1: 1 }, name: '초등 저학년 단계' }; }
+
+function ready() {
+  $('who').textContent = ME.name + ' · ' + (ME.grade || '');
+  $('hi').textContent = ME.name + ', 안녕!';
+  $('lvInfo').textContent = levelsOf(ME.grade).name + ' 문제 ' + N + '개를 풀어요. 지난번에 틀린 말도 다시 나와요.';
+  $('recentBox').innerHTML = ME.recent && ME.recent.length ? '<p class="lead" style="margin:0 0 6px;text-align:center">지난 점수</p><div class="recent">' + ME.recent.map(r => `<span>${esc(r.t.slice(5, 10).replace('-', '/'))} · ${r.s}/${r.n}</span>`).join('') + '</div>' : '';
+  show('sReady'); flushPending();
+}
+$('out1').onclick = () => logout();
+
+// ── 2. 문제 만들기 ──
+function pickItems() {
+  const L = levelsOf(ME.grade), pool = BANK.filter(b => L.lv.includes(b.lv));
+  const wrongIds = LS.get('qz_w_' + ME.name, []), seen = new Set(LS.get('qz_s_' + ME.name, []));
+  const out = [], used = new Set();
+  const add = b => { if (b && !used.has(b.id) && out.length < N) { used.add(b.id); out.push(b); } };
+  shuffle(wrongIds).slice(0, 3).forEach(id => add(pool.find(b => b.id === id)));
+  // 아직 안 본 말 먼저, 단계 비율에 맞춰
+  const weighted = shuffle(pool).sort((a, b) => (seen.has(a.id) - seen.has(b.id)) || (Math.random() * (L.w[b.lv] || 1) - Math.random() * (L.w[a.lv] || 1)));
+  weighted.forEach(add);
+  return shuffle(out);
+}
+function makeQ(b, pool) {
+  const same = pool.filter(x => x.id !== b.id && x.k === b.k), any = pool.filter(x => x.id !== b.id);
+  const others = n => shuffle(same.length >= n ? same : any).slice(0, n);
+  const types = ['mean', 'word', 'ctx']; if (b.b) types.push('blank');
+  const t = types[Math.floor(Math.random() * types.length)];
+  if (t === 'mean') return { b, tag: b.k + ' · 뜻 고르기', q: `‘${b.w}’${b.h ? `(${b.h})` : ''}의 뜻으로 알맞은 것은?`, box: '', ch: shuffle([b.m, ...others(3).map(x => x.m)]), ans: b.m };
+  if (t === 'word') return { b, tag: b.k + ' · 알맞은 말 고르기', q: '다음 뜻을 가진 말은?', box: esc(b.m), ch: shuffle([b.w, ...others(3).map(x => x.w)]), ans: b.w };
+  if (t === 'blank') { const pv = pool.filter(x => x.b && x.b !== b.b && x.id !== b.id); const ds = shuffle([...new Set(pv.map(x => x.b))]).slice(0, 3);
+    if (ds.length === 3) return { b, tag: '속담 · 빈칸 채우기', q: '빈칸에 들어갈 말로 알맞은 것은?', box: esc(b.w).replace(esc(b.b), '<span class="blank"></span>'), ch: shuffle([b.b, ...ds]), ans: b.b }; }
+  const x = b.x || b.w;
+  return { b, tag: b.k + ' · 문장에 넣기', q: '빈칸에 들어갈 말로 가장 알맞은 것은?' + (b.x ? ' (말 끝은 문장에 맞게 바뀌어요)' : ''), box: esc(b.ex).replace(esc(x), '<span class="blank"></span>'), ch: shuffle([b.w, ...others(3).map(y => y.w)]), ans: b.w };
+}
+$('start').onclick = () => {
+  const L = levelsOf(ME.grade), pool = BANK.filter(b => L.lv.includes(b.lv));
+  QS = pickItems().map(b => makeQ(b, pool)); qi = 0; right = 0; wrong = []; t0 = Date.now();
+  show('sQuiz'); drawQ();
+};
+
+// ── 3. 풀기 ──
+function drawQ() {
+  const q = QS[qi];
+  $('barIn').style.width = (qi / QS.length * 100) + '%'; $('cnt').textContent = (qi + 1) + ' / ' + QS.length;
+  $('qArea').innerHTML = `<span class="tag">${esc(q.tag)}</span><p class="q">${esc(q.q)}</p>${q.box ? `<div class="box">${q.box}</div>` : ''}
+    <div class="ch">${q.ch.map((c, i) => `<button type="button" data-i="${i}"><span class="n">${i + 1}</span><span>${esc(c)}</span></button>`).join('')}</div><div id="fb"></div>`;
+  $('qArea').querySelectorAll('.ch button').forEach(bt => bt.onclick = () => pick(+bt.dataset.i));
+  window.scrollTo(0, 0);
+}
+function pick(i) {
+  const q = QS[qi], ok = q.ch[i] === q.ans, bs = $('qArea').querySelectorAll('.ch button');
+  bs.forEach((bt, k) => { bt.disabled = true; if (q.ch[k] === q.ans) bt.classList.add('ok'); else if (k === i) bt.classList.add('no'); });
+  if (ok) right++; else wrong.push(q.b);
+  const b = q.b;
+  $('fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><b>${ok ? '맞았어요! 👍' : '아쉬워요!'}</b><br><span class="w">${esc(b.w)}</span>${b.h ? ` (${esc(b.h)})` : ''} : ${esc(b.m)}<br><small style="color:var(--sub)">예) ${esc(b.ex)}</small></div>
+    <button class="btn" id="next">${qi + 1 < QS.length ? '다음 문제' : '결과 보기'}</button>`;
+  $('next').onclick = () => { qi++; if (qi < QS.length) drawQ(); else done(); };
+  $('next').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// ── 4. 결과 ──
+function done() {
+  const n = QS.length, sec = Math.round((Date.now() - t0) / 1000);
+  $('barIn').style.width = '100%';
+  const st = right === n ? 3 : right >= n * 0.7 ? 2 : right >= n * 0.4 ? 1 : 0;
+  $('stars').textContent = '★'.repeat(st) + '☆'.repeat(3 - st);
+  $('score').textContent = right + ' / ' + n;
+  $('msg').textContent = right === n ? '모두 맞혔어요! 정말 대단해요!' : right >= n * 0.7 ? '아주 잘했어요! 틀린 말만 한 번 더 읽어 봐요.' : '괜찮아요! 아래 말들을 소리 내어 읽어 보고 다음에 다시 도전해요.';
+  $('wl').innerHTML = wrong.length ? '<p class="lead" style="margin:0 0 4px">다시 보기</p>' + wrong.map(b => `<div><span class="w">${esc(b.w)}</span>${b.h ? ` (${esc(b.h)})` : ''}<br>${esc(b.m)}<small>예) ${esc(b.ex)}</small></div>`).join('') : '';
+  // 틀린 말은 다음에 다시, 본 말은 기억
+  const wk = 'qz_w_' + ME.name, sk = 'qz_s_' + ME.name;
+  const w0 = LS.get(wk, []).filter(id => !QS.some(q => q.b.id === id && !wrong.includes(q.b)));
+  LS.set(wk, [...new Set([...w0, ...wrong.map(b => b.id)])].slice(-30));
+  LS.set(sk, [...new Set([...LS.get(sk, []), ...QS.map(q => q.b.id)])].slice(-300));
+  show('sDone'); window.scrollTo(0, 0);
+  const rec = { name: ME.name, code: ME.code, r: { n, s: right, wrong: wrong.map(b => b.w), sec, set: levelsOf(ME.grade).name } };
+  $('saveMsg').textContent = '점수를 선생님께 보내는 중…';
+  call('quizSave', rec.name, rec.code, rec.r).then(() => { $('saveMsg').textContent = '선생님께 점수를 보냈어요.'; })
+    .catch(() => { const p = LS.get('qz_pending', []); p.push(rec); LS.set('qz_pending', p.slice(-50)); $('saveMsg').textContent = '인터넷이 잠깐 안 돼서 다음에 같이 보낼게요.'; });
+}
+function flushPending() { const p = LS.get('qz_pending', []); if (!p.length) return; LS.set('qz_pending', []);
+  p.forEach(rec => call('quizSave', rec.name, rec.code, rec.r).catch(() => { const q = LS.get('qz_pending', []); q.push(rec); LS.set('qz_pending', q); })); }
+
+// 패드는 여러 아이가 함께 쓰니 끝나면 처음 화면으로
+function logout() { ME = null; pin = ''; $('name').value = ''; $('who').textContent = ''; drawPin(); show('sLogin'); window.scrollTo(0, 0); }
+$('bye').onclick = logout;
+let idle = null; const poke = () => { clearTimeout(idle); idle = setTimeout(() => { if (ME && !$('sQuiz').classList.contains('hide')) return; logout(); }, 3 * 60 * 1000); };
+['click', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, poke, { passive: true })); poke();
+drawPin();
+</script>
+</body>
+</html>
