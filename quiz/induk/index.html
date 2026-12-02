@@ -66,6 +66,24 @@ input.name:focus{border-color:var(--g)}
 .recent{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:4px 0 6px}
 .recent span{background:var(--soft);border-radius:12px;padding:6px 12px;font-size:16px;color:var(--g)}
 .hide{display:none!important}
+/* 레벨 4부터: 글씨 작게·차분하게, 꾸밈 빼고 익히기에 집중 (2026-12-03 원장 "글자를 작게 하더라도 수준 있게, 게임이 아니고 진짜 어휘를 익힐 수 있도록") */
+body.adv{font-size:17px}
+body.adv .lc{padding:10px 14px;margin-bottom:8px;border-width:1px;border-radius:12px}
+body.adv .lc .n{width:24px;height:24px;font-size:13px}
+body.adv .lc .w{font-size:20px}
+body.adv .lc .h{font-size:15px}
+body.adv .lc .lm{font-size:16.5px;margin:4px 0 2px}
+body.adv .lc .le{font-size:14.5px}
+body.adv .lc .tag{font-size:12px;padding:2px 8px}
+body.adv .q{font-size:20px}
+body.adv .box{font-size:18px;padding:12px 14px}
+body.adv .ch{gap:8px}
+body.adv .ch button{font-size:17px;padding:12px 14px;border-radius:12px;border-width:1px}
+body.adv .ch button .n{width:26px;height:26px;font-size:14px}
+body.adv .fb{font-size:16px}
+body.adv .fb b{font-size:17px}
+body.adv .stars{display:none}
+body.adv .score{font-size:46px}
 .lc{border:2px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:12px;background:#fff}
 .lc .lt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .lc .n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--g);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:17px}
@@ -82,7 +100,7 @@ input.name:focus{border-color:var(--g)}
   <!-- 1. 들어가기 -->
   <section class="card" id="sLogin">
     <h1>오늘의 어휘 테스트</h1>
-    <p class="lead">오늘 배울 말 5개를 먼저 보고, 5문제를 풀어요!<br><b style="color:var(--ink)">엄마 휴대폰 번호 뒷자리 4개</b>를 눌러 주세요.</p>
+    <p class="lead">오늘 배울 말을 먼저 보고, 그 말로 문제를 풀어요!<br><b style="color:var(--ink)">엄마 휴대폰 번호 뒷자리 4개</b>를 눌러 주세요.</p>
     <div class="pin" id="pin"><span></span><span></span><span></span><span></span></div>
     <div class="pad" id="pad"></div>
     <div class="err" id="err"></div>
@@ -135,7 +153,8 @@ input.name:focus{border-color:var(--g)}
 <script src="../bank_lv4b.js" onerror="this.remove()"></script>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbz8_D5Gf0hjcqRxOSQcQhHK7wLICNepoOCzxdpnQKpxx5zMMfx_hnKgm1e7iCsAZ7phPw/exec';
-const N = 5; // 한 번에 배우고 푸는 말 수 (2026-12-02 원장 "5문제, 개념 먼저")
+// 한 번에 배우고 푸는 말 수 — 2026-12-03 원장 "레벨 3까지는 5문제, 올라갈수록 늘리자" → 1~3: 5개, 4~5: 7개, 6~8: 10개
+const nOf = () => { const v = levelsOf().v; return v <= 3 ? 5 : v <= 5 ? 7 : 10; };
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -169,15 +188,16 @@ async function login(name) {
 }
 
 // 레벨 1~8 (2026-12-03 원장 "초1~6, 중등 기본·심화로 세분화") — 1~6 = 초1~초6, 7 = 중등 기본, 8 = 중등 심화. 서버가 아이 레벨을 알려 줌(처음엔 학년으로 시작, 점수 따라 오르내림, 선생님이 바꿈). 바로 아래 레벨 문제도 조금 섞음
-function baseLv(g) { g = String(g || ''); const n = Number((g.match(/\d/) || [0])[0]); if (/^고/.test(g)) return 8; if (/^중/.test(g)) return 7; if (/^초/.test(g) && n >= 1 && n <= 6) return n; return 1; }
+function baseLv(g) { g = String(g || ''); const n = Number((g.match(/\d/) || [0])[0]); if (/^고/.test(g)) return 8; if (/^중/.test(g)) return n >= 2 ? 8 : 7; if (/^초/.test(g) && n >= 1 && n <= 6) return n; return 1; }
 function levelsOf() { const v = Math.min(Math.max(Number(ME && ME.lv) || baseLv(ME && ME.grade), 1), 8);
-  return { v, lv: v === 1 ? [1] : [v, v - 1], w: { [v]: 4, [v - 1]: 1 }, name: '레벨 ' + v }; }
+  return { v, lv: v === 1 || v >= 7 ? [v] : [v, v - 1], w: { [v]: 4, [v - 1]: 1 }, name: '레벨 ' + v }; } // 중등(7·8)은 아래 레벨 안 섞음 (2026-12-03 원장 "중3인데 너무 쉽다")
 
 function ready() {
   $('who').textContent = ME.name + ' · ' + levelsOf().name;
+  document.body.classList.toggle('adv', levelsOf().v >= 4);
   $('hi').textContent = ME.name + ', 안녕!';
   const wn = (ME.wrong || []).filter(id => BANK.some(b => b.id === id)).length;
-  $('lvInfo').innerHTML = esc(levelsOf().name + ' · 오늘 배울 말 ' + N + '개를 먼저 보고, 그 말로 ' + N + '문제를 풀어요.' + (wn ? ` 지난번에 틀린 말도 다시 나와요. 이번엔 꼭 맞혀 봐요!` : ''))
+  $('lvInfo').innerHTML = esc(levelsOf().name + ' · 오늘 배울 말 ' + nOf() + '개를 먼저 보고, 그 말로 ' + nOf() + '문제를 풀어요.' + (wn ? ` 지난번에 틀린 말도 다시 나와요. 이번엔 꼭 맞혀 봐요!` : ''))
     + (ME.todayDone ? '<br><b style="color:var(--no)">오늘 점수는 이미 남겼어요. 지금 푸는 건 연습이에요.</b>' : '');
   $('recentBox').innerHTML = ME.recent && ME.recent.length ? '<p class="lead" style="margin:0 0 6px;text-align:center">지난 점수</p><div class="recent">' + ME.recent.map(r => `<span>${esc(r.t.slice(5, 10).replace('-', '/'))} · ${r.s}/${r.n}</span>`).join('') + '</div>' : '';
   show('sReady'); flushPending();
@@ -189,33 +209,58 @@ function pickItems() {
   const L = levelsOf(), pool = BANK.filter(b => L.lv.includes(b.lv));
   // 지난번에 틀린 말(학원 서버에 아이별로 기억, 다른 패드에서도 같음)을 먼저 — 한 번에 최대 2개, 나머지는 아직 안 배운 새 말
   const wrongIds = [...new Set([...(ME.wrong || []), ...LS.get('qz_w_' + ME.name, [])])], seen = new Set([...(ME.seen || []), ...LS.get('qz_s_' + ME.name, [])]);
-  const out = [], used = new Set();
+  const out = [], used = new Set(), N = nOf();
   const add = b => { if (b && !used.has(b.id) && out.length < N) { used.add(b.id); out.push(b); } };
   shuffle(wrongIds).map(id => BANK.find(b => b.id === id)).filter(Boolean).slice(0, 2).forEach(add);
+  // 다지기: 예전에 배운(맞힌) 말도 한두 개 다시 — 잊지 않게 (2026-12-03 원장 "익히고 다지고")
+  const wset = new Set(wrongIds), learned = shuffle([...seen].filter(id => !wset.has(id))).map(id => BANK.find(b => b.id === id)).filter(b => b && L.lv.includes(b.lv));
+  if (learned.length >= 10) learned.slice(0, N >= 7 ? 2 : 1).forEach(add);
   // 아직 안 배운 말 먼저, 레벨 비율에 맞춰 (다 배웠으면 배운 말에서 복습)
   const weighted = shuffle(pool).sort((a, b) => (seen.has(a.id) - seen.has(b.id)) || (Math.random() * (L.w[b.lv] || 1) - Math.random() * (L.w[a.lv] || 1)));
   weighted.forEach(add);
   return shuffle(out);
 }
+// 받침에 맞게 조사 고르기 · 다른 문장의 말을 이 말로 바꿀 때 뒤 조사도 맞춤(어색한 조사로 답이 보이지 않게)
+const hasJ = w => { const c = String(w).charCodeAt(String(w).length - 1) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 !== 0; };
+const jo = (w, a, b) => hasJ(w) ? a : b;
+function swapW(s, from, to) {
+  const J = [['이라', '라'], ['이다', '다'], ['이었', '였'], ['이나', '나'], ['으로', '로'], ['은', '는'], ['이', '가'], ['을', '를'], ['과', '와']];
+  return s.split(from).map((p, i) => { if (!i) return p; for (const [x, y] of J) { if (p.startsWith(x) || p.startsWith(y)) { const cur = p.startsWith(x) ? x : y; return (hasJ(to) ? x : y) + p.slice(cur.length); } } return p; }).join(to);
+}
 function makeQ(b, pool, today) {
   // 오답 보기는 오늘 배운 다른 말을 먼저 (방금 본 말끼리 구별하는 연습), 모자라면 같은 갈래 → 아무 말
-  const T = (today || []).filter(x => x.id !== b.id), same = pool.filter(x => x.id !== b.id && x.k === b.k && !T.includes(x)), any = pool.filter(x => x.id !== b.id && !T.includes(x));
-  const others = n => { const a = shuffle(T.filter(x => x.k === b.k)).concat(shuffle(T.filter(x => x.k !== b.k))).slice(0, 2); return a.concat(shuffle(same.length >= n ? same : any)).filter((x, i, s) => s.findIndex(y => y.w === x.w || y.m === x.m) === i && x.m !== b.m && x.w !== b.w).slice(0, n); };
-  const types = ['mean', 'word', 'ctx']; if (b.b) types.push('blank');
+  // 2026-12-03 원장 "관용어·속담·사자성어·어휘가 섞여 있으니 문장 안에 딱 들어갈 게 눈에 보여" → 보기는 같은 갈래끼리만, 낱말은 끝 모양(~다 / 이름 말)까지 맞춤
+  const form = x => x.k === '낱말' ? (/다$/.test(x.w) ? 'v' : 'n') : x.k;
+  const fit = x => x.id !== b.id && form(x) === form(b);
+  const T = (today || []).filter(fit), same = pool.filter(x => fit(x) && !T.includes(x)), wide = BANK.filter(x => fit(x) && !T.includes(x) && !same.includes(x) && Math.abs(x.lv - b.lv) <= 2);
+  // 2026-12-03 원장 "레벨 1~3도 딱 보이게 하지 마" → 뜻풀이가 비슷한 말(두 글자 묶음이 많이 겹치는 말)을 먼저 보기로 — 헷갈려야 진짜 아는지 알 수 있음
+  const bg = s => { const a = new Set(); s = String(s || '').replace(/\s/g, ''); for (let i = 0; i < s.length - 1; i++) a.add(s.slice(i, i + 2)); return a; }, B0 = bg(b.m);
+  const sim = x => { let c = 0; bg(x.m).forEach(g => { if (B0.has(g)) c++; }); return c + Math.random() * 1.5; };
+  const near = a => a.map(x => [sim(x), x]).sort((p, q) => q[0] - p[0]).map(p => p[1]);
+  const others = n => shuffle(T).slice(0, 1).concat(near(same.concat(wide))).filter((x, i, s) => s.findIndex(y => y.w === x.w || y.m === x.m) === i && x.m !== b.m && x.w !== b.w).slice(0, n);
+  // 2026-12-03 원장 "끼워 맞추기가 아니야, 실제로 어휘를 익히고 다지고 문해력을 쌓는 초석이 되게" → 빈칸 끼워 넣기·속담 빈칸은 빼고 뜻 알기 · 말 떠올리기 · 바르게 쓰기만
+  const types = ['mean', 'word'];
+  // 레벨 4부터 「쓰임이 알맞은 문장 고르기」: 보기 네 문장에 모두 이 말이 들어 있고, 바르게 쓴 문장을 골라야 함(뜻을 알아야 풂)
+  // 바르게 쓰기는 말 모양이 바뀌지 않는 한자어(사자성어·한자 낱말)만 — 속담·관용어·흉내말은 바꿔 넣으면 문장이 어색해져 답이 보임
+  const useOK = o => !o.x && o.h && (o.k === '사자성어' || (o.k === '낱말' && form(o) === 'n'));
+  const useD = useOK(b) && b.ex && b.ex.includes(b.w) ? shuffle(same.concat(wide, T)).filter(o => useOK(o) && o.ex && o.ex.includes(o.w) && o.w !== b.w).slice(0, 3) : [];
+  if (useD.length === 3) types.push('use', 'use');
   const t = types[Math.floor(Math.random() * types.length)];
-  if (t === 'mean') return { b, tag: b.k + ' · 뜻 고르기', q: `‘${b.w}’${b.h ? `(${b.h})` : ''}의 뜻으로 알맞은 것은?`, box: '', ch: shuffle([b.m, ...others(3).map(x => x.m)]), ans: b.m };
-  if (t === 'word') return { b, tag: b.k + ' · 알맞은 말 고르기', q: '다음 뜻을 가진 말은?', box: esc(b.m), ch: shuffle([b.w, ...others(3).map(x => x.w)]), ans: b.w };
-  if (t === 'blank') { const pv = pool.filter(x => x.b && x.b !== b.b && x.id !== b.id); const ds = shuffle([...new Set(pv.map(x => x.b))]).slice(0, 3);
+  if (t === 'use') return { b, tag: b.k + ' · 바르게 쓰기', q: `‘${b.w}’${b.h ? `(${b.h})` : ''}${jo(b.w, '을', '를')} 알맞게 쓴 문장은?`, box: '', ch: shuffle([b.ex, ...useD.map(o => swapW(o.ex, o.w, b.w))]), ans: b.ex };
+  if (t === 'mean') return { b, tag: b.k + ' · 뜻 알기', q: `‘${b.w}’${b.h ? `(${b.h})` : ''}의 뜻으로 알맞은 것은?`, box: '', ch: shuffle([b.m, ...others(3).map(x => x.m)]), ans: b.m };
+  if (t === 'word') return { b, tag: b.k + ' · 말 떠올리기', q: '다음 뜻을 가진 말은?', box: esc(b.m), ch: shuffle([b.w, ...others(3).map(x => x.w)]), ans: b.w };
+  if (t === 'blank') { const bk = s => /(야|아|어|고|면|게|다|니|라|도|서|지)$/.test(s) ? 'e' : 'n'; // 빈칸 낱말과 끝 모양이 같은 말만 보기로
+    const pv = BANK.filter(x => x.b && x.b !== b.b && x.id !== b.id && bk(x.b) === bk(b.b) && Math.abs(x.b.length - b.b.length) <= 1); const ds = shuffle([...new Set(pv.map(x => x.b))]).slice(0, 3);
     if (ds.length === 3) return { b, tag: '속담 · 빈칸 채우기', q: '빈칸에 들어갈 말로 알맞은 것은?', box: esc(b.w).replace(esc(b.b), '<span class="blank"></span>'), ch: shuffle([b.b, ...ds]), ans: b.b }; }
   const x = b.x || b.w;
   return { b, tag: b.k + ' · 문장에 넣기', q: '빈칸에 들어갈 말로 가장 알맞은 것은?' + (b.x ? ' (말 끝은 문장에 맞게 바뀌어요)' : ''), box: esc(b.ex).replace(esc(x), '<span class="blank"></span>'), ch: shuffle([b.w, ...others(3).map(y => y.w)]), ans: b.w };
 }
 // 오늘 배울 말 5개를 먼저 보여 주고 → 「시작」 → 그 5개로 5문제
-let TODAY = [];
+let TODAY = [], SEEN0 = new Set();
 $('start').onclick = () => {
-  TODAY = pickItems();
+  TODAY = pickItems(); SEEN0 = new Set([...(ME.seen || []), ...LS.get('qz_s_' + ME.name, [])]);
   const again = new Set([...(ME.wrong || []), ...LS.get('qz_w_' + ME.name, [])]);
-  $('learnList').innerHTML = TODAY.map((b, i) => `<div class="lc"><div class="lt"><span class="n">${i + 1}</span><span class="w">${esc(b.w)}</span>${b.h ? `<span class="h">${esc(b.h)}</span>` : ''}<span class="tag" style="margin:0 0 0 auto">${esc(b.k)}</span>${again.has(b.id) ? '<span class="tag" style="margin:0 0 0 6px;background:#FCEDEB;color:var(--no)">다시</span>' : ''}</div>
+  $('learnList').innerHTML = TODAY.map((b, i) => `<div class="lc"><div class="lt"><span class="n">${i + 1}</span><span class="w">${esc(b.w)}</span>${b.h ? `<span class="h">${esc(b.h)}</span>` : ''}<span class="tag" style="margin:0 0 0 auto">${esc(b.k)}</span>${again.has(b.id) ? '<span class="tag" style="margin:0 0 0 6px;background:#FCEDEB;color:var(--no)">다시</span>' : ''}${!again.has(b.id) && SEEN0.has(b.id) ? '<span class="tag" style="margin:0 0 0 6px">복습</span>' : ''}</div>
     <div class="lm">${esc(b.m)}</div><div class="le">예) ${esc(b.ex)}</div></div>`).join('');
   show('sLearn'); window.scrollTo(0, 0);
 };
@@ -240,7 +285,7 @@ function pick(i) {
   bs.forEach((bt, k) => { bt.disabled = true; if (q.ch[k] === q.ans) bt.classList.add('ok'); else if (k === i) bt.classList.add('no'); });
   if (ok) right++; else wrong.push(q.b);
   const b = q.b;
-  $('fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><b>${ok ? '맞았어요! 👍' : '아쉬워요!'}</b><br><span class="w">${esc(b.w)}</span>${b.h ? ` (${esc(b.h)})` : ''} : ${esc(b.m)}<br><small style="color:var(--sub)">예) ${esc(b.ex)}</small></div>
+  $('fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><b>${document.body.classList.contains('adv') ? (ok ? '정답' : '오답 — 뜻과 예문을 다시 읽어 보세요') : (ok ? '맞았어요! 👍' : '아쉬워요!')}</b><br><span class="w">${esc(b.w)}</span>${b.h ? ` (${esc(b.h)})` : ''} : ${esc(b.m)}<br><small style="color:var(--sub)">예) ${esc(b.ex)}</small></div>
     <button class="btn" id="next">${qi + 1 < QS.length ? '다음 문제' : '결과 보기'}</button>`;
   $('next').onclick = () => { qi++; if (qi < QS.length) drawQ(); else done(); };
   $('next').scrollIntoView({ behavior: 'smooth', block: 'center' });
