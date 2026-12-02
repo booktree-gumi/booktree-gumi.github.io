@@ -1800,7 +1800,7 @@ function qzView(){
       <button type="button" data-qkind="learn" style="${QZ_KIND === 'learn' ? SO : S}">배운 말 모두 (위 기간)</button>
       <span class="hint" style="margin:0;width:100%">못 맞힌 말은 날짜와 상관없이 다시 맞힐 때까지 쌓여요. 다 맞히는 아이는 「배운 말 모두」로 복습 학습지를 뽑아요.</span></div>`;
   // 신입생 번호 넣기 (2026-12-02 원장 "선생님 화면에 학생 이름이랑 번호 넣는 거") — 확정 탭(출석부)에 있는데 번호가 없는 아이를 먼저 보여 줌
-  const MS = QZ.missing || [];
+  const MS = (QZ.missing || []).filter(n => /^[가-힣]{2,5}$/.test(n)); // 시트 제목 칸(「12/」 등)은 빼고
   h += `<div class="it" style="border-color:${MS.length ? '#e8b4ad' : '#e3e8e5'}"><div style="font-weight:800;color:#1F4D3A;margin-bottom:4px">신입생 번호 넣기</div>
     ${MS.length ? `<div class="hint" style="margin:0 0 6px">출석부(확정 탭)에 있는데 엄마 번호가 없어서 패드에 못 들어가는 아이 ${MS.length}명 · 이름을 누르면 아래 칸에 들어가요</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${MS.map(n => `<button type="button" data-qmiss="${qzEsc(n)}" style="${S};font-weight:600">${qzEsc(n)}</button>`).join('')}</div>` : '<div class="hint" style="margin:0 0 6px">지금 출석부의 아이는 모두 번호가 있어요.</div>'}
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input id="qzNewName" placeholder="이름" style="width:90px;font-size:14px;padding:5px 7px;border:1px solid #ccc;border-radius:7px">
