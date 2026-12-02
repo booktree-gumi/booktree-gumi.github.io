@@ -1,6 +1,6 @@
-// 어휘 테스트 패드 저장 (판 7252c22c) — 화면은 새것 먼저(안 되면 저장본), 문제 파일·그림은 저장본으로 바로
-const C = 'qz-7252c22c';
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./bank_all.js?v=7252c22c', '../img/logo.png']).catch(() => {}))); });
+// 어휘 테스트 패드 저장 (판 46e60cb3) — 화면은 새것 먼저(안 되면 저장본), 문제 파일·그림은 저장본으로 바로
+const C = 'qz-46e60cb3';
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./bank_all.js?v=46e60cb3', '../img/logo.png']).catch(() => {}))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
