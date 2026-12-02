@@ -1027,7 +1027,7 @@ async function editList(){
   const draw = () => {
     if(!L || L.error){ m.querySelector('.bx').innerHTML = `<h3>중등 명단 고치기</h3><p class="hint" style="color:#c0392b">${esc(L ? L.error : '')}</p><button class="it" data-x style="text-align:center">닫기</button>`; m.querySelector('[data-x]').onclick = () => m.remove(); return; }
     m.querySelector('.bx').innerHTML = `<h3>중등 명단 고치기</h3>
-      <p class="hint">빼면 과제 쓰기 명단에 안 나와요(지난 과제 기록은 그대로). 아이 방이 있는 학생만 넣을 수 있어요.</p>
+      <p class="hint">빼면 과제 쓰기 명단에 안 나와요(지난 과제 기록은 그대로).</p>
       <div class="lab">지금 명단 ${L.on.length}명</div>
       <p class="hint" style="margin:4px 0">학생 휴대폰 번호는 한 번만 넣으면 저절로 저장되고, 다음 과제부터 학생 폰에도 알림톡이 가요.</p>
       ${L.on.map(k=>`<div class="it" style="display:flex;gap:6px;align-items:center">${esc(k.name)} <small style="margin:0">${esc(k.grade)}</small>
@@ -1035,11 +1035,13 @@ async function editList(){
         <span data-phs="${esc(k.name)}" style="font-size:11px;width:34px;color:#1F4D3A"></span>
         <button type="button" class="lnk del" data-hide="${esc(k.name)}">빼기</button></div>`).join('')}
       <div class="lab">넣기</div>
-      <div class="add"><select id="hwPut"><option value="">학생 고르기</option>${L.off.map(k=>`<option value="${esc(k.name)}">${esc(k.name)} (${esc(k.grade||'학년 없음')})${k.hid?' · 뺀 학생':''}</option>`).join('')}</select><button type="button" class="lnk" id="hwPutGo">넣기</button></div>
+      <div class="add" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input id="hwPutN" list="hwPutL" placeholder="학생 이름" style="width:110px;font-size:14px;padding:6px 8px;border:1px solid #ccc;border-radius:6px"><datalist id="hwPutL">${L.off.map(k=>`<option value="${esc(k.name)}">`).join('')}</datalist>
+        <input id="hwPutP" type="tel" placeholder="학생 번호" style="width:130px;font-size:14px;padding:6px 8px;border:1px solid #ccc;border-radius:6px"><button type="button" class="lnk" id="hwPutGo">넣기</button></div>
       <button class="it" data-x style="text-align:center;margin-top:10px">닫기</button>`;
     m.querySelector('[data-x]').onclick = () => { m.remove(); if(changed){ D = null; load(); } };
     m.querySelectorAll('[data-hide]').forEach(b => b.onclick = () => { const n = b.dataset.hide; if(confirm(n + ' 학생을 명단에서 뺄까요?')) go('hide', n); });
-    const pg = m.querySelector('#hwPutGo'); pg.onclick = () => { const v = m.querySelector('#hwPut').value; if(v) go('add', v); };
+    const pg = m.querySelector('#hwPutGo'); pg.onclick = () => { const v = m.querySelector('#hwPutN').value.replace(/\s/g,''), p = m.querySelector('#hwPutP').value.replace(/\D/g,'');
+      if(!v){ alert('학생 이름을 적어 주세요.'); return; } if(p && !/^01\d{8,9}$/.test(p)){ alert('번호를 다시 확인해 주세요. (예: 010-1234-5678)'); return; } go('new', v, p); };
     // 번호를 다 치면(또는 칸을 벗어나면) 바로 저장
     m.querySelectorAll('input[data-ph]').forEach(inp => {
       const n = inp.dataset.ph, st = m.querySelector(`[data-phs="${CSS.escape(n)}"]`);
@@ -1055,9 +1057,9 @@ async function editList(){
       inp.onchange = save; inp.onkeydown = e => { if(e.key === 'Enter') save(); };
     });
   };
-  const go = async (op, n) => {
+  const go = async (op, n, p) => {
     m.querySelector('.bx').style.opacity = .5;
-    try{ L = await call('hwListW', op, n); changed = true; if(op === 'hide'){ EXTRA = EXTRA.filter(x => x !== n); delete DR[n]; keep(); } }catch(e){ alert(e); }
+    try{ L = await call('hwListW', op, n, p || ''); changed = true; if(op === 'hide'){ EXTRA = EXTRA.filter(x => x !== n); delete DR[n]; keep(); } }catch(e){ alert(e); }
     m.querySelector('.bx').style.opacity = 1; draw();
   };
   try{ L = await call('hwListW', 'get', ''); }catch(e){ L = {error: String(e)}; }
