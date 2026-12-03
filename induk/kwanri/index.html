@@ -785,6 +785,8 @@ function afbView(){
   const box = $('list'); box.innerHTML = '';
   if (!AFB) { box.appendChild(el('div',{cls:'empty'}, '불러오는 중...')); return afbLoad(); }
   if (AFB.err) { box.appendChild(el('div',{cls:'empty'}, AFB.err)); return; }
+  // 2026-12-03 원장 "산동 선생님 화면처럼 피드백 시트로 바로 연결" — 피드백 기록 시트 열기 (작성 탭 맨 앞 상태: 작성 덜함/작성 완료)
+  box.appendChild(el('div',{cls:'card'}, el('div',{cls:'sec'},'학부모 수업 피드백'), el('p',{cls:'help', style:'margin:0 0 8px'}, '피드백 기록 시트의 「피드백 기록」 탭에 적어 주세요. 맨 앞 상태 칸에 「작성 덜함」·「작성 완료」가 저절로 나옵니다.'), el('a',{cls:'btn pri', href:'https://docs.google.com/spreadsheets/d/1FeL3TscxrCbmwMdtInml-I9mAlLnJce4uF49bHZOewM/edit#gid=1354728017', target:'_blank', rel:'noopener', style:'display:block;text-align:center;text-decoration:none'}, '피드백 기록 열기 ›')));
   const inp = el('input',{type:'text', placeholder:'예: 긴글쓰기 (설명문)', maxlength:'30', style:'width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #cfd8cc;border-radius:10px'}); inp.value = AFB.act || '';
   const chips = el('div',{cls:'chips', style:'margin:8px 0'});
   AFB_PICK.forEach(t => chips.appendChild(el('button',{cls:'chip', style: inp.value === t ? 'border:2px solid var(--green);font-weight:700' : '', on:{click:() => { inp.value = t; chips.querySelectorAll('.chip').forEach(c => c.style.cssText = c.textContent === t ? 'border:2px solid var(--green);font-weight:700' : ''); }}}, t)));
