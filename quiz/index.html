@@ -47,6 +47,9 @@ input.name:focus{border-color:var(--g)}
 .ch{display:grid;gap:12px}
 .ch button{text-align:left;font-size:22px;padding:18px 20px;border-radius:16px;border:2px solid var(--line);background:#fff;color:var(--ink);display:flex;gap:14px;align-items:flex-start;line-height:1.45}
 .ch button .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--g);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:18px;margin-top:1px}
+.ch button.sel{border-color:var(--g);background:#EEF4F0;box-shadow:0 0 0 2px var(--g) inset}
+.ch button.sel .n{background:var(--g);color:#fff}
+#cfm:disabled{opacity:.45}
 .ch button.ok{border-color:var(--ok);background:#EAF6EE}
 .ch button.ok .n{background:var(--ok);color:#fff}
 .ch button.no{border-color:var(--no);background:#FCEDEB}
@@ -298,7 +301,12 @@ function drawQ() {
   const again = (ME.wrong || []).includes(q.b.id) || LS.get('qz_w_' + ME.name, []).includes(q.b.id);
   $('qArea').innerHTML = `<span class="tag">${esc(q.tag)}</span>${again ? ' <span class="tag" style="background:#FCEDEB;color:var(--no)">지난번에 틀린 말</span>' : ''}<p class="q">${esc(q.q)}</p>${q.box ? `<div class="box">${q.box}</div>` : ''}
     <div class="ch">${q.ch.map((c, i) => `<button type="button" data-i="${i}"><span class="n">${i + 1}</span><span>${esc(c)}</span></button>`).join('')}</div><div id="fb"></div>`;
-  $('qArea').querySelectorAll('.ch button').forEach(bt => bt.onclick = () => pick(+bt.dataset.i));
+  // 2026-12-03 원장 "실수로 1번 누르고 다시 2번 누르면 2번으로 가야 하는데 안 된다" → 누르면 고르기만(바꿀 수 있음), 「확인」을 눌러야 채점
+  let sel = -1; const bs = [...$('qArea').querySelectorAll('.ch button')];
+  const cf = document.createElement('button'); cf.type = 'button'; cf.className = 'btn'; cf.id = 'cfm'; cf.textContent = '확인'; cf.disabled = true; cf.style.marginTop = '14px';
+  $('fb').before(cf);
+  bs.forEach(bt => bt.onclick = () => { sel = +bt.dataset.i; bs.forEach(x => x.classList.toggle('sel', x === bt)); cf.disabled = false; });
+  cf.onclick = () => { if (sel < 0) return; cf.remove(); bs.forEach(x => x.classList.remove('sel')); pick(sel); };
   window.scrollTo(0, 0);
 }
 function pick(i) {
