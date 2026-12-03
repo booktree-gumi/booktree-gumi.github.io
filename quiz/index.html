@@ -163,7 +163,11 @@ function call(fn, ...args) {
 }
 let ME = null, QS = [], qi = 0, right = 0, wrong = [], t0 = 0, pin = '';
 // 2026-12-03 원장 "번호 4자리 누르니 너무 느리다" → 화면을 열 때와 8분마다 서버를 미리 깨워 명단을 기억시켜 둠(번호 누르면 바로 확인)
-const warm = () => { if (!/demo=/.test(location.search)) call('quizWarm').catch(() => {}); };
+// 2026-12-03 원장 "번호 넣고 확인 중이 오래 걸린다" → 학원 패드는 처음 한 번 「주소?p=패드열쇠」로 열면 기억하고, 8분마다 명단(이름·번호 뒷자리·레벨·틀린 말)을 받아 둠 → 번호를 누르면 서버 없이 바로 들어감
+const PK = (() => { try { const u = new URLSearchParams(location.search).get('p'); if (u) { LS.set('qz_pk', u.replace(/[^0-9a-f]/g, '')); history.replaceState(null, '', location.pathname); } } catch (e) {} return LS.get('qz_pk', ''); })();
+const warm = () => { if (/demo=/.test(location.search)) return;
+  if (PK) call('quizPadSync', PK).then(r => { if (r && r.kids) LS.set('qz_pad', r); }).catch(e => { if (/열쇠/.test(e.message)) { try { localStorage.removeItem('qz_pk'); } catch (x) {} } });
+  else call('quizWarm').catch(() => {}); };
 warm(); setInterval(warm, 8 * 60 * 1000);
 const show = id => ['sLogin', 'sReady', 'sLearn', 'sQuiz', 'sDone'].forEach(s => $(s).classList.toggle('hide', s !== id));
 
@@ -189,7 +193,10 @@ function freshen(r) { // 뒤에서 받은 최신 자료로 지금 아이 정보 
   if (!$('sReady').classList.contains('hide') && (lv0 !== ME.lv || d.todayDone)) ready();
 }
 async function login(name) {
-  const ck = 'qz_me_' + pin, c = name ? null : LS.get(ck, null), p0 = pin;
+  if (!name) { // 패드에 받아 둔 명단에서 바로 찾기 (처음 오는 아이도 바로)
+    const pad = LS.get('qz_pad', null), rows = pad && pad.kids ? pad.kids.filter(k => k.pin === pin) : [];
+    if (rows.length) { const p1 = pin; showRes(rows.length === 1 ? rows[0] : { pick: rows }); call('quizLogin', '', p1).then(r => { LS.set('qz_me_' + p1, r); freshen(r); }).catch(() => {}); return; }
+  }  const ck = 'qz_me_' + pin, c = name ? null : LS.get(ck, null), p0 = pin;
   if (c) { // 기억해 둔 아이 → 바로
     showRes(c);
     call('quizLogin', '', p0).then(r => { LS.set(ck, r); freshen(r); }).catch(e => { if (/맞지 않/.test(e.message)) { try { localStorage.removeItem(ck); } catch (x) {} } });
