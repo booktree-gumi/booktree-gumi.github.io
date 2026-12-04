@@ -20,9 +20,8 @@ window.POSTS = [
 <dl class="kv"><dt>기간</dt><dd>2027. 1. 11.(월) ~ 2. 26.(금) 평일, 7주</dd>
 <dt>시간</dt><dd>1부 10:30 · 2부 11:30 시작</dd>
 <dt>반</dt><dd>A반 60분 (초등·중등) · B반 80분 (초5 이상)</dd>
-<dt>수업</dt><dd>맞춤독서·북토킹·글쓰기 · 비문학 · 시사독해 · 어휘<br>중등은 문학·세계사·비문학을 더합니다.</dd></dl>
-<table class="price"><thead><tr><th></th><th>8회</th><th>12회</th><th>15회</th></tr></thead>
-<tbody><tr><th>A반 60분</th><td>12만</td><td>18만</td><td>22만</td></tr><tr><th>B반 80분</th><td>15만</td><td>22만</td><td>27만</td></tr></tbody></table>`,
+<dt>수업</dt><dd>맞춤독서·북토킹·글쓰기 · 비문학 · 시사독해 · 어휘<br>중등은 문학·세계사·비문학을 더합니다.</dd>
+<dt>횟수</dt><dd>8회 · 12회 · 15회 중 선택<br>교육비는 학원으로 문의해 주세요.</dd></dl>`,
     link: ['달력에서 날짜 골라 신청', 'https://booktree-gumi.github.io/winter/']
   },
   {
