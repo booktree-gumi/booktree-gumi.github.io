@@ -163,6 +163,15 @@ section{padding:96px 0}
 .prog.on .more{display:block}
 .prog::after{content:"＋";position:absolute;right:18px;top:18px;color:var(--g3);font-weight:700}
 .prog.on::after{content:"－"}
+.vs{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:34px}
+.vs div{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px 16px;text-align:center}
+.vs s{display:block;font-size:13.5px;color:#9AA39D;text-decoration:line-through;margin-bottom:6px}
+.vs b{display:block;font-size:17px;color:var(--g);letter-spacing:-.02em}
+.vs small{display:block;font-size:13.5px;color:var(--sub);margin-top:4px;line-height:1.45}
+@media (max-width:900px){.vs{grid-template-columns:1fr 1fr}.vs div:last-child{grid-column:1/-1}}
+.regular{margin-top:22px;background:var(--cream);border-radius:var(--r);padding:20px 22px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.regular h4{font-size:15px;color:var(--g);margin-right:6px}
+.regular span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:14px;font-weight:600;color:#39433D}
 .diag{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:30px}
 .diag span{background:#fff;border:1px solid #D5E2D7;color:var(--g);font-weight:700;font-size:15px;padding:9px 16px;border-radius:999px}
 .diag span::before{content:"✓ ";color:var(--gold)}
@@ -405,7 +414,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
       <div class="dd"><a href="#about">학원 소개</a><div class="sub"><a href="#about">수업 방식</a><a href="#awards">수상</a></div></div>
       <div class="dd"><a href="#program">교육 프로그램</a><div class="sub"><a href="#program">8대 프로그램</a><a href="#road">학년별 로드맵</a><a href="#mid">중등부 · 문학</a></div></div>
       <div class="dd"><a href="#news">학원 소식</a><div class="sub"><a href="#news" data-go="공지">월별 공지</a><a href="#news" data-go="수상">수상 기록</a><a href="#news" data-go="이벤트">이벤트</a><a href="#news" data-go="특강">특강</a></div></div>
-      <div class="dd"><a href="#visit">오시는 길</a><div class="sub"><a href="#visit">위치 · 연락처</a><a href="#fee">교습비</a></div></div>
+      <div class="dd"><a href="#visit">오시는 길</a><div class="sub"><a href="#visit">위치 · 연락처</a><a href="#lesson">수업 안내</a></div></div>
       <div class="dd"><a href="#board" style="color:var(--g)">신청 · 문의</a><div class="sub"><a href="https://m.place.naver.com/place/1898622309/booking" target="_blank" rel="noopener">상담 예약</a><a href="https://pf.kakao.com/_MFqxeX/chat" target="_blank" rel="noopener">카톡 문의</a><a href="https://booktree-gumi.github.io/sinchung/" target="_blank" rel="noopener">보강 · 결석</a><a href="https://booktree-gumi.github.io/winter/" target="_blank" rel="noopener">겨울특강 신청</a><a href="https://booktree-gumi.github.io/cha/" target="_blank" rel="noopener">차량 시간표</a></div></div>
     </nav>
     <button class="menu-btn" aria-label="메뉴 열기" onclick="toggleMenu()"><i></i><i></i><i></i></button>
@@ -414,7 +423,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
     <details><summary>학원 소개</summary><div><a href="#about">수업 방식</a><a href="#awards">수상 기록</a></div></details>
     <details><summary>교육 프로그램</summary><div><a href="#program">8대 프로그램</a><a href="#road">학년별 로드맵</a><a href="#mid">중등부 · 문학</a></div></details>
     <details><summary>학원 소식</summary><div><a href="#news" data-go="공지">월별 공지</a><a href="#news" data-go="수상">수상 기록</a><a href="#news" data-go="이벤트">이벤트</a><a href="#news" data-go="특강">특강</a></div></details>
-    <details><summary>오시는 길</summary><div><a href="#visit">위치 · 연락처</a><a href="#fee">교습비</a></div></details>
+    <details><summary>오시는 길</summary><div><a href="#visit">위치 · 연락처</a><a href="#lesson">수업 안내</a></div></details>
     <div class="apply">
       <a href="https://m.place.naver.com/place/1898622309/booking" target="_blank" rel="noopener">상담 예약</a>
       <a href="https://pf.kakao.com/_MFqxeX/chat" target="_blank" rel="noopener">카톡 문의</a>
@@ -517,7 +526,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
         <a href="#about"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6v10H3z"/><path d="M9 20v-6h6v6"/></svg></span>학원 소개<small>수업 방식 · 수상</small></a>
         <a href="#program"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg></span>교육 프로그램<small>8대 · 로드맵</small></a>
         <a href="#news"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg></span>학원 소식<small>공지 · 수상 · 이벤트</small></a>
-        <a href="#visit"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>오시는 길<small>교습비 · 연락처</small></a>
+        <a href="#visit"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>오시는 길<small>수업 안내 · 연락처</small></a>
       </nav>
       <div class="b2">
         <div class="bx go">
@@ -608,17 +617,25 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
 <section id="program">
   <div class="wrap">
     <div class="sec-h"><small>PROGRAM</small><h2>책나무 8대 프로그램</h2><p>처음 오면 진단부터, 그다음 아이에게 맞는 시간표를 짭니다.</p></div>
+    <div class="vs">
+      <div><s>교재 몇 권</s><b>종이책 8,000권</b><small>수준별 · 분야별 실물 도서</small></div>
+      <div><s>학년 평균 일괄 교재</s><b>수준별 도서 · 활동</b><small>진단평가 · 북레벨 기준</small></div>
+      <div><s>강의 듣고 끝</s><b>1:1 북토킹</b><small>읽은 책을 선생님과 1:1로</small></div>
+      <div><s>숙제 확인만</s><b>선생님 직접 첨삭</b><small>고칠 곳 · 칭찬 · 질문 · 마무리 글</small></div>
+      <div><s>한 가지 활동지</s><b>독후활동 3,000여 종</b><small>영역별 · 단계별</small></div>
+    </div>
     <div class="diag"><span>문해력 진단평가</span><span>독서 레벨 판정</span><span>개별 맞춤 시간표</span></div>
     <div class="progs" id="progs">
-      <button class="prog"><span class="no">01</span><h3>BToS 북퀴즈</h3><p>제대로 읽었는지 확인하는 정독 퀴즈</p><div class="more">책을 다 읽으면 온라인 퀴즈로 내용을 확인합니다. 대충 넘긴 부분은 다시 읽고, 정독하는 습관이 붙습니다.</div></button>
-      <button class="prog"><span class="no">02</span><h3>1:1 북토킹</h3><p>하브루타 질문으로 생각 꺼내기</p><div class="more">선생님과 마주 앉아 “왜 그랬을까?”를 묻고 답합니다. 생각을 말로 정리하는 힘이 글쓰기의 바탕이 됩니다.</div></button>
-      <button class="prog"><span class="no">03</span><h3>독후활동 글쓰기</h3><p>읽은 것을 내 말로 정리하기</p><div class="more">학년에 맞는 활동지로 줄거리·생각·느낌을 씁니다. 짧은 글짓기에서 시작해 긴 글로 넓혀 갑니다.</div></button>
-      <button class="prog"><span class="no">04</span><h3>교과연계 독서</h3><p>교과서와 이어지는 책 읽기</p><div class="more">학년 교과서에 나오는 주제와 작품을 미리 읽습니다. 수업 시간에 아는 내용이 나오니 자신감이 생깁니다.</div></button>
-      <button class="prog"><span class="no">05</span><h3>비문학 독해</h3><p>설명하는 글의 구조 읽기</p><div class="more">내용 파악 → 구조 이해 → 핵심 정리 순서로 지문을 읽습니다. 사회·과학 글을 겁내지 않게 됩니다.</div></button>
-      <button class="prog"><span class="no">06</span><h3>시사독해 · NIE</h3><p>신문으로 세상 읽기</p><div class="more">매주 신문 기사를 읽고 요약하며 사회·경제·과학 배경지식과 어휘를 쌓습니다.</div></button>
-      <button class="prog"><span class="no">07</span><h3>역사정리</h3><p>흐름으로 잡는 한국사·세계사</p><div class="more">초3·4는 이야기 한국사로 시작하고, 초5부터 통사 한국사, 중등은 심화 한국사·세계사로 이어집니다.</div></button>
-      <button class="prog"><span class="no">08</span><h3>문학</h3><p>중·고등 문학 작품 깊이 읽기</p><div class="more">초6부터 문학 포트폴리오로 교과서 수록 작품과 고전·세계문학을 읽고, 근거를 찾아 쓰는 연습을 합니다.</div></button>
+      <button class="prog"><span class="no">01</span><h3>BToS 북퀴즈</h3><p>제대로 읽었는지 확인하는 정독 퀴즈</p><div class="more">수준에 맞는 책을 끝까지 읽고 독서 퀴즈로 내용을 확인합니다. 학년별 A·B 단계 시간표에 맞춰 정독하는 습관이 붙습니다.</div></button>
+      <button class="prog"><span class="no">02</span><h3>1:1 북토킹</h3><p>읽은 책을 선생님과 1:1로</p><div class="more">줄거리·인물 확인 → 하브루타식 묻고 답하기 → 까닭·경험·생각 말하기. 말한 내용이 그대로 글의 재료가 됩니다.</div></button>
+      <button class="prog"><span class="no">03</span><h3>독후활동 · 첨삭</h3><p>8단계 · 3,000여 종 수준별 활동지</p><div class="more">단계에 맞는 활동지를 스스로 골라 씁니다. 활동지마다 선생님이 고칠 곳·칭찬·질문·마무리 글을 직접 써 줍니다. 매달 1회 긴 글쓰기.</div></button>
+      <button class="prog"><span class="no">04</span><h3>교과연계 독서</h3><p>교과서 수록 · 교과연계 도서</p><div class="more">교과서 수록·교과연계 도서를 읽고 단원 학습 목표에 맞춘 서술형 활동지를 씁니다. 국어·사회·과학으로 이어집니다.</div></button>
+      <button class="prog"><span class="no">05</span><h3>비문학 독해</h3><p>어휘 · 배경지식 · 지문 독해</p><div class="more">어휘와 배경지식을 익히고 지문을 읽어 문제까지 풉니다. 학년별 단계 훈련서로 사회·과학 글에 익숙해집니다.</div></button>
+      <button class="prog"><span class="no">06</span><h3>신문 읽기</h3><p>기사 요약 · 생각 쓰기</p><div class="more">학년 단계에 맞는 신문 기사를 읽고 요약한 뒤 내 생각을 씁니다. 세상을 읽는 배경지식과 어휘가 쌓입니다.</div></button>
+      <button class="prog"><span class="no">07</span><h3>한국사 · 세계사</h3><p>흐름으로 잡는 역사</p><div class="more">초3 삼국유사·사기 한국사로 시작해 초5 통사 한국사(이론 중심), 초6 2학기 세계사 정리, 중등 심화 한국사·세계사로 이어집니다.</div></button>
+      <button class="prog"><span class="no">08</span><h3>문학 포트폴리오</h3><p>초6 입문 → 중등 기본 · 심화</p><div class="more">교과 문학·고전·현대소설을 작품마다 개념 정리 → 근거 찾아 답하기 → 서술형 정리로 읽습니다.</div></button>
     </div>
+    <div class="regular"><h4>정기 활동</h4><span>매달 긴 글쓰기</span><span>분기마다 독서 골든벨</span><span>분기마다 독후감상문</span><span>상·하반기 어휘 골든벨</span><span>방학 어휘사전</span><span>어휘 강화 · 속담 → 한자어 → 사자성어</span></div>
 
     <div class="road" id="road">
       <h3 class="t">학년별 로드맵</h3>
@@ -631,20 +648,20 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
         <div class="pbox base"><h4><small>다음 단계</small>초등 공통 과정으로</h4><ul><li>독후활동 글쓰기</li><li>교과연계 도서</li><li>신문 읽기</li><li>비문학 독해</li></ul><p class="note">한글이 아직 서툴러도 시작할 수 있습니다.</p></div>
       </div>
       <div class="panel" id="k1">
-        <div class="pbox"><h4><small>초1·2</small>혼자 읽기 시작하는 시기</h4><ul><li>짧은 글짓기 → 본격 글쓰기</li><li>독후활동 글쓰기</li><li>교과연계 도서</li></ul></div>
-        <div class="pbox base"><h4><small>초등 공통</small>모든 학년이 함께</h4><ul><li>독후활동 글쓰기</li><li>교과연계 도서</li><li>신문 읽기</li><li>비문학 독해</li></ul></div>
+        <div class="pbox"><h4><small>초1·2</small>읽기 독립의 시기</h4><ul><li>초등 공통 과정 시작</li><li>짧은 글짓기 → 본격 글쓰기</li><li>어휘 강화 · 속담</li></ul></div>
+        <div class="pbox base"><h4><small>초등 공통</small>모든 학년이 함께</h4><ul><li>독후활동 글쓰기</li><li>교과연계 도서</li><li>신문 읽기</li><li>비문학 독해</li><li>어휘 강화 (속담 · 한자어 · 사자성어)</li></ul></div>
       </div>
       <div class="panel" id="k2">
-        <div class="pbox"><h4><small>초3·4</small>한국사 시작 · 독서 레벨 올리기</h4><ul><li>도서 레벨 UP</li><li>교과연계 사회·과학</li><li>어휘 강화</li><li>삼국유사·사기로 여는 한국사</li></ul></div>
-        <div class="pbox base"><h4><small>초등 공통</small>모든 학년이 함께</h4><ul><li>독후활동 글쓰기</li><li>교과연계 도서</li><li>신문 읽기</li><li>비문학 독해</li></ul></div>
+        <div class="pbox"><h4><small>초3·4</small>한국사 시작 · 독서 레벨 상승</h4><ul><li>초3 · 교과연계 사회·과학</li><li>초3 · 삼국유사·사기 한국사</li><li>초3 · 어휘 강화 (한자어)</li><li>초4 · 도서 레벨 UP</li><li>초4 · 고전 읽기</li></ul></div>
+        <div class="pbox base"><h4><small>초등 공통</small>모든 학년이 함께</h4><ul><li>독후활동 글쓰기</li><li>교과연계 도서</li><li>신문 읽기</li><li>비문학 독해</li><li>어휘 강화 (속담 · 한자어 · 사자성어)</li></ul></div>
       </div>
       <div class="panel" id="k3">
-        <div class="pbox"><h4><small>초5·6</small>역사 심화 · 문학 입문</h4><ul><li>통사 한국사</li><li>세계사 정리 (2학기)</li><li>문학 포트폴리오 입문 (초6)</li><li>교과연계 사회·과학</li><li>어휘 강화</li></ul></div>
-        <div class="pbox base"><h4><small>초등 공통</small>모든 학년이 함께</h4><ul><li>독후활동 글쓰기</li><li>교과연계 도서</li><li>신문 읽기</li><li>비문학 독해</li></ul></div>
+        <div class="pbox"><h4><small>초5·6</small>역사 단계 상향 · 문학 입문</h4><ul><li>초5 · 통사 한국사 (이론 중심)</li><li>초5 · 고전문학 정리</li><li>초6 · 문학 포트폴리오 입문</li><li>초6 · 세계사 정리 (2학기)</li><li>교과연계 사회·과학 · 사자성어</li></ul></div>
+        <div class="pbox base"><h4><small>초등 공통</small>모든 학년이 함께</h4><ul><li>독후활동 글쓰기</li><li>교과연계 도서</li><li>신문 읽기</li><li>비문학 독해</li><li>어휘 강화 (속담 · 한자어 · 사자성어)</li></ul></div>
       </div>
       <div class="panel" id="k4">
-        <div class="pbox"><h4><small>중등부</small>내신 · 고등 국어 대비</h4><ul><li>학교별 내신 대비</li><li>수행평가 글쓰기</li><li>문학 포트폴리오 기본·심화</li><li>심화 한국사·세계사</li><li>비문학 · 신문</li><li>어휘 강화</li></ul><p class="note">인덕중 · 산동중 · 원당중 · 해마루중 등 학교별 시험 범위로 준비합니다.</p></div>
-        <div class="pbox base"><h4><small>학년별</small>중학교 3년의 흐름</h4><ul><li>예비 중1</li><li>중1 · 한국사</li><li>중2 · 세계사</li><li>중3 · 고등 국어 대비</li></ul></div>
+        <div class="pbox"><h4><small>중등부</small>내신 · 고등 국어 대비</h4><ul><li>학교별 내신 대비 (문법)</li><li>수행평가 글쓰기 (논설문 · 자소서 · 수필)</li><li>문학 포트폴리오 (교과 문학 · 고전 · 현대소설)</li><li>심화 한국사 · 세계사</li><li>비문학 · 신문 읽기</li><li>어휘 강화 (사자성어)</li></ul><p class="note">인덕중 · 산동중 · 원당중 · 해마루중 등 학교별 시험 범위로 준비합니다.</p></div>
+        <div class="pbox base"><h4><small>시험 기간</small>내신은 이렇게</h4><ul><li>시험 직전 달 · 내신 대비만 (희망 학생)</li><li>시험 전 주 · 주말 보강 1회</li><li>주 1회 · 주 2회 · 주 3회 모두 가능</li></ul></div>
       </div>
       <details class="road-all"><summary>로드맵 한 장으로 보기</summary><img src="img/roadmap.jpg" alt="유치부부터 중등부까지 학년별 로드맵" loading="lazy"></details>
     </div>
@@ -656,7 +673,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
         <ol>
           <li><b>읽기</b><span>중·고등 교과서 수록 소설·수필과 추천 도서, 학년별 한국사·세계사</span></li>
           <li><b>분석</b><span>비문학 지문 구조 읽기, 신문으로 넓히는 배경지식</span></li>
-          <li><b>쓰기</b><span>논설문·서술형·조건 글쓰기, 시험 기간에는 인덕중 · 산동중 · 원당중 · 해마루중 등 학교별 내신 대비</span></li>
+          <li><b>쓰기</b><span>논설문·자소서·수필·수행평가 글쓰기, 시험 기간에는 인덕중 · 산동중 · 원당중 · 해마루중 등 학교별 내신 대비(문법)</span></li>
         </ol>
       </div>
       <div class="card">
@@ -695,7 +712,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
 <!-- 오시는 길 -->
 <section id="visit">
   <div class="wrap">
-    <div class="sec-h"><small>VISIT</small><h2>오시는 길 · 교습비</h2></div>
+    <div class="sec-h"><small>VISIT</small><h2>오시는 길 · 수업 안내</h2></div>
     <div class="visit">
       <div class="card">
         <h3>책나무 산동독서논술학원</h3>
@@ -714,15 +731,13 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
         </div>
       </div>
       <div class="card">
-        <h3 id="fee">교습비 <small style="font-size:15px;color:var(--sub);font-weight:600">월 4주 기준</small></h3>
-        <table class="fee">
-          <thead><tr><th></th><th>주 1회</th><th>주 2회</th><th>주 3회</th></tr></thead>
-          <tbody>
-            <tr><th>초등</th><td>13만</td><td>15만</td><td>17만</td></tr>
-            <tr><th>중등</th><td>16만</td><td>18만</td><td>20만</td></tr>
-          </tbody>
-        </table>
-        <p class="fee-note">중등은 내신 대비 포함 · 구미사랑카드 · 결제선생 비대면 결제 가능</p>
+        <h3 id="lesson">수업 안내 <small style="font-size:15px;color:var(--sub);font-weight:600">월 4주 기준</small></h3>
+        <dl>
+          <dt>횟수</dt><dd>주 1회 · 주 2회 · 주 3회<small>유치부는 주 1회 · 주 2회 · 주 3회는 초등 · 중등</small></dd>
+          <dt>시간</dt><dd>한 번 90분 이상<small>개별 맞춤 시간표 · 정한 횟수 안에서 보강</small></dd>
+          <dt>시작</dt><dd>상담 · 진단평가 후 시작<small>북레벨 · 학년에 맞춰 시간표를 짭니다</small></dd>
+          <dt>결제</dt><dd>구미사랑카드 · 결제선생 비대면 결제<small>교육비는 상담 때 안내해 드립니다</small></dd>
+        </dl>
         <div class="links" style="grid-template-columns:1fr">
           <a href="https://m.place.naver.com/place/1898622309/booking" target="_blank" rel="noopener" style="background:var(--g);color:#fff;border-color:var(--g);justify-content:center">방문 상담 예약하기</a>
         </div>
@@ -737,7 +752,8 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
     <div>
       <b>책나무 산동독서논술학원</b><br>
       경북 구미시 산동읍 신당1로2길 15, 601·602호<br>
-      054-476-4005 · 평일 13:00 ~ 19:00
+      054-476-4005 · 평일 13:00 ~ 19:00<br>
+      구미교육지원청 학원 등록 제2541호
     </div>
     <div class="sns">
       <a href="https://blog.naver.com/booktree5004" target="_blank" rel="noopener">네이버 블로그</a>
