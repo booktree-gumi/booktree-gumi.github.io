@@ -100,7 +100,7 @@ section{padding:96px 0}
 .bx h3{font-size:15px;font-weight:800;margin-bottom:10px;letter-spacing:-.01em}
 .bx .bl{display:grid;gap:8px}
 .bx.go{background:var(--g)}.bx.go h3{color:#CFE0D4}
-.bx.go .bl{grid-template-columns:repeat(4,1fr)}
+.bx.go .bl{grid-template-columns:repeat(5,1fr)}
 .bx.go a{background:rgba(255,255,255,.12);color:#fff;font-weight:700;font-size:15.5px;text-align:center;padding:13px 4px;border-radius:12px;transition:.15s}
 .bx.go a:hover{background:rgba(255,255,255,.22)}
 .bx.sns{background:var(--mint2)}.bx.sns h3{color:var(--g)}
@@ -112,7 +112,7 @@ section{padding:96px 0}
 .bx.sns .ig{background:radial-gradient(circle at 30% 110%,#FDCB52 0 25%,#E1306C 55%,#833AB4 90%);position:relative}
 .bx.sns .ig::after{content:"";width:9px;height:9px;border:2px solid #fff;border-radius:50%}
 @media (max-width:900px){.b2{grid-template-columns:1fr}}
-@media (max-width:520px){.bx.go .bl{grid-template-columns:1fr 1fr}.bx.go a,.bx.sns a{font-size:14.5px}}
+@media (max-width:520px){.bx.go .bl{grid-template-columns:1fr 1fr}.bx.go a:last-child{grid-column:1/-1}.bx.go a,.bx.sns a{font-size:14.5px}}
 .award .aw-ph{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;margin-top:14px}
 .award details{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
 .award summary{cursor:pointer;font-weight:700;font-size:15px;color:var(--g2);list-style:none}
@@ -383,7 +383,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
       <div class="dd"><a href="#program">교육 프로그램</a><div class="sub"><a href="#program">8대 프로그램</a><a href="#road">학년별 로드맵</a><a href="#mid">중등부 · 문학</a></div></div>
       <div class="dd"><a href="#news">학원 소식</a><div class="sub"><a href="#news" data-go="공지">월별 공지</a><a href="#news" data-go="수상">수상 기록</a><a href="#news" data-go="이벤트">이벤트</a><a href="#news" data-go="특강">특강</a></div></div>
       <div class="dd"><a href="#visit">오시는 길</a><div class="sub"><a href="#visit">위치 · 연락처</a><a href="#fee">교습비</a></div></div>
-      <div class="dd"><a href="#board" style="color:var(--g)">신청 · 문의</a><div class="sub"><a href="https://m.place.naver.com/place/1898622309/booking" target="_blank" rel="noopener">상담 예약</a><a href="https://open.kakao.com/o/sqtn9JWc" target="_blank" rel="noopener">카톡 문의</a><a href="https://booktree-gumi.github.io/sinchung/" target="_blank" rel="noopener">보강 · 결석</a><a href="https://booktree-gumi.github.io/winter/" target="_blank" rel="noopener">겨울특강 신청</a></div></div>
+      <div class="dd"><a href="#board" style="color:var(--g)">신청 · 문의</a><div class="sub"><a href="https://m.place.naver.com/place/1898622309/booking" target="_blank" rel="noopener">상담 예약</a><a href="https://open.kakao.com/o/sqtn9JWc" target="_blank" rel="noopener">카톡 문의</a><a href="https://booktree-gumi.github.io/sinchung/" target="_blank" rel="noopener">보강 · 결석</a><a href="https://booktree-gumi.github.io/winter/" target="_blank" rel="noopener">겨울특강 신청</a><a href="https://booktree-sandong.github.io/" target="_blank" rel="noopener">차량 시간표</a></div></div>
     </nav>
     <button class="menu-btn" aria-label="메뉴 열기" onclick="toggleMenu()"><i></i><i></i><i></i></button>
   </div>
@@ -397,6 +397,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
       <a href="https://open.kakao.com/o/sqtn9JWc" target="_blank" rel="noopener">카톡 문의</a>
       <a href="https://booktree-gumi.github.io/sinchung/" target="_blank" rel="noopener">보강 · 결석</a>
       <a href="https://booktree-gumi.github.io/winter/" target="_blank" rel="noopener">겨울특강 신청</a>
+      <a href="https://booktree-sandong.github.io/" target="_blank" rel="noopener" style="grid-column:1/-1">차량 시간표</a>
       <a href="https://blog.naver.com/booktree5004" target="_blank" rel="noopener">블로그</a>
       <a href="https://www.instagram.com/booktree_gumi/" target="_blank" rel="noopener">인스타그램</a>
     </div>
@@ -503,6 +504,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
             <a href="https://open.kakao.com/o/sqtn9JWc" target="_blank" rel="noopener">카톡 문의</a>
             <a href="https://booktree-gumi.github.io/sinchung/" target="_blank" rel="noopener">보강 · 결석</a>
             <a href="https://booktree-gumi.github.io/winter/" target="_blank" rel="noopener">겨울특강 신청</a>
+            <a href="https://booktree-sandong.github.io/" target="_blank" rel="noopener">차량 시간표</a>
           </div>
         </div>
         <div class="bx sns">
@@ -661,7 +663,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
           <dt>주소</dt><dd>경북 구미시 산동읍 신당1로2길 15, 601·602호<small>6층 · 산동 새마을금고 맞은편</small></dd>
           <dt>전화</dt><dd>054-476-4005<small>문자 010-2069-0885</small></dd>
           <dt>운영</dt><dd>평일 13:00 ~ 19:00<small>토요일 · 공휴일 휴원</small></dd>
-          <dt>차량</dt><dd>블랙 · 퍼플 · 그린 3대 운행</dd>
+          <dt>차량</dt><dd>블랙 · 퍼플 · 그린 3대 운행<small>해마루초 · 인덕초 · 신당초 · 동부초 · 원당초와 산동 아파트 단지 · 정류장별 시간은 「차량 시간표」에서</small></dd>
           <dt>카톡</dt><dd>채널 「책나무 산동독서논술학원」<small>카카오톡에서 검색 · 결석·보강·시간 변경도 여기서</small></dd>
         </dl>
         <div class="links">
