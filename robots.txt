@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /gwanri/
+Disallow: /kirok/
+Disallow: /siheom/
+Disallow: /quiz/
+Disallow: /room/
+Disallow: /induk-room/
+Disallow: /sinchung/kwanri/
+Disallow: /sinchung/seonsaeng/
+Disallow: /induk/kwanri/
+
+Sitemap: https://booktree-gumi.github.io/sitemap.xml
