@@ -59,21 +59,21 @@ window.POSTS = [
     cat: '수상', date: '',
     title: '제3회 전국 책나무 독서 감상문 대회 6명 수상',
     sum: '최우수상 1 · 우수상 2 · 장려상 3',
-    thumb: 'img/chaeksoli_yay.png',
+    img: 'img/award-essay-card.jpg', thumb: 'img/award-essay-card.jpg',
     body: `<ul class="winners"><li><span>최우수상 · 중1</span><b>박○윤</b></li><li><span>우수상 · 초4</span><b>배○율</b></li><li><span>우수상 · 초3</span><b>길○우</b></li><li><span>장려상 · 초5</span><b>송○우</b></li><li><span>장려상 · 초4</span><b>심○하</b></li><li><span>장려상 · 초3</span><b>윤○온</b></li></ul>`
   },
   {
     cat: '수상', date: '',
     title: '제23회 YES24 어린이 독후감 대회 4명 수상',
     sum: '전국 9,455편 중 동상 1 · 장려상 3',
-    thumb: 'img/chaeksoli_read.png',
+    img: 'img/award-yes24.jpg', thumb: 'img/award-yes24.jpg',
     body: `<p>전국에서 응모한 9,455편 가운데 단 65명만 받은 동상을 초2 이서○ 학생이 받았습니다. 장려상도 3명이 함께 받았어요.</p>`
   },
   {
     cat: '수상', date: '',
     title: '제3회 산동읍 사랑 글짓기 대회 수상',
     sum: '국회의원상 3명을 비롯해 여러 학생이 상을 받았습니다',
-    thumb: 'img/chaeksoli_yay.png',
+    img: 'img/award-sandong.jpg', thumb: 'img/award-sandong.jpg',
     body: `<p>산동읍 사랑 글짓기 대회에서 책나무 학생들이 국회의원상 3명을 비롯해 여러 상을 받았습니다. 진심으로 축하합니다!</p>`,
     link: ['인스타그램에서 보기', 'https://www.instagram.com/booktree_gumi/']
   },
@@ -104,10 +104,9 @@ window.POSTS = [
     cat: '수상', date: '',
     title: '4년 연속 책나무 우수지점',
     sum: '2023 · 2024 우수지점 · GOLD TREE · PLATINUM TREE',
-    img: 'img/awards-4years.jpg', thumb: 'img/awards-4years.jpg',
+    img: 'img/awards-plaques.jpg', thumb: 'img/awards-plaques.jpg',
     body: `<p style="margin-top:12px">2023년·2024년 우수지점에 이어 GOLD TREE, PLATINUM TREE 우수지점까지 4년 연속 책나무 우수지점으로 뽑혔습니다. 2025년에는 장려상도 받았어요.</p>
-<img src="img/awards-plaques.jpg" alt="학원 입구 명패" style="border-radius:14px">
-<img src="img/awards-cert.jpg" alt="우수지점장·우수지도자상 상장" style="margin-top:10px;border-radius:14px">`
+<img src="img/awards-cert.jpg" alt="우수지점장·우수지도자상 상장" style="border-radius:14px">`
   },
   {
     cat: '수상', date: '2026',
