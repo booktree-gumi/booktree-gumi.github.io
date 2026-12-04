@@ -118,7 +118,25 @@ section{padding:96px 0}
 .bx.sns .ig::after{content:"";width:9px;height:9px;border:2px solid #fff;border-radius:50%}
 @media (max-width:900px){.b2{grid-template-columns:1fr}}
 @media (max-width:520px){.bx.go .bl{grid-template-columns:1fr 1fr}.bx.go a:last-child{grid-column:1/-1}.bx.go a,.bx.sns a{font-size:14.5px}}
-.award .aw-ph{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;margin-top:14px}
+.award .aw-ph{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;margin-top:14px;background:#eee}
+.award .aw-ph.top{object-position:top}
+.space{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:230px 230px;gap:14px;margin-top:56px}
+.space figure{position:relative;border-radius:var(--r);overflow:hidden;background:#ddd;margin:0}
+.space figure:nth-child(1){grid-row:1/3}
+.space figure:nth-child(2){grid-row:1/3}
+.space img{width:100%;height:100%;object-fit:cover;display:block}
+.space figure:nth-child(2) img{object-position:center 20%}
+.space figcaption{position:absolute;left:0;right:0;bottom:0;padding:30px 16px 13px;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;font-size:14.5px;font-weight:600}
+@media (max-width:700px){.space{grid-template-columns:1fr 1fr;grid-template-rows:auto 170px 170px;margin-top:40px}.space figure:nth-child(1){grid-column:1/-1;grid-row:auto;aspect-ratio:4/3}.space figure:nth-child(2){grid-row:2/4}}
+.road-all{margin-top:22px;text-align:center}
+.road-all summary{display:inline-block;cursor:pointer;list-style:none;font-weight:700;font-size:15px;color:var(--g);border:1.5px solid #CFDDD2;padding:9px 18px;border-radius:999px}
+.road-all summary::-webkit-details-marker{display:none}
+.road-all summary::after{content:" ＋"}
+.road-all[open] summary::after{content:" －"}
+.road-all img{display:block;max-width:560px;width:100%;margin:18px auto 0;border-radius:16px;border:1px solid var(--line)}
+.lit-strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:16px;padding-bottom:6px}
+.lit-strip img{flex:0 0 auto;width:calc(25% - 7.5px);max-width:none;aspect-ratio:4/5;object-fit:cover;border-radius:12px;border:1px solid var(--line);scroll-snap-align:start}
+@media (max-width:700px){.lit-strip img{width:44%}}
 .award details{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
 .award summary{cursor:pointer;font-weight:700;font-size:15px;color:var(--g2);list-style:none}
 .award summary::-webkit-details-marker{display:none}
@@ -388,7 +406,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
       <div class="dd"><a href="#program">교육 프로그램</a><div class="sub"><a href="#program">8대 프로그램</a><a href="#road">학년별 로드맵</a><a href="#mid">중등부 · 문학</a></div></div>
       <div class="dd"><a href="#news">학원 소식</a><div class="sub"><a href="#news" data-go="공지">월별 공지</a><a href="#news" data-go="수상">수상 기록</a><a href="#news" data-go="이벤트">이벤트</a><a href="#news" data-go="특강">특강</a></div></div>
       <div class="dd"><a href="#visit">오시는 길</a><div class="sub"><a href="#visit">위치 · 연락처</a><a href="#fee">교습비</a></div></div>
-      <div class="dd"><a href="#board" style="color:var(--g)">신청 · 문의</a><div class="sub"><a href="https://m.place.naver.com/place/1898622309/booking" target="_blank" rel="noopener">상담 예약</a><a href="https://open.kakao.com/o/sqtn9JWc" target="_blank" rel="noopener">카톡 문의</a><a href="https://booktree-gumi.github.io/sinchung/" target="_blank" rel="noopener">보강 · 결석</a><a href="https://booktree-gumi.github.io/winter/" target="_blank" rel="noopener">겨울특강 신청</a><a href="https://booktree-gumi.github.io/cha/" target="_blank" rel="noopener">차량 시간표</a></div></div>
+      <div class="dd"><a href="#board" style="color:var(--g)">신청 · 문의</a><div class="sub"><a href="https://m.place.naver.com/place/1898622309/booking" target="_blank" rel="noopener">상담 예약</a><a href="https://pf.kakao.com/_MFqxeX/chat" target="_blank" rel="noopener">카톡 문의</a><a href="https://booktree-gumi.github.io/sinchung/" target="_blank" rel="noopener">보강 · 결석</a><a href="https://booktree-gumi.github.io/winter/" target="_blank" rel="noopener">겨울특강 신청</a><a href="https://booktree-gumi.github.io/cha/" target="_blank" rel="noopener">차량 시간표</a></div></div>
     </nav>
     <button class="menu-btn" aria-label="메뉴 열기" onclick="toggleMenu()"><i></i><i></i><i></i></button>
   </div>
@@ -399,7 +417,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
     <details><summary>오시는 길</summary><div><a href="#visit">위치 · 연락처</a><a href="#fee">교습비</a></div></details>
     <div class="apply">
       <a href="https://m.place.naver.com/place/1898622309/booking" target="_blank" rel="noopener">상담 예약</a>
-      <a href="https://open.kakao.com/o/sqtn9JWc" target="_blank" rel="noopener">카톡 문의</a>
+      <a href="https://pf.kakao.com/_MFqxeX/chat" target="_blank" rel="noopener">카톡 문의</a>
       <a href="https://booktree-gumi.github.io/sinchung/" target="_blank" rel="noopener">보강 · 결석</a>
       <a href="https://booktree-gumi.github.io/winter/" target="_blank" rel="noopener">겨울특강 신청</a>
       <a href="https://booktree-gumi.github.io/cha/" target="_blank" rel="noopener" style="grid-column:1/-1">차량 시간표</a>
@@ -506,7 +524,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
           <h3>신청 · 문의</h3>
           <div class="bl">
             <a href="https://m.place.naver.com/place/1898622309/booking" target="_blank" rel="noopener">상담 예약</a>
-            <a href="https://open.kakao.com/o/sqtn9JWc" target="_blank" rel="noopener">카톡 문의</a>
+            <a href="https://pf.kakao.com/_MFqxeX/chat" target="_blank" rel="noopener">카톡 문의</a>
             <a href="https://booktree-gumi.github.io/sinchung/" target="_blank" rel="noopener">보강 · 결석</a>
             <a href="https://booktree-gumi.github.io/winter/" target="_blank" rel="noopener">겨울특강 신청</a>
             <a href="https://booktree-gumi.github.io/cha/" target="_blank" rel="noopener">차량 시간표</a>
@@ -538,6 +556,14 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
       <div class="step"><div class="n">4</div><div><h3>월간 리포트</h3><p>한 달 동안 읽고 쓴 기록을 정리해 가정으로 보내드립니다.</p></div></div>
     </div>
   </div>
+  <div class="wrap">
+    <div class="space">
+      <figure><img src="img/space-class.jpg" alt="책나무 산동독서논술학원 수업실" loading="lazy"><figcaption>수업실 · 읽고 쓰는 자리</figcaption></figure>
+      <figure><img src="img/space-anne.jpg" alt="‘책은 나에게 무한한 가능성을 이야기해’ 입간판" loading="lazy"></figure>
+      <figure><img src="img/space-library.jpg" alt="학원 서가" loading="lazy"><figcaption>8,000권 서가</figcaption></figure>
+      <figure><img src="img/space-library2.jpg" alt="학원 독서 공간" loading="lazy"><figcaption>몰입 독서 공간</figcaption></figure>
+    </div>
+  </div>
 </section>
 
 <!-- 수상 -->
@@ -549,12 +575,13 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
         <small>책나무 본사</small>
         <div class="big">4<span>년 연속</span></div>
         <p>2023 · 2024 우수지점<br>GOLD TREE · PLATINUM TREE</p>
-        <img class="aw-ph" src="img/awards-4years.jpg" alt="책나무 우수지점 명패 2023년·2024년·GOLD TREE·PLATINUM TREE" loading="lazy">
+        <img class="aw-ph" src="img/awards-plaques.jpg" alt="책나무 우수지점 명패 2023년·2024년·GOLD TREE·PLATINUM TREE·2025년 장려상" loading="lazy">
       </div>
       <div class="award">
         <small>제3회 전국 책나무 독서 감상문 대회</small>
         <div class="big">6<span>명 수상</span></div>
         <p>최우수상 1 · 우수상 2 · 장려상 3</p>
+        <img class="aw-ph top" src="img/award-essay-card.jpg" alt="제3회 책나무 독서 감상문 대회 6명 수상" loading="lazy">
         <details><summary>수상자 보기</summary>
           <ul>
             <li><span>최우수상 · 중1</span><b>박○윤</b></li>
@@ -570,6 +597,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
         <small>제23회 YES24 어린이 독후감 대회</small>
         <div class="big">4<span>명 수상</span></div>
         <p>전국 9,455편 중 동상 1 · 장려상 3</p>
+        <img class="aw-ph top" src="img/award-yes24.jpg" alt="YES24 어린이 독후감 대회 동상 1명·장려상 3명" loading="lazy">
       </div>
     </div>
     <p class="tomore"><a href="#news" data-go="수상">수상 기록 · 사진 더 보기 →</a></p>
@@ -615,9 +643,10 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
         <div class="pbox base"><h4><small>초등 공통</small>모든 학년이 함께</h4><ul><li>독후활동 글쓰기</li><li>교과연계 도서</li><li>신문 읽기</li><li>비문학 독해</li></ul></div>
       </div>
       <div class="panel" id="k4">
-        <div class="pbox"><h4><small>중등부</small>내신 · 고등 국어 대비</h4><ul><li>학교별 내신 대비</li><li>수행평가 글쓰기</li><li>문학 포트폴리오 기본·심화</li><li>심화 한국사·세계사</li><li>비문학 · 신문</li><li>어휘 강화</li></ul><p class="note">산동중 · 해마루중 등 학교별 시험 범위로 준비합니다.</p></div>
+        <div class="pbox"><h4><small>중등부</small>내신 · 고등 국어 대비</h4><ul><li>학교별 내신 대비</li><li>수행평가 글쓰기</li><li>문학 포트폴리오 기본·심화</li><li>심화 한국사·세계사</li><li>비문학 · 신문</li><li>어휘 강화</li></ul><p class="note">인덕중 · 산동중 · 원당중 · 해마루중 등 학교별 시험 범위로 준비합니다.</p></div>
         <div class="pbox base"><h4><small>학년별</small>중학교 3년의 흐름</h4><ul><li>예비 중1</li><li>중1 · 한국사</li><li>중2 · 세계사</li><li>중3 · 고등 국어 대비</li></ul></div>
       </div>
+      <details class="road-all"><summary>로드맵 한 장으로 보기</summary><img src="img/roadmap.jpg" alt="유치부부터 중등부까지 학년별 로드맵" loading="lazy"></details>
     </div>
 
     <div class="mid" id="mid">
@@ -627,7 +656,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
         <ol>
           <li><b>읽기</b><span>중·고등 교과서 수록 소설·수필과 추천 도서, 학년별 한국사·세계사</span></li>
           <li><b>분석</b><span>비문학 지문 구조 읽기, 신문으로 넓히는 배경지식</span></li>
-          <li><b>쓰기</b><span>논설문·서술형·조건 글쓰기, 시험 기간에는 내신 대비</span></li>
+          <li><b>쓰기</b><span>논설문·서술형·조건 글쓰기, 시험 기간에는 인덕중 · 산동중 · 원당중 · 해마루중 등 학교별 내신 대비</span></li>
         </ol>
       </div>
       <div class="card">
@@ -639,6 +668,12 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
           <div><strong>1:1</strong><span>문장 첨삭</span></div>
         </div>
         <p class="s">개념 정리 → 근거 찾아 답하기 → 조건 글쓰기 순서로, 교과서 수록작부터 고전·세계문학까지 읽습니다.</p>
+        <div class="lit-strip">
+          <img src="img/lit-1.jpg" alt="문학 포트폴리오 소개" loading="lazy">
+          <img src="img/lit-2.jpg" alt="문학 포트폴리오 Q1" loading="lazy">
+          <img src="img/lit-3.jpg" alt="문학 포트폴리오 Q2" loading="lazy">
+          <img src="img/lit-4.jpg" alt="문학 포트폴리오 Q3 어떻게 읽나요" loading="lazy">
+        </div>
       </div>
     </div>
   </div>
@@ -669,12 +704,12 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
           <dt>전화</dt><dd>054-476-4005<small>문자 010-2069-0885</small></dd>
           <dt>운영</dt><dd>평일 13:00 ~ 19:00<small>토요일 · 공휴일 휴원</small></dd>
           <dt>차량</dt><dd>블랙 · 퍼플 · 그린 3대 운행<small>해마루초 · 인덕초 · 신당초 · 동부초 · 원당초와 산동 아파트 단지 · 정류장별 시간은 「차량 시간표」에서</small></dd>
-          <dt>카톡</dt><dd>채널 「책나무 산동독서논술학원」<small>카카오톡에서 검색 · 결석·보강·시간 변경도 여기서</small></dd>
+          <dt>카톡</dt><dd><a href="https://pf.kakao.com/_MFqxeX" target="_blank" rel="noopener" style="text-decoration:underline;text-underline-offset:3px">채널 「책나무 산동독서논술학원」</a><small>카카오톡에서 검색 · 결석·보강·시간 변경도 여기서</small></dd>
         </dl>
         <div class="links">
           <a href="https://naver.me/5B12ialY" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span>네이버 지도</a>
           <a href="https://booktree-gumi.github.io/cha/" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="11" rx="3"/><circle cx="7.5" cy="18.5" r="1.5"/><circle cx="16.5" cy="18.5" r="1.5"/><path d="M3 11h18"/></svg></span>차량 시간표</a>
-          <a href="https://open.kakao.com/o/sqtn9JWc" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 4c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 5.9L6.5 20l3.8-2.2c.6.1 1.1.2 1.7.2 5 0 9-3.1 9-7s-4-7-9-7z"/></svg></span>카카오톡 상담</a>
+          <a href="https://pf.kakao.com/_MFqxeX/chat" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 4c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 5.9L6.5 20l3.8-2.2c.6.1 1.1.2 1.7.2 5 0 9-3.1 9-7s-4-7-9-7z"/></svg></span>카카오톡 상담</a>
           <a href="https://booktree-gumi.github.io/sinchung/" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></span>보강 · 결석 신청</a>
         </div>
       </div>
