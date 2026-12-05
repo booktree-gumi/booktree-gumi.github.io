@@ -108,11 +108,12 @@ nav.top a:hover{background:var(--mint)}
 .short{margin:0}
 .short .yt{display:block;position:relative;width:100%;aspect-ratio:9/16;border:0;padding:0;border-radius:24px;overflow:hidden;background:#1F4D3A;cursor:pointer;box-shadow:0 20px 50px rgba(31,77,58,.2)}
 .short iframe{aspect-ratio:9/16;border-radius:24px;box-shadow:0 20px 50px rgba(31,77,58,.2)}
+.short video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:24px;background:#1F4D3A;box-shadow:0 20px 50px rgba(31,77,58,.2)}
 .short img,.short iframe{width:100%;height:100%;object-fit:cover;display:block;border:0}
 .short .play{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:rgba(31,77,58,.9);box-shadow:0 6px 20px rgba(0,0,0,.28);transition:transform .2s}
 .short .play::after{content:"";position:absolute;left:27px;top:21px;border-left:20px solid #fff;border-top:13px solid transparent;border-bottom:13px solid transparent}
 .short .yt:hover .play{transform:scale(1.08)}
-.short figcaption{text-align:center;font-size:13.5px;color:var(--sub);margin-top:10px}
+.short figcaption{text-align:center;font-size:14px;font-weight:700;color:var(--g);margin-top:10px}
 .about .anne{margin:0}
 .about .anne img{width:120px;height:196px}
 @media (max-width:700px){.howto{grid-template-columns:1fr;gap:28px;margin-bottom:48px}.short{width:min(270px,78%);margin:0 auto}.about .anne img{width:92px;height:150px}}
@@ -652,8 +653,8 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
 <section id="about">
   <div class="wrap howto">
     <figure class="short">
-      <button type="button" class="yt" data-id="Dm-c7X_vFbU" aria-label="책나무 4가지 독서 시스템 영상 보기"><img src="img/short.jpg" alt="책나무 아이들의 성장 비결, 4가지 독서 시스템 영상"><span class="play"></span></button>
-      <figcaption>책나무 4가지 독서 시스템 · 1분 33초</figcaption>
+      <video src="img/day.mp4" poster="img/day.jpg" autoplay muted loop playsinline preload="metadata" aria-label="책나무의 하루 — 등원, 레벨에 맞는 책 고르기, 몰입 독서, BToS 독서퀴즈, 1:1 북토킹, 독후활동 글쓰기, 선생님 1:1 첨삭, 하원"></video>
+      <figcaption>책나무의 하루</figcaption>
     </figure>
     <div class="steps">
       <p class="steps-h">독서코칭은 이렇게 진행돼요</p>
@@ -993,9 +994,6 @@ var d=document.getElementById('wzoom'),im=d.querySelector('img');
 document.querySelector('.work').addEventListener('click',function(e){var z=e.target.closest('.wz');if(!z)return;im.src=z.dataset.src;im.alt=z.querySelector('img').alt;if(d.showModal)d.showModal();else d.setAttribute('open','')});
 d.addEventListener('click',function(e){if(e.target===d||e.target.classList.contains('x')||e.target===im)d.close()});
 })();
-</script>
-<script>
-document.querySelectorAll('.short .yt').forEach(function(b){b.addEventListener('click',function(){var f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+b.dataset.id+'?autoplay=1&playsinline=1&rel=0';f.title='책나무 4가지 독서 시스템';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;b.replaceWith(f);f.parentNode.classList.add('on')},{once:true})});
 </script>
 </body>
 </html>
