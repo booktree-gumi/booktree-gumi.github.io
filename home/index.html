@@ -55,11 +55,12 @@ nav.top a:hover{background:var(--mint)}
 .hero .wrap.top{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:24px;padding-top:56px;padding-bottom:40px}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--g2);background:#fff;border:1px solid #D5E2D7;padding:7px 14px;border-radius:999px}
 .eyebrow b{width:6px;height:6px;border-radius:50%;background:var(--gold)}
-.award-top{display:inline-flex;align-items:center;gap:12px;background:var(--g);color:#fff;padding:10px 20px 10px 12px;border-radius:999px;box-shadow:0 10px 24px rgba(31,77,58,.22)}
-.award-top svg{width:34px;height:34px;flex:none;padding:6px;border-radius:50%;background:#F2C46B;fill:none;stroke:#6B4A12;stroke-width:1.7;stroke-linejoin:round}
-.award-top span{display:flex;flex-direction:column;line-height:1.2;text-align:left}
-.award-top small{font-size:12.5px;font-weight:700;letter-spacing:.12em;color:#F2C46B}
-.award-top b{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.award-top{display:inline-flex;align-items:center;gap:14px;margin:0;padding:11px 22px;border-radius:999px;background:#fff;border:1px solid #E4D3A8;box-shadow:0 6px 18px rgba(154,107,31,.10);white-space:nowrap;line-height:1}
+.award-top .yr{font-size:14px;font-weight:700;letter-spacing:.06em;color:#9A6B1F;font-variant-numeric:tabular-nums}
+.award-top .bar{width:1px;height:14px;background:#E4D3A8}
+.award-top .tx{font-size:15.5px;font-weight:600;color:var(--g);letter-spacing:-.01em}
+.award-top .tx b{font-weight:800}
+@media (max-width:400px){.award-top{gap:10px;padding:10px 16px}.award-top .yr{font-size:12.5px}.award-top .tx{font-size:14px}}
 .hero .who span{font-weight:600;color:var(--sub)}
 .hero h1{font-size:clamp(34px,5vw,54px);line-height:1.28;letter-spacing:-.035em;font-weight:800;margin:22px 0 18px}
 .hero h1 em{font-style:normal;color:var(--g)}
@@ -478,7 +479,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
 <div class="hero">
   <div class="wrap top">
     <div>
-      <span class="award-top"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/><path d="m12 6 .9 1.9 2.1.3-1.5 1.4.4 2-1.9-1-1.9 1 .4-2L9 8.2l2.1-.3z"/></svg><span><small>2023 ~ 2026</small><b>4년 연속 책나무 우수지점</b></span></span>
+      <p class="award-top"><span class="yr">2023 – 2026</span><span class="bar"></span><span class="tx"><b>4년 연속</b> 책나무 우수지점</span></p>
       <h1><span class="q">“</span>모든 공부의 시작은<br><em>독서</em>입니다.<span class="q">”</span></h1>
       <p class="lead">아이 수준에 맞는 책을 끝까지 읽고,<br><b style="color:var(--g)">1:1 맞춤 독서코칭</b>으로 생각을 키웁니다.</p>
       <p class="who">책나무 산동독서논술학원 <span>· 유치부부터 중등부까지</span></p>
