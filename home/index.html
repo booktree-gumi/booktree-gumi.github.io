@@ -247,8 +247,13 @@ section{padding:96px 0}
 .work .whint{margin:2px 0 0;font-size:13.5px;color:var(--g3);font-weight:700}
 .work .wclose{display:block;margin:18px auto 0;font:inherit;font-size:14px;font-weight:700;color:var(--g);background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 22px;cursor:pointer}
 .work .wclose[hidden]{display:none}
-@keyframes wpop{from{opacity:0;transform:translateY(22px) scale(.92)}to{opacity:1;transform:none}}
-.work .strip.go figure{animation:wpop .5s cubic-bezier(.2,.85,.25,1) both;animation-delay:calc(var(--i) * 45ms)}
+@keyframes wdeal{0%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.32) rotate(var(--r))}25%{opacity:1}100%{opacity:1;transform:none}}
+.work .strip.go figure{animation:wdeal .62s cubic-bezier(.18,.9,.25,1.08) both;animation-delay:calc(var(--i) * 55ms)}
+.wtabs button.best{border-color:#c9a24a;color:#8a6414;background:#fff9ea}
+.wtabs button.best span{background:#f6e7bf;color:#8a6414}
+.wtabs button.best.on{background:#c9a24a;border-color:#c9a24a;color:#fff}
+.wtabs button.best.on span{background:rgba(255,255,255,.25);color:#fff}
+@media (prefers-reduced-motion:reduce){.work .strip.go figure{animation:none}}
 .work .strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px 12px;margin-top:4px}
 .work .strip[hidden]{display:none}
 .work figure{margin:0;min-width:0}
@@ -759,7 +764,17 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
     <div class="work">
       <h3>실제 수업 활동지</h3>
       <p class="w">아이들이 직접 쓰고, 선생님이 고칠 곳 · 칭찬 · 질문 · 마무리 글을 써 준 활동지입니다. 갈래를 누르면 활동지가 펼쳐지고, 한 장을 누르면 크게 볼 수 있어요. <span>(학생 이름은 흐리게 가렸습니다)</span></p>
-      <div class="wtabs" id="wtabs" role="group" aria-label="활동지 갈래"><button type="button" aria-expanded="false" data-w="0">독후활동<span>16</span></button><button type="button" aria-expanded="false" data-w="1">교과연계<span>19</span></button><button type="button" aria-expanded="false" data-w="2">문학<span>6</span></button><button type="button" aria-expanded="false" data-w="3">신문 읽기<span>4</span></button><button type="button" aria-expanded="false" data-w="4">한국사<span>9</span></button><button type="button" aria-expanded="false" data-w="5">특별 활동<span>10</span></button></div>
+      <div class="wtabs" id="wtabs" role="group" aria-label="활동지 갈래"><button type="button" aria-expanded="false" data-w="6" class="best">잘 쓴 글<span>8</span></button><button type="button" aria-expanded="false" data-w="0">독후활동<span>16</span></button><button type="button" aria-expanded="false" data-w="1">교과연계<span>19</span></button><button type="button" aria-expanded="false" data-w="2">문학<span>6</span></button><button type="button" aria-expanded="false" data-w="3">신문 읽기<span>4</span></button><button type="button" aria-expanded="false" data-w="4">한국사<span>9</span></button><button type="button" aria-expanded="false" data-w="5">특별 활동<span>10</span></button></div>
+        <div class="strip" data-w="6" hidden>
+          <figure><button type="button" class="wz" data-src="img/work/ws_1.jpg"><img src="img/work/ws_1.jpg" alt="4학년 · 주장하는 글 「설득」 실제 활동지" loading="lazy"></button><figcaption>4학년 · 주장하는 글 「설득」</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/ws_2.jpg"><img src="img/work/ws_2.jpg" alt="위인 독서 감상문 · 이종욱 실제 활동지" loading="lazy"></button><figcaption>위인 독서 감상문 · 이종욱</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/ws_3.jpg"><img src="img/work/ws_3.jpg" alt="5학년 · 체험과 감상을 담은 글 실제 활동지" loading="lazy"></button><figcaption>5학년 · 체험과 감상을 담은 글</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/ws_4.jpg"><img src="img/work/ws_4.jpg" alt="3학년 · 인상 깊었던 경험 실제 활동지" loading="lazy"></button><figcaption>3학년 · 인상 깊었던 경험</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/ws_5.jpg"><img src="img/work/ws_5.jpg" alt="원리과학 · 과학 독서 감상문 실제 활동지" loading="lazy"></button><figcaption>원리과학 · 과학 독서 감상문</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/ws_6.jpg"><img src="img/work/ws_6.jpg" alt="4학년 · 독서 감상문 실제 활동지" loading="lazy"></button><figcaption>4학년 · 독서 감상문</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/ws_7.jpg"><img src="img/work/ws_7.jpg" alt="5학년 · 설명하는 글 요약 실제 활동지" loading="lazy"></button><figcaption>5학년 · 설명하는 글 요약</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/ws_9.jpg"><img src="img/work/ws_9.jpg" alt="3학년 · 독서 감상문 실제 활동지" loading="lazy"></button><figcaption>3학년 · 독서 감상문</figcaption></figure>
+        </div>
         <div class="strip" data-w="0" hidden>
           <figure><button type="button" class="wz" data-src="img/work/dh_11.jpg"><img src="img/work/dh_11.jpg" alt="위인 독서 감상문 · 헬렌 켈러 (퇴고) 실제 활동지" loading="lazy"></button><figcaption>위인 독서 감상문 · 헬렌 켈러 (퇴고)</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/dh_8.jpg"><img src="img/work/dh_8.jpg" alt="문학 독서 감상문 · 마음이 자라는 소리 실제 활동지" loading="lazy"></button><figcaption>문학 독서 감상문 · 마음이 자라는 소리</figcaption></figure>
@@ -1036,7 +1051,8 @@ document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',
 var wc=document.querySelector('.work .wclose'),wh=document.getElementById('whint');
 function wshow(w){t.querySelectorAll('button').forEach(function(x){var on=x.dataset.w===w;x.classList.toggle('on',on);x.setAttribute('aria-expanded',on?'true':'false')});
 document.querySelectorAll('.work .strip').forEach(function(x){var on=x.dataset.w===w;x.classList.remove('go');x.hidden=!on;
-if(on){x.querySelectorAll('figure').forEach(function(f,i){f.style.setProperty('--i',i)});void x.offsetWidth;x.classList.add('go')}});
+if(on){var bt=t.querySelector('button[data-w="'+w+'"]').getBoundingClientRect(),bx=bt.left+bt.width/2,by=bt.top+bt.height/2;
+x.querySelectorAll('figure').forEach(function(f,i){var r=f.getBoundingClientRect();f.style.setProperty('--i',i);f.style.setProperty('--dx',(bx-r.left-r.width/2)+'px');f.style.setProperty('--dy',(by-r.top-r.height/2)+'px');f.style.setProperty('--r',((i%2?1:-1)*(6+i%5*3))+'deg')});void x.offsetWidth;x.classList.add('go')}});
 wc.hidden=!w;wh.hidden=!!w}
 t.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;wshow(b.classList.contains('on')?'':b.dataset.w)});
 wc.addEventListener('click',function(){wshow('');t.scrollIntoView({behavior:'smooth',block:'center'})});
