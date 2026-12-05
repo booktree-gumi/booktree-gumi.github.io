@@ -379,7 +379,7 @@ button.chip:hover{border-color:var(--ink)}
       <label class="field">월<select id="la-lmonth"></select></label>
       <span class="grow"></span>
       <span class="hint" id="la-lcount" style="margin:0;align-self:flex-end"></span>
-      <a class="btn small primary" id="la-fast" target="_blank" rel="noopener" style="align-self:flex-end" href="https://booktree-gumi.github.io/kirok/?sd=d92985b1d589aeae03a95fd0&amp;id=75a074368409c3031d3dbb57">빠른 화면으로 열기</a>
+      <a class="btn small primary" id="la-fast" target="_blank" rel="noopener" style="align-self:flex-end" href="https://booktree-gumi.github.io/kirok/">빠른 화면으로 열기</a>
       <button class="btn small" data-la="print" style="align-self:flex-end" title="고른 학생이 있으면 그 학생 기록, 없으면 이 달 목록 전체">인쇄</button>
       <button class="btn small" data-la="save" data-save hidden style="align-self:flex-end">파일로 저장</button>
     </div>
@@ -505,7 +505,7 @@ async function boot(){
   // 2026-12-02 깃허브로 옮김: 옛 클로드 페이지에서 열면 기록이 두 곳으로 갈라지지 않게 새 주소로만 안내
   if(!window.__GW){
     const b=$('#banner');b.hidden=false;
-    b.innerHTML='학원 관리는 새 주소로 옮겼어요. 여기서는 더 이상 저장되지 않아요.<br><a class="btn primary" style="margin-top:8px;display:inline-block" href="https://booktree-gumi.github.io/gwanri/?k=d92985b1d589aeae03a95fd0" target="_blank" rel="noopener">새 학원 관리 열기</a>';
+    b.innerHTML='학원 관리는 새 주소로 옮겼어요. 여기서는 더 이상 저장되지 않아요.<br><a class="btn primary" style="margin-top:8px;display:inline-block" href="https://booktree-gumi.github.io/gwanri/" target="_blank" rel="noopener">새 학원 관리 열기</a>';
     const conn=$('#conn');conn.className='conn off';conn.querySelector('span').textContent='옮김';
     return;
   }
@@ -1689,7 +1689,7 @@ boot();
   function renderLog(){
     ensureBranch();
     if(state.tab!=='log')return;
-    {const f=$('#la-fast');if(f)f.href=f.href.replace(/&b=\w+$/,'')+'&b='+BR}
+    {const f=$('#la-fast');if(f){let k='';try{k=localStorage.getItem('gw_key')||''}catch(e){}f.href='https://booktree-gumi.github.io/kirok/?b='+BR+(BR==='sd'&&k?'&sd='+k:'')}}
     kick();
     renderLogStatus();renderList();
     if(!typing('#la-main'))renderDetail();
