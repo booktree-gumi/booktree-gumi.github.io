@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>책나무 산동독서논술학원 | 구미 산동 독서논술</title>
-<meta name="description" content="구미 산동 책나무 독서논술학원. 10,000권 장서와 1:1 독서코칭으로 유치부부터 중등부까지 읽고, 말하고, 쓰는 힘을 기릅니다.">
+<meta name="description" content="구미 산동 책나무 독서논술학원. 10,000여 권 장서와 1:1 독서코칭으로 유치부부터 중등부까지 읽고, 말하고, 쓰는 힘을 기릅니다.">
 <meta property="og:title" content="책나무 산동독서논술학원">
 <meta property="og:description" content="뿌리는 책으로, 열매는 글로. 4년 연속 책나무 우수지점 · 유치부부터 중등부까지">
 <meta property="og:type" content="website">
@@ -85,10 +85,14 @@ nav.top a:hover{background:var(--mint)}
 @keyframes glow{0%,100%{box-shadow:0 6px 18px rgba(154,107,31,.10)}50%{box-shadow:0 6px 24px rgba(201,151,63,.32)}}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.55}}
-.award-top{position:relative;overflow:hidden;animation:upIn .7s ease-out both,glow 3.2s ease-in-out 1s infinite}
-.award-top::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;background:linear-gradient(90deg,transparent,rgba(242,196,107,.45),rgba(255,255,255,.85),rgba(242,196,107,.45),transparent);animation:shine 4.2s ease-in-out .9s infinite;pointer-events:none}
-.award-top .tx b{background:linear-gradient(90deg,var(--g) 0%,var(--g) 40%,#C9973F 50%,var(--g) 60%,var(--g) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:txtshine 4.2s ease-in-out .9s infinite}
-@keyframes txtshine{0%,62%{background-position:100% 0}82%,100%{background-position:0 0}}
+.award-top{position:relative;animation:upIn .7s ease-out both}
+@keyframes twk{0%,100%{text-shadow:0 0 0 rgba(242,196,107,0)}50%{text-shadow:0 0 9px rgba(242,196,107,.95),0 0 2px rgba(242,196,107,.9)}}
+@keyframes spk{0%,100%{opacity:0;transform:scale(.4) rotate(0)}45%,55%{opacity:1;transform:scale(1) rotate(45deg)}}
+.award-top .tx b{animation:twk 2.6s ease-in-out 1s infinite}
+.award-top .spk{position:absolute;color:#E2AE4A;font-style:normal;font-size:11px;line-height:1;opacity:0;animation:spk 2.6s ease-in-out infinite;pointer-events:none}
+.award-top .spk.s1{top:-5px;right:18px;animation-delay:1.2s}
+.award-top .spk.s2{bottom:-4px;left:44%;font-size:9px;animation-delay:2.4s}
+.award-top .spk.s3{top:2px;left:-6px;font-size:8px;animation-delay:3.1s}
 .hero h1{animation:upIn .8s ease-out .15s both}
 .hero p.lead{animation:upIn .8s ease-out .3s both}
 .hero .who{animation:upIn .8s ease-out .42s both}
@@ -97,9 +101,11 @@ nav.top a:hover{background:var(--mint)}
 .hero-art .soli{animation:floaty 3.6s ease-in-out 1.2s infinite}
 .hero-art svg circle[fill="#F2C46B"]{animation:twinkle 2.8s ease-in-out infinite}
 .hero-art svg g g:nth-child(2) circle{animation-delay:.7s}.hero-art svg g g:nth-child(5) circle{animation-delay:1.4s}.hero-art svg g g:nth-child(6) circle{animation-delay:2.1s}
-@media (prefers-reduced-motion:reduce){.award-top,.award-top::after,.award-top .tx b,.hero h1,.hero p.lead,.hero .who,.hero .cta,.hero-art svg,.hero-art .soli,.hero-art svg circle{animation:none !important}.award-top .tx b{color:var(--g)}}
+@media (prefers-reduced-motion:reduce){.award-top,.award-top .spk,.award-top .tx b,.hero h1,.hero p.lead,.hero .who,.hero .cta,.hero-art svg,.hero-art .soli,.hero-art svg circle{animation:none !important}.award-top .spk{display:none}}
 
 /* 소개 영상 */
+#about{padding-top:44px}
+@media (max-width:700px){#about{padding-top:30px}}
 .film{position:relative;max-width:960px;margin:0 auto 56px;border-radius:24px;overflow:hidden;background:#1F4D3A;box-shadow:0 20px 50px rgba(31,77,58,.18);aspect-ratio:16/9}
 .film video{display:block;width:100%;height:100%;object-fit:cover}
 .film figcaption{position:absolute;left:0;right:0;bottom:0;padding:40px 28px 20px;color:#fff;font-size:17px;font-weight:600;letter-spacing:-.01em;background:linear-gradient(0deg,rgba(15,35,26,.7),transparent)}
@@ -120,6 +126,10 @@ section{padding:96px 0}
 
 /* 소개 */
 .about{display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:center}
+.anne{display:flex;align-items:center;gap:18px;margin:26px 0 0;padding:14px 20px 14px 14px;background:var(--mint2);border-radius:var(--r)}
+.anne img{width:92px;height:150px;object-fit:cover;object-position:center 12%;border-radius:12px;flex:0 0 auto;background:#fff}
+.anne figcaption{font-size:15px;color:var(--sub);line-height:1.6}
+.anne figcaption b{display:block;font-size:17px;color:var(--g);letter-spacing:-.02em;margin-bottom:2px}
 .about blockquote{font-family:var(--serif);font-size:clamp(24px,2.8vw,34px);font-weight:900;line-height:1.4;letter-spacing:-.03em;color:var(--g)}
 .about blockquote span{display:block;font-size:16px;font-weight:600;color:var(--sub);margin-top:14px;letter-spacing:0}
 .about p{color:#39433D;font-size:17px;margin-top:22px}
@@ -157,14 +167,11 @@ section{padding:96px 0}
 @media (max-width:520px){.bx.go .bl{grid-template-columns:1fr 1fr}.bx.go a,.bx.sns a{font-size:14.5px}}
 .award .aw-ph{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;margin-top:14px;background:#eee}
 .award .aw-ph.top{object-position:top}
-.space{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:230px 230px;gap:14px;margin-top:56px}
-.space figure{position:relative;border-radius:var(--r);overflow:hidden;background:#ddd;margin:0}
-.space figure:nth-child(1){grid-row:1/3}
-.space figure:nth-child(2){grid-row:1/3}
+.space{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:56px}
+.space figure{position:relative;border-radius:var(--r);overflow:hidden;background:#ddd;margin:0;aspect-ratio:4/3}
 .space img{width:100%;height:100%;object-fit:cover;display:block}
-.space figure:nth-child(2) img{object-position:center 20%}
 .space figcaption{position:absolute;left:0;right:0;bottom:0;padding:30px 16px 13px;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;font-size:14.5px;font-weight:600}
-@media (max-width:700px){.space{grid-template-columns:1fr 1fr;grid-template-rows:auto 170px 170px;margin-top:40px}.space figure:nth-child(1){grid-column:1/-1;grid-row:auto;aspect-ratio:4/3}.space figure:nth-child(2){grid-row:2/4}}
+@media (max-width:700px){.space{grid-template-columns:1fr 1fr;gap:10px;margin-top:40px}.space figure:first-child{grid-column:1/-1}}
 .road-all{margin-top:22px;text-align:center}
 .road-all summary{display:inline-block;cursor:pointer;list-style:none;font-weight:700;font-size:15px;color:var(--g);border:1.5px solid #CFDDD2;padding:9px 18px;border-radius:999px}
 .road-all summary::-webkit-details-marker{display:none}
@@ -206,14 +213,27 @@ section{padding:96px 0}
 .vs b{display:block;font-size:17px;color:var(--g);letter-spacing:-.02em}
 .vs small{display:block;font-size:13.5px;color:var(--sub);margin-top:4px;line-height:1.45}
 @media (max-width:900px){.vs{grid-template-columns:1fr 1fr}.vs div:last-child{grid-column:1/-1}}
-.work{margin-top:34px}
+.work{margin-top:40px}
 .work h3{font-size:20px;letter-spacing:-.02em}
 .work p.w{color:var(--sub);font-size:14.5px;margin:4px 0 14px}
+.work p.w span{font-size:13px;opacity:.8}
+.wtabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.wtabs button{font:inherit;font-size:14.5px;font-weight:700;color:var(--g);background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 15px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.wtabs button span{font-size:12px;font-weight:700;color:var(--g3);background:var(--mint);border-radius:999px;padding:1px 7px}
+.wtabs button.on{background:#1F4D3A;border-color:#1F4D3A;color:#fff}
+.wtabs button.on span{background:rgba(255,255,255,.18);color:#fff}
 .work .strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.work .strip[hidden]{display:none}
 .work figure{flex:0 0 auto;width:calc(25% - 9px);margin:0;scroll-snap-align:start}
-.work img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:12px;border:1px solid var(--line);background:#fff;display:block}
-.work figcaption{font-size:14px;font-weight:700;color:var(--g);margin-top:7px}
-@media (max-width:700px){.work figure{width:44%}}
+.work .wz{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.work img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:12px;border:1px solid var(--line);background:#fff;display:block;transition:transform .2s,box-shadow .2s}
+.work .wz:hover img{transform:translateY(-3px);box-shadow:0 10px 24px rgba(31,77,58,.14)}
+.work figcaption{font-size:14px;font-weight:700;color:var(--g);margin-top:7px;line-height:1.4}
+#wzoom{padding:0;border:0;background:transparent;max-width:min(92vw,820px);max-height:94vh;overflow:visible}
+#wzoom::backdrop{background:rgba(15,30,22,.78)}
+#wzoom img{display:block;max-width:min(92vw,820px);max-height:92vh;width:auto;height:auto;border-radius:10px;background:#fff}
+#wzoom .x{position:absolute;top:-14px;right:-14px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:#1F4D3A;font-size:26px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+@media (max-width:700px){.work figure{width:44%}.wtabs{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px 12px;padding:0 18px 2px}.wtabs button{flex:0 0 auto;font-size:14px;padding:7px 13px}#wzoom .x{top:6px;right:6px}}
 .regular{margin-top:22px;background:var(--cream);border-radius:var(--r);padding:20px 22px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
 .regular h4{font-size:15px;color:var(--g);margin-right:6px}
 .regular span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:14px;font-weight:600;color:#39433D}
@@ -510,7 +530,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
 <div class="hero">
   <div class="wrap top">
     <div>
-      <p class="award-top"><span class="yr">2023 – 2026</span><span class="bar"></span><span class="tx"><b>4년 연속</b> 책나무 우수지점</span></p>
+      <p class="award-top"><span class="yr">2023 – 2026</span><span class="bar"></span><span class="tx"><b>4년 연속</b> 책나무 우수지점</span><i class="spk s1">✦</i><i class="spk s2">✦</i><i class="spk s3">✦</i></p>
       <h1><span class="q">“</span>모든 공부의 시작은<br><em>독서</em>입니다.<span class="q">”</span></h1>
       <p class="lead">아이 수준에 맞는 책을 끝까지 읽고,<br><b style="color:var(--g)">1:1 맞춤 독서코칭</b>으로 생각을 키웁니다.</p>
       <p class="who">책나무 산동독서논술학원 <span>· 유치부부터 중등부까지</span></p>
@@ -590,7 +610,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
         <a href="#about"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6v10H3z"/><path d="M9 20v-6h6v6"/></svg></span>학원 소개<small>수업 방식 · 수상</small></a>
         <a href="#program"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg></span>교육 프로그램<small>8대 · 로드맵</small></a>
         <a href="#news"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg></span>학원 소식<small>공지 · 수상 · 이벤트</small></a>
-        <a href="#visit"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>오시는 길<small>수업 안내 · 연락처</small></a>
+        <a href="#visit"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>오시는 길<small>위치 · 연락처</small></a>
       </nav>
       <div class="b2">
         <div class="bx go">
@@ -625,6 +645,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
     <div>
       <blockquote>“읽었다 치고”가 아니라,<br>제대로 읽습니다.<span>다독과 정독이 함께 자라는 곳, 책나무</span></blockquote>
       <p>책나무는 ‘읽었다 치고’ 활동지를 푸는 곳이 아니라 <b>제대로 읽는</b> 곳입니다. 아이는 개인 맞춤 시간표에 따라 스스로 책을 고르고, 끝까지 몰입해 읽습니다. 읽은 내용을 확인하고, 선생님과 1:1로 이야기하며 생각을 꺼내고, 마지막에는 자기 글로 써 봅니다.</p>
+      <figure class="anne"><img src="img/space-anne.jpg" alt="학원 입구의 빨간 머리 앤 입간판" loading="lazy"><figcaption><b>“책은 나에게 무한한 가능성을 이야기해”</b>학원 문을 열면 빨간 머리 앤이 먼저 반겨 줍니다.</figcaption></figure>
     </div>
     <div class="steps">
       <p class="steps-h">독서코칭은 이렇게 진행돼요</p>
@@ -638,9 +659,8 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
   </div>
   <div class="wrap">
     <div class="space">
-      <figure><img src="img/space-class.jpg" alt="책나무 산동독서논술학원 수업실" loading="lazy"><figcaption>수업실 · 읽고 쓰는 자리</figcaption></figure>
-      <figure><img src="img/space-anne.jpg" alt="‘책은 나에게 무한한 가능성을 이야기해’ 입간판" loading="lazy"></figure>
-      <figure><img src="img/space-library.jpg" alt="학원 서가" loading="lazy"><figcaption>10,000권 서가</figcaption></figure>
+      <figure><img src="img/space-class.jpg" alt="책나무 산동독서논술학원 중등관" loading="lazy"><figcaption>중등관 · 내신 대비와 중등 수업</figcaption></figure>
+      <figure><img src="img/space-library.jpg" alt="학원 서가" loading="lazy"><figcaption>10,000여 권 서가</figcaption></figure>
       <figure><img src="img/space-library2.jpg" alt="학원 독서 공간" loading="lazy"><figcaption>몰입 독서 공간</figcaption></figure>
     </div>
   </div>
@@ -689,7 +709,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
   <div class="wrap">
     <div class="sec-h"><small>PROGRAM</small><h2>책나무 8대 프로그램</h2><p>처음 오면 진단부터, 그다음 아이에게 맞는 시간표를 짭니다.</p></div>
     <div class="vs">
-      <div><s>교재 몇 권</s><b>종이책 10,000권</b><small>수준별 · 분야별 실물 도서</small></div>
+      <div><s>교재 몇 권</s><b>종이책 10,000여 권</b><small>수준별 · 분야별 실물 도서</small></div>
       <div><s>학년 평균 일괄 교재</s><b>수준별 도서 · 활동</b><small>진단평가 · 북레벨 기준</small></div>
       <div><s>강의 듣고 끝</s><b>1:1 북토킹</b><small>읽은 책을 선생님과 1:1로</small></div>
       <div><s>숙제 확인만</s><b>선생님 직접 첨삭</b><small>고칠 곳 · 칭찬 · 질문 · 마무리 글</small></div>
@@ -709,18 +729,50 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
     <div class="regular"><h4>정기 활동</h4><span>매달 긴 글쓰기</span><span>분기마다 독서 골든벨</span><span>분기마다 독후감상문</span><span>상·하반기 어휘 골든벨</span><span>방학 어휘사전</span><span>어휘 강화 · 속담 → 한자어 → 사자성어</span></div>
     <div class="work">
       <h3>실제 수업 활동지</h3>
-      <p class="w">활동지마다 선생님이 고칠 곳 · 칭찬 · 질문 · 마무리 글을 직접 씁니다. (학생 이름 가림 · 옆으로 넘겨 보세요)</p>
-      <div class="strip">
-          <figure><img src="img/work/ck_02.jpg" alt="독후활동 · 선생님 첨삭 실제 활동지" loading="lazy"><figcaption>독후활동 · 선생님 첨삭</figcaption></figure>
-          <figure><img src="img/work/ck_06.jpg" alt="독후활동 · 선생님 첨삭 실제 활동지" loading="lazy"><figcaption>독후활동 · 선생님 첨삭</figcaption></figure>
-          <figure><img src="img/work/ck_09.jpg" alt="독후활동 · 선생님 첨삭 실제 활동지" loading="lazy"><figcaption>독후활동 · 선생님 첨삭</figcaption></figure>
-          <figure><img src="img/work/ck_15.jpg" alt="독후활동 · 선생님 첨삭 실제 활동지" loading="lazy"><figcaption>독후활동 · 선생님 첨삭</figcaption></figure>
-          <figure><img src="img/work/lt_1.jpg" alt="문학 포트폴리오 실제 활동지" loading="lazy"><figcaption>문학 포트폴리오</figcaption></figure>
-          <figure><img src="img/work/np_1.jpg" alt="신문 읽기 실제 활동지" loading="lazy"><figcaption>신문 읽기</figcaption></figure>
-          <figure><img src="img/work/kg_1.jpg" alt="교과연계 활동지 실제 활동지" loading="lazy"><figcaption>교과연계 활동지</figcaption></figure>
-          <figure><img src="img/work/sp_4.jpg" alt="특별 활동 · 한글날 실제 활동지" loading="lazy"><figcaption>특별 활동 · 한글날</figcaption></figure>
-      </div>
+      <p class="w">아이들이 직접 쓰고, 선생님이 고칠 곳 · 칭찬 · 질문 · 마무리 글을 써 준 활동지입니다. 누르면 크게 볼 수 있어요. <span>(학생 이름은 흐리게 가렸습니다)</span></p>
+      <div class="wtabs" id="wtabs"><button type="button" class="on" data-w="0">독후활동<span>7</span></button><button type="button" data-w="1">교과 글쓰기<span>5</span></button><button type="button" data-w="2">문학<span>4</span></button><button type="button" data-w="3">신문 읽기<span>3</span></button><button type="button" data-w="4">한국사<span>4</span></button><button type="button" data-w="5">특별 활동<span>5</span></button></div>
+        <div class="strip" data-w="0">
+          <figure><button type="button" class="wz" data-src="img/work/dh_1.jpg"><img src="img/work/dh_1.jpg" alt="철학 · 고집쟁이 미생 실제 활동지" loading="lazy"></button><figcaption>철학 · 고집쟁이 미생</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/dh_2.jpg"><img src="img/work/dh_2.jpg" alt="전래고전 · 나도 그런 적 있었어 실제 활동지" loading="lazy"></button><figcaption>전래고전 · 나도 그런 적 있었어</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/dh_3.jpg"><img src="img/work/dh_3.jpg" alt="위인 독서 감상문 · 제인 구달 실제 활동지" loading="lazy"></button><figcaption>위인 독서 감상문 · 제인 구달</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/dh_4.jpg"><img src="img/work/dh_4.jpg" alt="문학 독서 감상문 · 도깨비 감투 실제 활동지" loading="lazy"></button><figcaption>문학 독서 감상문 · 도깨비 감투</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/dh_5.jpg"><img src="img/work/dh_5.jpg" alt="독서 감상문 · 김치 안 먹어 실제 활동지" loading="lazy"></button><figcaption>독서 감상문 · 김치 안 먹어</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/ck_02.jpg"><img src="img/work/ck_02.jpg" alt="독후활동 · 선생님 첨삭 실제 활동지" loading="lazy"></button><figcaption>독후활동 · 선생님 첨삭</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/ck_09.jpg"><img src="img/work/ck_09.jpg" alt="독후활동 · 선생님 첨삭 실제 활동지" loading="lazy"></button><figcaption>독후활동 · 선생님 첨삭</figcaption></figure>
+        </div>
+        <div class="strip" data-w="1" hidden>
+          <figure><button type="button" class="wz" data-src="img/work/gw_3.jpg"><img src="img/work/gw_3.jpg" alt="4학년 사회 · 지도로 본 우리 지역 실제 활동지" loading="lazy"></button><figcaption>4학년 사회 · 지도로 본 우리 지역</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/gw_4.jpg"><img src="img/work/gw_4.jpg" alt="4학년 과학 · 지층과 화석 실제 활동지" loading="lazy"></button><figcaption>4학년 과학 · 지층과 화석</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/gw_1.jpg"><img src="img/work/gw_1.jpg" alt="국어 글쓰기 · 인상 깊은 일 실제 활동지" loading="lazy"></button><figcaption>국어 글쓰기 · 인상 깊은 일</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/gw_2.jpg"><img src="img/work/gw_2.jpg" alt="국어 글쓰기 · 마음을 전하는 편지 실제 활동지" loading="lazy"></button><figcaption>국어 글쓰기 · 마음을 전하는 편지</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/kg_1.jpg"><img src="img/work/kg_1.jpg" alt="교과연계 활동지 실제 활동지" loading="lazy"></button><figcaption>교과연계 활동지</figcaption></figure>
+        </div>
+        <div class="strip" data-w="2" hidden>
+          <figure><button type="button" class="wz" data-src="img/work/lt_2.jpg"><img src="img/work/lt_2.jpg" alt="중등 문학 입문 · 달밤 실제 활동지" loading="lazy"></button><figcaption>중등 문학 입문 · 달밤</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/lt_3.jpg"><img src="img/work/lt_3.jpg" alt="중등 문학 입문 · 봄봄 실제 활동지" loading="lazy"></button><figcaption>중등 문학 입문 · 봄봄</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/lt_4.jpg"><img src="img/work/lt_4.jpg" alt="중등 문학 입문 · 동물농장 실제 활동지" loading="lazy"></button><figcaption>중등 문학 입문 · 동물농장</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/lt_1.jpg"><img src="img/work/lt_1.jpg" alt="문학 포트폴리오 실제 활동지" loading="lazy"></button><figcaption>문학 포트폴리오</figcaption></figure>
+        </div>
+        <div class="strip" data-w="3" hidden>
+          <figure><button type="button" class="wz" data-src="img/work/np_2.jpg"><img src="img/work/np_2.jpg" alt="세상을 읽는 눈, 신문 실제 활동지" loading="lazy"></button><figcaption>세상을 읽는 눈, 신문</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/np_3.jpg"><img src="img/work/np_3.jpg" alt="기사 요약 · 어휘 · 내 생각 실제 활동지" loading="lazy"></button><figcaption>기사 요약 · 어휘 · 내 생각</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/np_1.jpg"><img src="img/work/np_1.jpg" alt="신문 읽기 실제 활동지" loading="lazy"></button><figcaption>신문 읽기</figcaption></figure>
+        </div>
+        <div class="strip" data-w="4" hidden>
+          <figure><button type="button" class="wz" data-src="img/work/kh_2.jpg"><img src="img/work/kh_2.jpg" alt="인물 한국사 · 단군왕검 실제 활동지" loading="lazy"></button><figcaption>인물 한국사 · 단군왕검</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/kh_3.jpg"><img src="img/work/kh_3.jpg" alt="인물 한국사 · 박혁거세 실제 활동지" loading="lazy"></button><figcaption>인물 한국사 · 박혁거세</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/kh_1.jpg"><img src="img/work/kh_1.jpg" alt="인물 한국사 · 김알지 실제 활동지" loading="lazy"></button><figcaption>인물 한국사 · 김알지</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/kh_4.jpg"><img src="img/work/kh_4.jpg" alt="인물 한국사 · 선덕 여왕 실제 활동지" loading="lazy"></button><figcaption>인물 한국사 · 선덕 여왕</figcaption></figure>
+        </div>
+        <div class="strip" data-w="5" hidden>
+          <figure><button type="button" class="wz" data-src="img/work/sp_8.jpg"><img src="img/work/sp_8.jpg" alt="한글날 · 훈민정음 실제 활동지" loading="lazy"></button><figcaption>한글날 · 훈민정음</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/sp_5.jpg"><img src="img/work/sp_5.jpg" alt="교과 위인 골든벨 실제 활동지" loading="lazy"></button><figcaption>교과 위인 골든벨</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/sp_7.jpg"><img src="img/work/sp_7.jpg" alt="바다의 날 · 환경 지킴 실제 활동지" loading="lazy"></button><figcaption>바다의 날 · 환경 지킴</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/sp_6.jpg"><img src="img/work/sp_6.jpg" alt="현충일 · 6월 6일 실제 활동지" loading="lazy"></button><figcaption>현충일 · 6월 6일</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/sp_4.jpg"><img src="img/work/sp_4.jpg" alt="특별 활동 · 한글날 실제 활동지" loading="lazy"></button><figcaption>특별 활동 · 한글날</figcaption></figure>
+        </div>
     </div>
+    <dialog id="wzoom" aria-label="활동지 크게 보기"><button type="button" class="x" aria-label="닫기">×</button><img alt=""></dialog>
 
     <div class="road" id="road">
       <h3 class="t">학년별 로드맵</h3>
@@ -911,6 +963,16 @@ document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',
   document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('.road .panel').forEach(p=>p.classList.toggle('on',p.id===b.dataset.k));
 }));
+</script>
+<script>
+(function(){var t=document.getElementById('wtabs');if(!t)return;
+t.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+t.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});
+document.querySelectorAll('.work .strip').forEach(function(x){x.hidden=x.dataset.w!==b.dataset.w;if(!x.hidden)x.scrollLeft=0})});
+var d=document.getElementById('wzoom'),im=d.querySelector('img');
+document.querySelector('.work').addEventListener('click',function(e){var z=e.target.closest('.wz');if(!z)return;im.src=z.dataset.src;im.alt=z.querySelector('img').alt;if(d.showModal)d.showModal();else d.setAttribute('open','')});
+d.addEventListener('click',function(e){if(e.target===d||e.target.classList.contains('x')||e.target===im)d.close()});
+})();
 </script>
 </body>
 </html>
