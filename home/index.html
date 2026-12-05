@@ -241,18 +241,27 @@ section{padding:96px 0}
 .wtabs button span{font-size:12px;font-weight:700;color:var(--g3);background:var(--mint);border-radius:999px;padding:1px 7px}
 .wtabs button.on{background:#1F4D3A;border-color:#1F4D3A;color:#fff}
 .wtabs button.on span{background:rgba(255,255,255,.18);color:#fff}
-.work .strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.wtabs button::after{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);margin-left:2px;transition:transform .25s}
+.wtabs button.on::after{transform:rotate(-135deg) translate(-2px,-1px)}
+.wtabs button:hover{border-color:#1F4D3A}
+.work .whint{margin:2px 0 0;font-size:13.5px;color:var(--g3);font-weight:700}
+.work .wclose{display:block;margin:18px auto 0;font:inherit;font-size:14px;font-weight:700;color:var(--g);background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 22px;cursor:pointer}
+.work .wclose[hidden]{display:none}
+@keyframes wpop{from{opacity:0;transform:translateY(22px) scale(.92)}to{opacity:1;transform:none}}
+.work .strip.go figure{animation:wpop .5s cubic-bezier(.2,.85,.25,1) both;animation-delay:calc(var(--i) * 45ms)}
+.work .strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px 12px;margin-top:4px}
 .work .strip[hidden]{display:none}
-.work figure{flex:0 0 auto;width:calc(25% - 9px);margin:0;scroll-snap-align:start}
+.work figure{margin:0;min-width:0}
 .work .wz{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
 .work img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:12px;border:1px solid var(--line);background:#fff;display:block;transition:transform .2s,box-shadow .2s}
 .work .wz:hover img{transform:translateY(-3px);box-shadow:0 10px 24px rgba(31,77,58,.14)}
-.work figcaption{font-size:14px;font-weight:700;color:var(--g);margin-top:7px;line-height:1.4}
+.work figcaption{font-size:13.5px;font-weight:700;color:var(--g);margin-top:7px;line-height:1.4;word-break:keep-all}
 #wzoom{padding:0;border:0;background:transparent;max-width:min(92vw,820px);max-height:94vh;overflow:visible}
 #wzoom::backdrop{background:rgba(15,30,22,.78)}
 #wzoom img{display:block;max-width:min(92vw,820px);max-height:92vh;width:auto;height:auto;border-radius:10px;background:#fff}
 #wzoom .x{position:absolute;top:-14px;right:-14px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:#1F4D3A;font-size:26px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-@media (max-width:700px){.work figure{width:44%}.wtabs{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px 12px;padding:0 18px 2px}.wtabs button{flex:0 0 auto;font-size:14px;padding:7px 13px}#wzoom .x{top:6px;right:6px}}
+@media (max-width:900px){.work .strip{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:700px){.work .strip{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}.work figcaption{font-size:12px}.work img{border-radius:8px}.wtabs{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px 12px;padding:0 18px 2px}.wtabs button{flex:0 0 auto;font-size:14px;padding:7px 13px}#wzoom .x{top:6px;right:6px}}
 .regular{margin-top:22px;background:var(--cream);border-radius:var(--r);padding:20px 22px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
 .regular h4{font-size:15px;color:var(--g);margin-right:6px}
 .regular span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:14px;font-weight:600;color:#39433D}
@@ -749,9 +758,18 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
     <div class="regular"><h4>정기 활동</h4><span>매달 긴 글쓰기</span><span>분기마다 독서 골든벨</span><span>분기마다 독후감상문</span><span>상·하반기 어휘 골든벨</span><span>방학 어휘사전</span><span>어휘 강화 · 속담 → 한자어 → 사자성어</span></div>
     <div class="work">
       <h3>실제 수업 활동지</h3>
-      <p class="w">아이들이 직접 쓰고, 선생님이 고칠 곳 · 칭찬 · 질문 · 마무리 글을 써 준 활동지입니다. 누르면 크게 볼 수 있어요. <span>(학생 이름은 흐리게 가렸습니다)</span></p>
-      <div class="wtabs" id="wtabs"><button type="button" class="on" data-w="0">독후활동<span>7</span></button><button type="button" data-w="1">교과연계<span>10</span></button><button type="button" data-w="2">문학<span>4</span></button><button type="button" data-w="3">신문 읽기<span>4</span></button><button type="button" data-w="4">한국사<span>4</span></button><button type="button" data-w="5">특별 활동<span>4</span></button></div>
-        <div class="strip" data-w="0">
+      <p class="w">아이들이 직접 쓰고, 선생님이 고칠 곳 · 칭찬 · 질문 · 마무리 글을 써 준 활동지입니다. 갈래를 누르면 활동지가 펼쳐지고, 한 장을 누르면 크게 볼 수 있어요. <span>(학생 이름은 흐리게 가렸습니다)</span></p>
+      <div class="wtabs" id="wtabs" role="group" aria-label="활동지 갈래"><button type="button" aria-expanded="false" data-w="0">독후활동<span>16</span></button><button type="button" aria-expanded="false" data-w="1">교과연계<span>19</span></button><button type="button" aria-expanded="false" data-w="2">문학<span>6</span></button><button type="button" aria-expanded="false" data-w="3">신문 읽기<span>4</span></button><button type="button" aria-expanded="false" data-w="4">한국사<span>9</span></button><button type="button" aria-expanded="false" data-w="5">특별 활동<span>10</span></button></div>
+        <div class="strip" data-w="0" hidden>
+          <figure><button type="button" class="wz" data-src="img/work/dh_11.jpg"><img src="img/work/dh_11.jpg" alt="위인 독서 감상문 · 헬렌 켈러 (퇴고) 실제 활동지" loading="lazy"></button><figcaption>위인 독서 감상문 · 헬렌 켈러 (퇴고)</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/dh_8.jpg"><img src="img/work/dh_8.jpg" alt="문학 독서 감상문 · 마음이 자라는 소리 실제 활동지" loading="lazy"></button><figcaption>문학 독서 감상문 · 마음이 자라는 소리</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/dh_9.jpg"><img src="img/work/dh_9.jpg" alt="과학 독서 감상문 · 미래 식량 실제 활동지" loading="lazy"></button><figcaption>과학 독서 감상문 · 미래 식량</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/dh_6.jpg"><img src="img/work/dh_6.jpg" alt="과학 독서 감상문 · 우리 주변의 인공 지능 실제 활동지" loading="lazy"></button><figcaption>과학 독서 감상문 · 우리 주변의 인공 지능</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/dh_7.jpg"><img src="img/work/dh_7.jpg" alt="논설문 · 스마트폰 사용 시간 제한 실제 활동지" loading="lazy"></button><figcaption>논설문 · 스마트폰 사용 시간 제한</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/dh_14.jpg"><img src="img/work/dh_14.jpg" alt="감상문 첨삭 · 김만덕 실제 활동지" loading="lazy"></button><figcaption>감상문 첨삭 · 김만덕</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/dh_12.jpg"><img src="img/work/dh_12.jpg" alt="위인 독서 감상문 · 김만덕 실제 활동지" loading="lazy"></button><figcaption>위인 독서 감상문 · 김만덕</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/dh_13.jpg"><img src="img/work/dh_13.jpg" alt="즐거운 독서 감상문 · 김만덕 실제 활동지" loading="lazy"></button><figcaption>즐거운 독서 감상문 · 김만덕</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/dh_10.jpg"><img src="img/work/dh_10.jpg" alt="원리과학 · 과학 뒤집기 로봇 실제 활동지" loading="lazy"></button><figcaption>원리과학 · 과학 뒤집기 로봇</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/dh_1.jpg"><img src="img/work/dh_1.jpg" alt="철학 · 고집쟁이 미생 실제 활동지" loading="lazy"></button><figcaption>철학 · 고집쟁이 미생</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/dh_2.jpg"><img src="img/work/dh_2.jpg" alt="전래고전 · 나도 그런 적 있었어 실제 활동지" loading="lazy"></button><figcaption>전래고전 · 나도 그런 적 있었어</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/dh_3.jpg"><img src="img/work/dh_3.jpg" alt="위인 독서 감상문 · 제인 구달 실제 활동지" loading="lazy"></button><figcaption>위인 독서 감상문 · 제인 구달</figcaption></figure>
@@ -761,6 +779,15 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
           <figure><button type="button" class="wz" data-src="img/work/ck_09.jpg"><img src="img/work/ck_09.jpg" alt="독후활동 · 선생님 첨삭 실제 활동지" loading="lazy"></button><figcaption>독후활동 · 선생님 첨삭</figcaption></figure>
         </div>
         <div class="strip" data-w="1" hidden>
+          <figure><button type="button" class="wz" data-src="img/work/gw_17.jpg"><img src="img/work/gw_17.jpg" alt="5학년 국어 · 인물 소개하는 글 실제 활동지" loading="lazy"></button><figcaption>5학년 국어 · 인물 소개하는 글</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/gw_16.jpg"><img src="img/work/gw_16.jpg" alt="4학년 국어 · 주장하는 글 실제 활동지" loading="lazy"></button><figcaption>4학년 국어 · 주장하는 글</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/gw_11.jpg"><img src="img/work/gw_11.jpg" alt="3학년 국어 · 독서 감상문 실제 활동지" loading="lazy"></button><figcaption>3학년 국어 · 독서 감상문</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/gw_12.jpg"><img src="img/work/gw_12.jpg" alt="3학년 국어 · 인상 깊었던 경험 실제 활동지" loading="lazy"></button><figcaption>3학년 국어 · 인상 깊었던 경험</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/gw_15.jpg"><img src="img/work/gw_15.jpg" alt="4학년 국어 · 『혹부리 영감』 꾸며 쓰기 실제 활동지" loading="lazy"></button><figcaption>4학년 국어 · 『혹부리 영감』 꾸며 쓰기</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/gw_14.jpg"><img src="img/work/gw_14.jpg" alt="4학년 국어 · 독서 감상문 형식 실제 활동지" loading="lazy"></button><figcaption>4학년 국어 · 독서 감상문 형식</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/gw_19.jpg"><img src="img/work/gw_19.jpg" alt="4학년 국어 · 까닭을 들어 주장하기 실제 활동지" loading="lazy"></button><figcaption>4학년 국어 · 까닭을 들어 주장하기</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/gw_13.jpg"><img src="img/work/gw_13.jpg" alt="3학년 국어 · 인상 깊었던 일 쓰기 실제 활동지" loading="lazy"></button><figcaption>3학년 국어 · 인상 깊었던 일 쓰기</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/gw_18.jpg"><img src="img/work/gw_18.jpg" alt="5학년 국어 · 글 요약하기 실제 활동지" loading="lazy"></button><figcaption>5학년 국어 · 글 요약하기</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/gw_3.jpg"><img src="img/work/gw_3.jpg" alt="4학년 사회 · 지도로 본 우리 지역 실제 활동지" loading="lazy"></button><figcaption>4학년 사회 · 지도로 본 우리 지역</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/gw_4.jpg"><img src="img/work/gw_4.jpg" alt="4학년 과학 · 지층과 화석 실제 활동지" loading="lazy"></button><figcaption>4학년 과학 · 지층과 화석</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/gw_10.jpg"><img src="img/work/gw_10.jpg" alt="4학년 사회 · 우리 지역의 문화유산 실제 활동지" loading="lazy"></button><figcaption>4학년 사회 · 우리 지역의 문화유산</figcaption></figure>
@@ -773,6 +800,8 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
           <figure><button type="button" class="wz" data-src="img/work/kg_1.jpg"><img src="img/work/kg_1.jpg" alt="교과연계 활동지 실제 활동지" loading="lazy"></button><figcaption>교과연계 활동지</figcaption></figure>
         </div>
         <div class="strip" data-w="2" hidden>
+          <figure><button type="button" class="wz" data-src="img/work/lt_5.jpg"><img src="img/work/lt_5.jpg" alt="중등 문학 · 장끼전 감상문 실제 활동지" loading="lazy"></button><figcaption>중등 문학 · 장끼전 감상문</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/lt_6.jpg"><img src="img/work/lt_6.jpg" alt="중등 문학 · 동물농장 감상문 실제 활동지" loading="lazy"></button><figcaption>중등 문학 · 동물농장 감상문</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/lt_2.jpg"><img src="img/work/lt_2.jpg" alt="중등 문학 입문 · 달밤 실제 활동지" loading="lazy"></button><figcaption>중등 문학 입문 · 달밤</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/lt_3.jpg"><img src="img/work/lt_3.jpg" alt="중등 문학 입문 · 봄봄 실제 활동지" loading="lazy"></button><figcaption>중등 문학 입문 · 봄봄</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/lt_4.jpg"><img src="img/work/lt_4.jpg" alt="중등 문학 입문 · 동물농장 실제 활동지" loading="lazy"></button><figcaption>중등 문학 입문 · 동물농장</figcaption></figure>
@@ -785,17 +814,30 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
           <figure><button type="button" class="wz" data-src="img/work/np_5.jpg"><img src="img/work/np_5.jpg" alt="낱말 뜻 · 찬반 의견 쓰기 실제 활동지" loading="lazy"></button><figcaption>낱말 뜻 · 찬반 의견 쓰기</figcaption></figure>
         </div>
         <div class="strip" data-w="4" hidden>
+          <figure><button type="button" class="wz" data-src="img/work/kh_7.jpg"><img src="img/work/kh_7.jpg" alt="조선왕조실록 · 훈민정음을 만들다 실제 활동지" loading="lazy"></button><figcaption>조선왕조실록 · 훈민정음을 만들다</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/kh_5.jpg"><img src="img/work/kh_5.jpg" alt="한국사 · 무신이 나라를 다스리다 실제 활동지" loading="lazy"></button><figcaption>한국사 · 무신이 나라를 다스리다</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/kh_6.jpg"><img src="img/work/kh_6.jpg" alt="한국사 · 고려, 태평성대를 노래하다 실제 활동지" loading="lazy"></button><figcaption>한국사 · 고려, 태평성대를 노래하다</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/kh_8.jpg"><img src="img/work/kh_8.jpg" alt="세계사 · 아편 전쟁 실제 활동지" loading="lazy"></button><figcaption>세계사 · 아편 전쟁</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/kh_9.jpg"><img src="img/work/kh_9.jpg" alt="세계사 · 프랑스 혁명 실제 활동지" loading="lazy"></button><figcaption>세계사 · 프랑스 혁명</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/kh_2.jpg"><img src="img/work/kh_2.jpg" alt="인물 한국사 · 단군왕검 실제 활동지" loading="lazy"></button><figcaption>인물 한국사 · 단군왕검</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/kh_3.jpg"><img src="img/work/kh_3.jpg" alt="인물 한국사 · 박혁거세 실제 활동지" loading="lazy"></button><figcaption>인물 한국사 · 박혁거세</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/kh_1.jpg"><img src="img/work/kh_1.jpg" alt="인물 한국사 · 김알지 실제 활동지" loading="lazy"></button><figcaption>인물 한국사 · 김알지</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/kh_4.jpg"><img src="img/work/kh_4.jpg" alt="인물 한국사 · 선덕 여왕 실제 활동지" loading="lazy"></button><figcaption>인물 한국사 · 선덕 여왕</figcaption></figure>
         </div>
         <div class="strip" data-w="5" hidden>
+          <figure><button type="button" class="wz" data-src="img/work/sp_13.jpg"><img src="img/work/sp_13.jpg" alt="현충일 · 감사하는 마음 글쓰기 실제 활동지" loading="lazy"></button><figcaption>현충일 · 감사하는 마음 글쓰기</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/sp_11.jpg"><img src="img/work/sp_11.jpg" alt="현충일 · 나라를 위해 목숨을 바치다 실제 활동지" loading="lazy"></button><figcaption>현충일 · 나라를 위해 목숨을 바치다</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/sp_10.jpg"><img src="img/work/sp_10.jpg" alt="세계 환경의 날 · 개발과 보전 실제 활동지" loading="lazy"></button><figcaption>세계 환경의 날 · 개발과 보전</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/sp_12.jpg"><img src="img/work/sp_12.jpg" alt="우리의 땅, 독도 실제 활동지" loading="lazy"></button><figcaption>우리의 땅, 독도</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/sp_14.jpg"><img src="img/work/sp_14.jpg" alt="한글날 · 우리말에 담긴 얼과 넋 실제 활동지" loading="lazy"></button><figcaption>한글날 · 우리말에 담긴 얼과 넋</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/sp_9.jpg"><img src="img/work/sp_9.jpg" alt="현충일 · 기억해요 6월 6일 실제 활동지" loading="lazy"></button><figcaption>현충일 · 기억해요 6월 6일</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/sp_8.jpg"><img src="img/work/sp_8.jpg" alt="한글날 · 훈민정음 실제 활동지" loading="lazy"></button><figcaption>한글날 · 훈민정음</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/sp_5.jpg"><img src="img/work/sp_5.jpg" alt="교과 위인 골든벨 실제 활동지" loading="lazy"></button><figcaption>교과 위인 골든벨</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/sp_7.jpg"><img src="img/work/sp_7.jpg" alt="바다의 날 · 환경 지킴 실제 활동지" loading="lazy"></button><figcaption>바다의 날 · 환경 지킴</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/sp_6.jpg"><img src="img/work/sp_6.jpg" alt="현충일 · 6월 6일 실제 활동지" loading="lazy"></button><figcaption>현충일 · 6월 6일</figcaption></figure>
         </div>
+        <button type="button" class="wclose" hidden>접기 ▲</button>
+        <p class="whint" id="whint">↑ 갈래를 누르면 활동지가 펼쳐집니다</p>
     </div>
     <dialog id="wzoom" aria-label="활동지 크게 보기"><button type="button" class="x" aria-label="닫기">×</button><img alt=""></dialog>
 
@@ -991,9 +1033,13 @@ document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',
 </script>
 <script>
 (function(){var t=document.getElementById('wtabs');if(!t)return;
-t.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
-t.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});
-document.querySelectorAll('.work .strip').forEach(function(x){x.hidden=x.dataset.w!==b.dataset.w;if(!x.hidden)x.scrollLeft=0})});
+var wc=document.querySelector('.work .wclose'),wh=document.getElementById('whint');
+function wshow(w){t.querySelectorAll('button').forEach(function(x){var on=x.dataset.w===w;x.classList.toggle('on',on);x.setAttribute('aria-expanded',on?'true':'false')});
+document.querySelectorAll('.work .strip').forEach(function(x){var on=x.dataset.w===w;x.classList.remove('go');x.hidden=!on;
+if(on){x.querySelectorAll('figure').forEach(function(f,i){f.style.setProperty('--i',i)});void x.offsetWidth;x.classList.add('go')}});
+wc.hidden=!w;wh.hidden=!!w}
+t.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;wshow(b.classList.contains('on')?'':b.dataset.w)});
+wc.addEventListener('click',function(){wshow('');t.scrollIntoView({behavior:'smooth',block:'center'})});
 var d=document.getElementById('wzoom'),im=d.querySelector('img');
 document.querySelector('.work').addEventListener('click',function(e){var z=e.target.closest('.wz');if(!z)return;im.src=z.dataset.src;im.alt=z.querySelector('img').alt;if(d.showModal)d.showModal();else d.setAttribute('open','')});
 d.addEventListener('click',function(e){if(e.target===d||e.target.classList.contains('x')||e.target===im)d.close()});
