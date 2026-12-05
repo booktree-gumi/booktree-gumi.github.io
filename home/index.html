@@ -51,35 +51,26 @@ nav.top a:hover{background:var(--mint)}
 .mnav a::after{content:"›";color:var(--g3);font-size:22px}
 
 /* 첫 화면 */
-.hero{background:radial-gradient(1200px 600px at 85% 10%,#2A6148 0%,transparent 60%),var(--g);color:#fff;overflow:hidden}
+.hero{background:linear-gradient(180deg,var(--mint2) 0%,#fff 100%);overflow:hidden}
 .hero .wrap.top{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:24px;padding-top:56px;padding-bottom:40px}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--gold2);background:rgba(255,255,255,.06);border:1px solid rgba(229,193,120,.45);padding:7px 15px;border-radius:999px;letter-spacing:.01em}
-.eyebrow b{width:6px;height:6px;border-radius:50%;background:var(--gold2)}
-.hero h1{font-family:var(--serif);font-size:clamp(38px,5.4vw,62px);line-height:1.3;letter-spacing:-.04em;font-weight:900;margin:24px 0 20px;color:#fff}
-.hero h1 em{font-style:normal;color:var(--gold2)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--g2);background:#fff;border:1px solid #D5E2D7;padding:7px 14px;border-radius:999px}
+.eyebrow b{width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.28;letter-spacing:-.035em;font-weight:800;margin:22px 0 18px}
+.hero h1 em{font-style:normal;color:var(--g)}
 .hero h1 .q{color:var(--g3);font-weight:700}
-.hero p.lead{font-size:clamp(16px,1.6vw,18.5px);color:rgba(255,255,255,.78);max-width:27em;text-wrap:balance;word-break:keep-all}
-.hero .who{margin-top:14px;font-size:16px;font-weight:700;color:rgba(255,255,255,.6);letter-spacing:.02em}
-.hero .btn.solid{background:var(--gold2);border-color:var(--gold2);color:#1B3A2C}
-.hero .btn.solid:hover{background:#EFD08F}
-.hero .btn.line{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
-.hero .btn.line:hover{background:rgba(255,255,255,.08)}
-.hero .wrap.top{padding-bottom:64px !important}
+.hero p.lead{font-size:clamp(16px,1.6vw,18.5px);color:var(--sub);max-width:30em;word-break:keep-all}
+.hero .who{margin-top:14px;font-size:17px;font-weight:700;color:var(--g)}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:14px;font-weight:700;font-size:16px;border:1.5px solid var(--g);transition:.15s}
 .btn.solid{background:var(--g);color:#fff}
 .btn.solid:hover{background:var(--g2)}
 .btn.line{color:var(--g);background:#fff}
 .btn.line:hover{background:var(--mint2)}
-.hero-art{position:relative;aspect-ratio:1/.86;max-width:560px;width:100%;justify-self:center}
-.ha-main{position:absolute;left:0;top:0;width:84%;aspect-ratio:4/3;object-fit:cover;border-radius:22px;box-shadow:0 24px 50px rgba(0,0,0,.35)}
-.ha-sheet{position:absolute;right:0;bottom:0;width:36%;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:10px;border:6px solid #fff;transform:rotate(5deg);box-shadow:0 14px 30px rgba(0,0,0,.18);background:#fff}
-.ha-badge{position:absolute;left:5%;bottom:3%;background:#FBF6EA;color:var(--g);border-radius:16px;padding:14px 20px;box-shadow:0 16px 34px rgba(0,0,0,.3);text-align:left;border:1px solid #E9D9B4}
-.ha-badge b{display:block;font-family:var(--serif);font-size:clamp(22px,2.6vw,30px);font-weight:900;letter-spacing:-.03em;color:#9A6B1F;line-height:1.15}
-.ha-badge span{font-size:14.5px;font-weight:700;opacity:.92}
-.hero-art .soli{position:absolute;width:20%;left:52%;bottom:-2%;filter:drop-shadow(0 10px 14px rgba(31,77,58,.18))}
+.hero-art{position:relative}
+.hero-art svg{width:100%;height:auto}
+.hero-art .soli{position:absolute;width:30%;right:2%;bottom:6%;filter:drop-shadow(0 10px 14px rgba(31,77,58,.18))}
 
-.hero-board{background:linear-gradient(180deg,#F4F1E9 0,#fff 100%);padding-top:36px}
+.hero-board{background:#fff;padding-top:8px}
 
 /* 공통 구역 */
 section{padding:96px 0}
@@ -115,7 +106,7 @@ section{padding:96px 0}
 .bx h3{font-size:15px;font-weight:800;margin-bottom:10px;letter-spacing:-.01em}
 .bx .bl{display:grid;gap:8px}
 .bx.go{background:var(--g)}.bx.go h3{color:#CFE0D4}
-.bx.go .bl{grid-template-columns:repeat(5,1fr)}
+.bx.go .bl{grid-template-columns:repeat(4,1fr)}
 .bx.go a{background:rgba(255,255,255,.12);color:#fff;font-weight:700;font-size:15.5px;text-align:center;padding:13px 4px;border-radius:12px;transition:.15s}
 .bx.go a:hover{background:rgba(255,255,255,.22)}
 .bx.sns{background:var(--mint2)}.bx.sns h3{color:var(--g)}
@@ -270,6 +261,26 @@ footer b{color:#fff;font-size:16px}
 footer a{color:#fff}
 footer .sns{display:flex;gap:16px;margin-top:8px}
 
+/* 재원생 창 */
+.memb{background:var(--gold2) !important;color:#1B3A2C !important}
+nav.top a.top-mem{background:var(--g);color:#fff}
+nav.top a.top-mem:hover{background:var(--g2)}
+.mnav .apply a.memb{grid-column:1/-1}
+#mem{border:0;border-radius:24px;padding:0;width:min(420px,calc(100% - 32px));margin:auto;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+#mem::backdrop{background:rgba(15,30,22,.55)}
+#mem .mh{background:var(--g);color:#fff;padding:24px 24px 20px;position:relative}
+#mem .mh small{color:var(--gold2);font-weight:700;letter-spacing:.2em;font-size:12px}
+#mem .mh h3{font-family:var(--serif);font-size:24px;margin-top:4px}
+#mem .mh button{position:absolute;right:14px;top:14px;width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:20px;cursor:pointer}
+#mem .mb{padding:18px;display:grid;gap:10px}
+#mem .mb a{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;font-weight:700;font-size:17px;color:var(--ink)}
+#mem .mb a:hover{border-color:#BFD3C4;background:var(--mint2)}
+#mem .mb a span.i{width:42px;height:42px;border-radius:12px;background:var(--mint);display:grid;place-items:center;flex:none}
+#mem .mb a span.i svg{width:22px;height:22px;stroke:var(--g);fill:none;stroke-width:2}
+#mem .mb a small{display:block;font-size:13.5px;font-weight:500;color:var(--sub);margin-top:1px}
+#mem .mb a b{display:block}
+#mem .note{font-size:13.5px;color:var(--sub);background:var(--cream);border-radius:12px;padding:12px 14px;display:none}
+
 /* 떠 있는 버튼 */
 .float{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
 .float a{display:flex;align-items:center;gap:8px;padding:14px 20px;border-radius:999px;font-weight:800;font-size:16px;box-shadow:0 8px 22px rgba(0,0,0,.14)}
@@ -315,7 +326,7 @@ footer .sns{display:flex;gap:16px;margin-top:8px}
   .prog.on{grid-column:1/-1}
   .btn{flex:1;justify-content:center;padding:14px 12px}
   .links{grid-template-columns:1fr}
-  .hero-art .soli{width:20%}
+  .hero-art .soli{width:28%}
 }
 .mo{display:none}
 @media (max-width:520px){.pc{display:none}.mo{display:inline}}
@@ -435,7 +446,8 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
       <div class="dd"><a href="#program">교육 프로그램</a><div class="sub"><a href="#program">8대 프로그램</a><a href="#road">학년별 로드맵</a><a href="#mid">중등부 · 문학</a></div></div>
       <div class="dd"><a href="#news">학원 소식</a><div class="sub"><a href="#news" data-go="공지">월별 공지</a><a href="#news" data-go="수상">수상 기록</a><a href="#news" data-go="이벤트">이벤트</a><a href="#news" data-go="특강">특강</a></div></div>
       <div class="dd"><a href="#visit">오시는 길</a><div class="sub"><a href="#visit">위치 · 연락처</a><a href="#lesson">수업 안내</a></div></div>
-      <div class="dd"><a href="#board" style="color:var(--g)">신청 · 문의</a><div class="sub"><a href="https://m.place.naver.com/place/1898622309/booking" target="_blank" rel="noopener">상담 예약</a><a href="https://pf.kakao.com/_MFqxeX/chat" target="_blank" rel="noopener">카톡 문의</a><a href="https://booktree-gumi.github.io/sinchung/" target="_blank" rel="noopener">보강 · 결석</a><a href="https://booktree-gumi.github.io/winter/" target="_blank" rel="noopener">겨울특강 신청</a><a href="https://booktree-gumi.github.io/cha/" target="_blank" rel="noopener">차량 시간표</a></div></div>
+      <div class="dd"><a href="#board">상담 · 문의</a><div class="sub"><a href="https://m.place.naver.com/place/1898622309/booking" target="_blank" rel="noopener">상담 예약</a><a href="https://pf.kakao.com/_MFqxeX/chat" target="_blank" rel="noopener">카톡 문의</a><a href="https://booktree-gumi.github.io/winter/" target="_blank" rel="noopener">겨울특강 신청</a></div></div>
+      <div class="dd"><a href="#mem" class="top-mem" onclick="openMem(event)">재원생</a></div>
     </nav>
     <button class="menu-btn" aria-label="메뉴 열기" onclick="toggleMenu()"><i></i><i></i><i></i></button>
   </div>
@@ -447,9 +459,8 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
     <div class="apply">
       <a href="https://m.place.naver.com/place/1898622309/booking" target="_blank" rel="noopener">상담 예약</a>
       <a href="https://pf.kakao.com/_MFqxeX/chat" target="_blank" rel="noopener">카톡 문의</a>
-      <a href="https://booktree-gumi.github.io/sinchung/" target="_blank" rel="noopener">보강 · 결석</a>
       <a href="https://booktree-gumi.github.io/winter/" target="_blank" rel="noopener">겨울특강 신청</a>
-      <a href="https://booktree-gumi.github.io/cha/" target="_blank" rel="noopener" style="grid-column:1/-1">차량 시간표</a>
+      <a href="#mem" class="memb" onclick="openMem(event)">재원생</a>
       <a href="https://blog.naver.com/booktree5004" target="_blank" rel="noopener">블로그</a>
       <a href="https://www.instagram.com/booktree_gumi/" target="_blank" rel="noopener">인스타그램</a>
     </div>
@@ -461,19 +472,74 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
 <div class="hero">
   <div class="wrap top">
     <div>
-      <span class="eyebrow"><b></b>4년 연속 책나무 우수지점 · 구미 산동</span>
-      <h1>뿌리는 <em>책</em>으로,<br>열매는 <em>글</em>로.</h1>
-      <p class="lead">내 책을 끝까지 읽고 선생님과 마주 앉아 이야기합니다. 쓴 글은 선생님이 한 장 한 장 직접 고쳐 줍니다.</p>
+      <span class="eyebrow"><b></b>구미 산동 · 유치부부터 중등부까지</span>
+      <h1><span class="q">“</span>모든 공부의 시작은<br><em>독서</em>입니다.<span class="q">”</span></h1>
+      <p class="lead">아이 수준에 맞는 책을 끝까지 읽고,<br><b style="color:var(--g)">1:1 맞춤 독서코칭</b>으로 생각을 키웁니다.</p>
       <p class="who">책나무 산동독서논술학원</p>
       <div class="cta">
         <a class="btn solid" href="https://m.place.naver.com/place/1898622309/booking" target="_blank" rel="noopener">방문 상담 예약</a>
         <a class="btn line" href="tel:0544764005"><span class="pc">전화 054-476-4005</span><span class="mo">전화 상담</span></a>
       </div>
     </div>
-    <div class="hero-art">
-      <img class="ha-main" src="img/space-class.jpg" alt="책나무 산동독서논술학원 수업실">
-      <img class="ha-sheet" src="img/work/ck_02.jpg" alt="선생님이 직접 첨삭한 활동지">
-      <div class="ha-badge"><b>4년 연속</b><span>책나무 우수지점</span></div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 560 500" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="glow" cx="50%" cy="45%" r="50%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+          <linearGradient id="pageL" x1="0" x2="1"><stop offset="0" stop-color="#F6EEDD"/><stop offset="1" stop-color="#FFFDF8"/></linearGradient>
+          <linearGradient id="pageR" x1="1" x2="0"><stop offset="0" stop-color="#F6EEDD"/><stop offset="1" stop-color="#FFFDF8"/></linearGradient>
+        </defs>
+        <circle cx="280" cy="210" r="230" fill="url(#glow)"/>
+        <!-- 땅 그림자 -->
+        <ellipse cx="270" cy="452" rx="220" ry="22" fill="#1F4D3A" opacity=".08"/>
+        <!-- 나무줄기 -->
+        <path d="M262 380 C258 330 250 300 240 262 M268 380 C274 320 286 292 300 250 M265 380 C266 330 265 270 266 200" stroke="#7A5B3A" stroke-width="16" stroke-linecap="round" fill="none"/>
+        <path d="M244 268 C220 250 200 246 180 250 M296 258 C322 238 346 236 368 242" stroke="#7A5B3A" stroke-width="10" stroke-linecap="round" fill="none"/>
+        <!-- 잎 덩어리 -->
+        <g>
+          <circle cx="190" cy="205" r="70" fill="#5E8F6F"/>
+          <circle cx="345" cy="200" r="74" fill="#4F8263"/>
+          <circle cx="268" cy="150" r="88" fill="#2E6B51"/>
+          <circle cx="215" cy="125" r="56" fill="#3D7A5C"/>
+          <circle cx="325" cy="118" r="58" fill="#3D7A5C"/>
+          <circle cx="268" cy="80" r="54" fill="#1F4D3A"/>
+          <circle cx="150" cy="240" r="40" fill="#7BA585"/>
+          <circle cx="392" cy="245" r="42" fill="#7BA585"/>
+          <!-- 잎 반짝임 -->
+          <circle cx="240" cy="62" r="16" fill="#fff" opacity=".10"/>
+          <circle cx="175" cy="180" r="20" fill="#fff" opacity=".08"/>
+        </g>
+        <!-- 열매 = 글자 -->
+        <g font-family="Pretendard, sans-serif" font-weight="800" font-size="22" text-anchor="middle">
+          <g><circle cx="200" cy="150" r="20" fill="#F2C46B"/><text x="200" y="158" fill="#6B4A12">ㄱ</text></g>
+          <g><circle cx="330" cy="140" r="20" fill="#F2C46B"/><text x="330" y="148" fill="#6B4A12">ㄴ</text></g>
+          <g><circle cx="268" cy="108" r="20" fill="#FBF3E0"/><text x="268" y="116" fill="#1F4D3A">가</text></g>
+          <g><circle cx="168" cy="232" r="18" fill="#FBF3E0"/><text x="168" y="240" fill="#1F4D3A" font-size="19">글</text></g>
+          <g><circle cx="372" cy="228" r="18" fill="#F2C46B"/><text x="372" y="236" fill="#6B4A12" font-size="19">ㅎ</text></g>
+          <g><circle cx="280" cy="200" r="18" fill="#F2C46B"/><text x="280" y="208" fill="#6B4A12" font-size="19">ㄷ</text></g>
+        </g>
+        <!-- 펼친 책 -->
+        <path d="M60 372 Q160 344 266 378 L266 446 Q160 414 60 440 Z" fill="#1F4D3A"/>
+        <path d="M472 372 Q372 344 266 378 L266 446 Q372 414 472 440 Z" fill="#1F4D3A"/>
+        <path d="M72 362 Q165 334 264 368 L264 432 Q165 402 72 428 Z" fill="url(#pageL)" stroke="#E3D6BC"/>
+        <path d="M460 362 Q367 334 268 368 L268 432 Q367 402 460 428 Z" fill="url(#pageR)" stroke="#E3D6BC"/>
+        <g stroke="#E0D2B5" stroke-width="3" stroke-linecap="round">
+          <path d="M100 372 Q160 356 238 376"/><path d="M100 388 Q160 372 238 392"/><path d="M100 404 Q150 391 200 404"/>
+          <path d="M296 376 Q372 356 432 372"/><path d="M296 392 Q372 372 432 388"/><path d="M336 404 Q382 391 432 404"/>
+        </g>
+        <!-- 책 사이 뿌리 -->
+        <path d="M266 378 C250 392 236 396 222 398 M266 378 C282 392 298 396 312 398" stroke="#7A5B3A" stroke-width="5" stroke-linecap="round" fill="none" opacity=".8"/>
+        <!-- 작은 책 더미 -->
+        <g transform="translate(70 300)">
+          <rect x="0" y="40" width="82" height="16" rx="3" fill="#C9973F"/>
+          <rect x="6" y="24" width="72" height="16" rx="3" fill="#5E8F6F"/>
+          <rect x="2" y="8" width="78" height="16" rx="3" fill="#E8F0E9" stroke="#C9D8CC"/>
+          <rect x="10" y="44" width="40" height="3" rx="1.5" fill="#fff" opacity=".6"/>
+        </g>
+        <!-- 나뭇잎 몇 장 -->
+        <path d="M110 150 q14 -18 30 -6 q-14 18 -30 6z" fill="#7BA585"/>
+        <path d="M430 160 q16 -14 28 2 q-16 14 -28 -2z" fill="#5E8F6F"/>
+        <path d="M455 300 q12 -16 26 -4 q-12 16 -26 4z" fill="#7BA585"/>
+      </svg>
       <img class="soli" src="img/chaeksoli_read.png" alt="">
     </div>
   </div>
@@ -490,13 +556,12 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
       </nav>
       <div class="b2">
         <div class="bx go">
-          <h3>신청 · 문의</h3>
+          <h3>상담 · 문의</h3>
           <div class="bl">
             <a href="https://m.place.naver.com/place/1898622309/booking" target="_blank" rel="noopener">상담 예약</a>
             <a href="https://pf.kakao.com/_MFqxeX/chat" target="_blank" rel="noopener">카톡 문의</a>
-            <a href="https://booktree-gumi.github.io/sinchung/" target="_blank" rel="noopener">보강 · 결석</a>
             <a href="https://booktree-gumi.github.io/winter/" target="_blank" rel="noopener">겨울특강 신청</a>
-            <a href="https://booktree-gumi.github.io/cha/" target="_blank" rel="noopener">차량 시간표</a>
+            <a href="#mem" class="memb" onclick="openMem(event)">재원생</a>
           </div>
         </div>
         <div class="bx sns">
@@ -694,14 +759,14 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
           <dt>주소</dt><dd>경북 구미시 산동읍 신당1로2길 15, 601·602호<small>6층 · 산동 새마을금고 맞은편</small></dd>
           <dt>전화</dt><dd>054-476-4005<small>문자 010-2069-0885</small></dd>
           <dt>운영</dt><dd>평일 13:00 ~ 19:00<small>토요일 · 공휴일 휴원</small></dd>
-          <dt>차량</dt><dd>블랙 · 퍼플 · 그린 3대 운행<small>해마루초 · 인덕초 · 신당초 · 동부초 · 원당초와 산동 아파트 단지 · 정류장별 시간은 「차량 시간표」에서</small></dd>
+          <dt>차량</dt><dd>블랙 · 퍼플 · 그린 3대 운행<small>해마루초 · 인덕초 · 신당초 · 동부초 · 원당초와 산동 아파트 단지 · 정류장별 시간은 「재원생 → 차량 시간표」에서</small></dd>
           <dt>카톡</dt><dd><a href="https://pf.kakao.com/_MFqxeX" target="_blank" rel="noopener" style="text-decoration:underline;text-underline-offset:3px">채널 「책나무 산동독서논술학원」</a><small>카카오톡에서 검색 · 결석·보강·시간 변경도 여기서</small></dd>
         </dl>
         <div class="links">
           <a href="https://naver.me/5B12ialY" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span>네이버 지도</a>
-          <a href="https://booktree-gumi.github.io/cha/" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="11" rx="3"/><circle cx="7.5" cy="18.5" r="1.5"/><circle cx="16.5" cy="18.5" r="1.5"/><path d="M3 11h18"/></svg></span>차량 시간표</a>
+          
           <a href="https://pf.kakao.com/_MFqxeX/chat" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 4c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 5.9L6.5 20l3.8-2.2c.6.1 1.1.2 1.7.2 5 0 9-3.1 9-7s-4-7-9-7z"/></svg></span>카카오톡 상담</a>
-          <a href="https://booktree-gumi.github.io/sinchung/" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></span>보강 · 결석 신청</a>
+          <a href="#mem" onclick="openMem(event)"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg></span>재원생 (아이 방 · 보강 · 차량)</a>
         </div>
       </div>
       <div class="card">
@@ -745,6 +810,32 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
   <a class="on" href="https://m.place.naver.com/place/1898622309/booking" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>상담 예약</a>
 </nav>
 
+<dialog id="mem">
+  <div class="mh"><small>FOR STUDENTS</small><h3>재원생 바로가기</h3><button type="button" onclick="document.getElementById('mem').close()" aria-label="닫기">×</button></div>
+  <div class="mb">
+    <div id="roomLinks"></div>
+    <p class="note" id="roomNote">「우리 아이 방」은 학원에서 카톡으로 보내 드린 주소로 처음 한 번 들어가 주세요. 그다음부터는 이 폰에서 여기 눌러 바로 열려요.</p>
+    <a href="https://booktree-gumi.github.io/sinchung/" target="_blank" rel="noopener"><span class="i"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></span><span><b>보강 · 결석 신청</b><small>시간 · 차량 변경도 여기서</small></span></a>
+    <a href="https://booktree-gumi.github.io/cha/" target="_blank" rel="noopener"><span class="i"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="11" rx="3"/><circle cx="7.5" cy="18.5" r="1.5"/><circle cx="16.5" cy="18.5" r="1.5"/><path d="M3 11h18"/></svg></span><span><b>차량 시간표</b><small>블랙 · 퍼플 · 그린 정류장별 시간</small></span></a>
+  </div>
+</dialog>
+<script>
+function openMem(e){
+  if (e) e.preventDefault();
+  var box = document.getElementById('roomLinks'), note = document.getElementById('roomNote'), keys = [];
+  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^room_[0-9a-f]{20}$/.test(k) && localStorage.getItem(k)) keys.push(k.slice(5)); } } catch (x) {}
+  var ic = '<span class="i"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></span>';
+  if (keys.length) {
+    box.innerHTML = keys.map(function(k, n){ return '<a href="https://booktree-gumi.github.io/room/?k=' + k + '" target="_blank" rel="noopener">' + ic + '<span><b>우리 아이 방' + (keys.length > 1 ? ' ' + (n + 1) : '') + '</b><small>신청 · 수업 한 장면 · 피드백 · 칭찬 도장</small></span></a>'; }).join('');
+    note.style.display = 'none';
+  } else {
+    box.innerHTML = '<a href="#" onclick="document.getElementById(\'roomNote\').style.display=\'block\';return false">' + ic + '<span><b>우리 아이 방</b><small>신청 · 수업 한 장면 · 피드백 · 칭찬 도장</small></span></a>';
+    note.style.display = 'none';
+  }
+  var m = document.getElementById('mem'); if (m.showModal) m.showModal(); else m.setAttribute('open', '');
+  var mn = document.getElementById('mnav'); if (mn) mn.classList.remove('on');
+}
+</script>
 <script src="posts.js"></script>
 <script>
 (function(){
