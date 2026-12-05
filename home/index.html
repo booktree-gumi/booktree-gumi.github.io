@@ -55,7 +55,7 @@ nav.top a:hover{background:var(--mint)}
 .hero h1{font-size:clamp(34px,5vw,54px);line-height:1.28;letter-spacing:-.035em;font-weight:800;margin:22px 0 18px}
 .hero h1 em{font-style:normal;color:var(--g)}
 .hero h1 .q{color:var(--g3);font-weight:700}
-.hero p.lead{font-size:clamp(16px,1.6vw,18.5px);color:var(--sub);max-width:30em}
+.hero p.lead{font-size:clamp(16px,1.6vw,18.5px);color:var(--sub);max-width:27em;text-wrap:balance;word-break:keep-all}
 .hero .who{margin-top:14px;font-size:17px;font-weight:700;color:var(--g)}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:14px;font-weight:700;font-size:16px;border:1.5px solid var(--g);transition:.15s}
@@ -63,14 +63,13 @@ nav.top a:hover{background:var(--mint)}
 .btn.solid:hover{background:var(--g2)}
 .btn.line{color:var(--g);background:#fff}
 .btn.line:hover{background:var(--mint2)}
-.hero-art{position:relative}
-.hero-art svg{width:100%;height:auto}
-.hero-art .soli{position:absolute;width:30%;right:2%;bottom:6%;filter:drop-shadow(0 10px 14px rgba(31,77,58,.18))}
-.facts{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:var(--r);background:#fff;margin-top:8px}
-.facts div{padding:20px 18px;text-align:center}
-.facts div+div{border-left:1px solid var(--line)}
-.facts strong{display:block;font-size:26px;font-weight:800;color:var(--g);letter-spacing:-.02em}
-.facts span{font-size:14px;color:var(--sub)}
+.hero-art{position:relative;aspect-ratio:1/.86;max-width:560px;width:100%;justify-self:center}
+.ha-main{position:absolute;left:0;top:0;width:84%;aspect-ratio:4/3;object-fit:cover;border-radius:26px;box-shadow:0 18px 40px rgba(31,77,58,.18)}
+.ha-sheet{position:absolute;right:0;bottom:0;width:36%;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:10px;border:6px solid #fff;transform:rotate(5deg);box-shadow:0 14px 30px rgba(0,0,0,.18);background:#fff}
+.ha-badge{position:absolute;left:5%;bottom:3%;background:var(--g);color:#fff;border-radius:18px;padding:14px 20px;box-shadow:0 12px 26px rgba(31,77,58,.28);text-align:left}
+.ha-badge b{display:block;font-size:clamp(22px,2.6vw,30px);font-weight:800;letter-spacing:-.03em;color:#F2C46B;line-height:1.15}
+.ha-badge span{font-size:14.5px;font-weight:700;opacity:.92}
+.hero-art .soli{position:absolute;width:20%;left:52%;bottom:-2%;filter:drop-shadow(0 10px 14px rgba(31,77,58,.18))}
 
 /* 공통 구역 */
 section{padding:96px 0}
@@ -272,7 +271,7 @@ footer .sns{display:flex;gap:16px;margin-top:8px}
   .menu-btn{display:block}
   .brand span{font-size:16px}
   .hero .wrap.top{grid-template-columns:1fr;padding-top:36px;text-align:center}
-  .hero p.lead{margin:0 auto}
+  .hero p.lead{margin:0 auto}.hero .who{display:none}.hero .wrap.top{padding-top:28px}.hero h1{margin:16px 0 14px}.cta{margin-top:22px}
   .cta{justify-content:center}
   .hero-art{max-width:520px;margin:0 auto}
   .facts{grid-template-columns:repeat(2,1fr)}
@@ -303,7 +302,7 @@ footer .sns{display:flex;gap:16px;margin-top:8px}
   .float{right:12px;bottom:12px}
   .float .f1{display:none}
   .float a{padding:12px 16px;font-size:15px}
-  .hero-art .soli{width:28%}
+  .hero-art .soli{width:20%}
 }
 .mo{display:none}
 @media (max-width:520px){.pc{display:none}.mo{display:inline}}
@@ -449,85 +448,23 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
 <div class="hero">
   <div class="wrap top">
     <div>
-      <span class="eyebrow"><b></b>구미 산동 · 유치부부터 중등부까지</span>
-      <h1><span class="q">“</span>모든 공부의 시작은<br><em>독서</em>입니다.<span class="q">”</span></h1>
-      <p class="lead">읽고, 생각하고, 말하고, 쓰는 모든 과정을<br>1:1로 함께합니다.</p>
+      <span class="eyebrow"><b></b>4년 연속 책나무 우수지점 · 구미 산동</span>
+      <h1>뿌리는 <em>책</em>으로,<br>열매는 <em>글</em>로.</h1>
+      <p class="lead">내 책을 끝까지 읽고 선생님과 마주 앉아 이야기합니다. 쓴 글은 선생님이 한 장 한 장 직접 고쳐 줍니다.</p>
       <p class="who">책나무 산동독서논술학원</p>
       <div class="cta">
         <a class="btn solid" href="https://m.place.naver.com/place/1898622309/booking" target="_blank" rel="noopener">방문 상담 예약</a>
         <a class="btn line" href="tel:0544764005"><span class="pc">전화 054-476-4005</span><span class="mo">전화 상담</span></a>
       </div>
     </div>
-    <div class="hero-art" aria-hidden="true">
-      <svg viewBox="0 0 560 500" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <radialGradient id="glow" cx="50%" cy="45%" r="50%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-          <linearGradient id="pageL" x1="0" x2="1"><stop offset="0" stop-color="#F6EEDD"/><stop offset="1" stop-color="#FFFDF8"/></linearGradient>
-          <linearGradient id="pageR" x1="1" x2="0"><stop offset="0" stop-color="#F6EEDD"/><stop offset="1" stop-color="#FFFDF8"/></linearGradient>
-        </defs>
-        <circle cx="280" cy="210" r="230" fill="url(#glow)"/>
-        <!-- 땅 그림자 -->
-        <ellipse cx="270" cy="452" rx="220" ry="22" fill="#1F4D3A" opacity=".08"/>
-        <!-- 나무줄기 -->
-        <path d="M262 380 C258 330 250 300 240 262 M268 380 C274 320 286 292 300 250 M265 380 C266 330 265 270 266 200" stroke="#7A5B3A" stroke-width="16" stroke-linecap="round" fill="none"/>
-        <path d="M244 268 C220 250 200 246 180 250 M296 258 C322 238 346 236 368 242" stroke="#7A5B3A" stroke-width="10" stroke-linecap="round" fill="none"/>
-        <!-- 잎 덩어리 -->
-        <g>
-          <circle cx="190" cy="205" r="70" fill="#5E8F6F"/>
-          <circle cx="345" cy="200" r="74" fill="#4F8263"/>
-          <circle cx="268" cy="150" r="88" fill="#2E6B51"/>
-          <circle cx="215" cy="125" r="56" fill="#3D7A5C"/>
-          <circle cx="325" cy="118" r="58" fill="#3D7A5C"/>
-          <circle cx="268" cy="80" r="54" fill="#1F4D3A"/>
-          <circle cx="150" cy="240" r="40" fill="#7BA585"/>
-          <circle cx="392" cy="245" r="42" fill="#7BA585"/>
-          <!-- 잎 반짝임 -->
-          <circle cx="240" cy="62" r="16" fill="#fff" opacity=".10"/>
-          <circle cx="175" cy="180" r="20" fill="#fff" opacity=".08"/>
-        </g>
-        <!-- 열매 = 글자 -->
-        <g font-family="Pretendard, sans-serif" font-weight="800" font-size="22" text-anchor="middle">
-          <g><circle cx="200" cy="150" r="20" fill="#F2C46B"/><text x="200" y="158" fill="#6B4A12">ㄱ</text></g>
-          <g><circle cx="330" cy="140" r="20" fill="#F2C46B"/><text x="330" y="148" fill="#6B4A12">ㄴ</text></g>
-          <g><circle cx="268" cy="108" r="20" fill="#FBF3E0"/><text x="268" y="116" fill="#1F4D3A">가</text></g>
-          <g><circle cx="168" cy="232" r="18" fill="#FBF3E0"/><text x="168" y="240" fill="#1F4D3A" font-size="19">글</text></g>
-          <g><circle cx="372" cy="228" r="18" fill="#F2C46B"/><text x="372" y="236" fill="#6B4A12" font-size="19">ㅎ</text></g>
-          <g><circle cx="280" cy="200" r="18" fill="#F2C46B"/><text x="280" y="208" fill="#6B4A12" font-size="19">ㄷ</text></g>
-        </g>
-        <!-- 펼친 책 -->
-        <path d="M60 372 Q160 344 266 378 L266 446 Q160 414 60 440 Z" fill="#1F4D3A"/>
-        <path d="M472 372 Q372 344 266 378 L266 446 Q372 414 472 440 Z" fill="#1F4D3A"/>
-        <path d="M72 362 Q165 334 264 368 L264 432 Q165 402 72 428 Z" fill="url(#pageL)" stroke="#E3D6BC"/>
-        <path d="M460 362 Q367 334 268 368 L268 432 Q367 402 460 428 Z" fill="url(#pageR)" stroke="#E3D6BC"/>
-        <g stroke="#E0D2B5" stroke-width="3" stroke-linecap="round">
-          <path d="M100 372 Q160 356 238 376"/><path d="M100 388 Q160 372 238 392"/><path d="M100 404 Q150 391 200 404"/>
-          <path d="M296 376 Q372 356 432 372"/><path d="M296 392 Q372 372 432 388"/><path d="M336 404 Q382 391 432 404"/>
-        </g>
-        <!-- 책 사이 뿌리 -->
-        <path d="M266 378 C250 392 236 396 222 398 M266 378 C282 392 298 396 312 398" stroke="#7A5B3A" stroke-width="5" stroke-linecap="round" fill="none" opacity=".8"/>
-        <!-- 작은 책 더미 -->
-        <g transform="translate(70 300)">
-          <rect x="0" y="40" width="82" height="16" rx="3" fill="#C9973F"/>
-          <rect x="6" y="24" width="72" height="16" rx="3" fill="#5E8F6F"/>
-          <rect x="2" y="8" width="78" height="16" rx="3" fill="#E8F0E9" stroke="#C9D8CC"/>
-          <rect x="10" y="44" width="40" height="3" rx="1.5" fill="#fff" opacity=".6"/>
-        </g>
-        <!-- 나뭇잎 몇 장 -->
-        <path d="M110 150 q14 -18 30 -6 q-14 18 -30 6z" fill="#7BA585"/>
-        <path d="M430 160 q16 -14 28 2 q-16 14 -28 -2z" fill="#5E8F6F"/>
-        <path d="M455 300 q12 -16 26 -4 q-12 16 -26 4z" fill="#7BA585"/>
-      </svg>
+    <div class="hero-art">
+      <img class="ha-main" src="img/space-class.jpg" alt="책나무 산동독서논술학원 수업실">
+      <img class="ha-sheet" src="img/work/ck_02.jpg" alt="선생님이 직접 첨삭한 활동지">
+      <div class="ha-badge"><b>4년 연속</b><span>책나무 우수지점</span></div>
       <img class="soli" src="img/chaeksoli_read.png" alt="">
     </div>
   </div>
   <div class="wrap" style="padding-bottom:56px">
-    <div class="facts">
-      <div><strong>8,000권+</strong><span>학원 장서</span></div>
-      <div><strong>1:1</strong><span>독서코칭 · 북토킹</span></div>
-      <div><strong>10명</strong><span>독후감 대회 수상</span></div>
-      <div><strong>매월</strong><span>학부모 월간 리포트</span></div>
-    </div>
-
     <div class="board" id="board">
       <h2>둘러보기</h2>
       <nav class="qgrid">
@@ -563,7 +500,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
 <section id="about">
   <div class="wrap about">
     <div>
-      <blockquote>“뿌리는 책으로,<br>열매는 글로.”<span>다독과 정독이 함께 자라는 곳, 책나무</span></blockquote>
+      <blockquote>“읽었다 치고”가 아니라,<br>제대로 읽습니다.<span>다독과 정독이 함께 자라는 곳, 책나무</span></blockquote>
       <p>책나무는 ‘읽었다 치고’ 활동지를 푸는 곳이 아니라 <b>제대로 읽는</b> 곳입니다. 아이는 개인 맞춤 시간표에 따라 스스로 책을 고르고, 끝까지 몰입해 읽습니다. 읽은 내용을 확인하고, 선생님과 1:1로 이야기하며 생각을 꺼내고, 마지막에는 자기 글로 써 봅니다.</p>
     </div>
     <div class="steps">
