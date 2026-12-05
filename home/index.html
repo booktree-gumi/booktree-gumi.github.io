@@ -238,9 +238,7 @@ section{padding:96px 0}
 .work p.w span{font-size:13px;opacity:.8}
 .wtabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .wtabs button{font:inherit;font-size:14.5px;font-weight:700;color:var(--g);background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 15px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-.wtabs button span{font-size:12px;font-weight:700;color:var(--g3);background:var(--mint);border-radius:999px;padding:1px 7px}
 .wtabs button.on{background:#1F4D3A;border-color:#1F4D3A;color:#fff}
-.wtabs button.on span{background:rgba(255,255,255,.18);color:#fff}
 .wtabs button::after{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);margin-left:2px;transition:transform .25s}
 .wtabs button.on::after{transform:rotate(-135deg) translate(-2px,-1px)}
 .wtabs button:hover{border-color:#1F4D3A}
@@ -249,10 +247,6 @@ section{padding:96px 0}
 .work .wclose[hidden]{display:none}
 @keyframes wdeal{0%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.32) rotate(var(--r))}25%{opacity:1}100%{opacity:1;transform:none}}
 .work .strip.go figure{animation:wdeal .62s cubic-bezier(.18,.9,.25,1.08) both;animation-delay:calc(var(--i) * 55ms)}
-.wtabs button.best{border-color:#c9a24a;color:#8a6414;background:#fff9ea}
-.wtabs button.best span{background:#f6e7bf;color:#8a6414}
-.wtabs button.best.on{background:#c9a24a;border-color:#c9a24a;color:#fff}
-.wtabs button.best.on span{background:rgba(255,255,255,.25);color:#fff}
 @media (prefers-reduced-motion:reduce){.work .strip.go figure{animation:none}}
 .work .strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px 12px;margin-top:4px}
 .work .strip[hidden]{display:none}
@@ -764,8 +758,8 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
     <div class="work">
       <h3>실제 수업 활동지</h3>
       <p class="w">아이들이 직접 쓰고, 선생님이 고칠 곳 · 칭찬 · 질문 · 마무리 글을 써 준 활동지입니다. 갈래를 누르면 활동지가 펼쳐지고, 한 장을 누르면 크게 볼 수 있어요. <span>(학생 이름은 흐리게 가렸습니다)</span></p>
-      <div class="wtabs" id="wtabs" role="group" aria-label="활동지 갈래"><button type="button" aria-expanded="false" data-w="6" class="best">잘 쓴 글</button><button type="button" aria-expanded="false" data-w="0">독후활동</button><button type="button" aria-expanded="false" data-w="1">교과연계</button><button type="button" aria-expanded="false" data-w="2">문학</button><button type="button" aria-expanded="false" data-w="3">신문 읽기</button><button type="button" aria-expanded="false" data-w="4">한국사</button><button type="button" aria-expanded="false" data-w="5">특별 활동</button></div>
-        <div class="strip" data-w="6" hidden>
+      <div class="wtabs" id="wtabs" role="group" aria-label="활동지 갈래"><button type="button" aria-expanded="false" data-w="0">독후활동</button><button type="button" aria-expanded="false" data-w="1">교과연계</button><button type="button" aria-expanded="false" data-w="2">문학</button><button type="button" aria-expanded="false" data-w="3">신문 읽기</button><button type="button" aria-expanded="false" data-w="4">한국사</button><button type="button" aria-expanded="false" data-w="5">특별 활동</button></div>
+        <div class="strip" data-w="0" hidden>
           <figure><button type="button" class="wz" data-src="img/work/ws_1.jpg"><img src="img/work/ws_1.jpg" alt="4학년 · 주장하는 글 「설득」 실제 활동지" loading="lazy"></button><figcaption>4학년 · 주장하는 글 「설득」</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/ws_2.jpg"><img src="img/work/ws_2.jpg" alt="위인 독서 감상문 · 이종욱 실제 활동지" loading="lazy"></button><figcaption>위인 독서 감상문 · 이종욱</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/ws_3.jpg"><img src="img/work/ws_3.jpg" alt="5학년 · 체험과 감상을 담은 글 실제 활동지" loading="lazy"></button><figcaption>5학년 · 체험과 감상을 담은 글</figcaption></figure>
@@ -774,8 +768,6 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
           <figure><button type="button" class="wz" data-src="img/work/ws_6.jpg"><img src="img/work/ws_6.jpg" alt="4학년 · 독서 감상문 실제 활동지" loading="lazy"></button><figcaption>4학년 · 독서 감상문</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/ws_7.jpg"><img src="img/work/ws_7.jpg" alt="5학년 · 설명하는 글 요약 실제 활동지" loading="lazy"></button><figcaption>5학년 · 설명하는 글 요약</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/ws_9.jpg"><img src="img/work/ws_9.jpg" alt="3학년 · 독서 감상문 실제 활동지" loading="lazy"></button><figcaption>3학년 · 독서 감상문</figcaption></figure>
-        </div>
-        <div class="strip" data-w="0" hidden>
           <figure><button type="button" class="wz" data-src="img/work/dh_11.jpg"><img src="img/work/dh_11.jpg" alt="위인 독서 감상문 · 헬렌 켈러 (퇴고) 실제 활동지" loading="lazy"></button><figcaption>위인 독서 감상문 · 헬렌 켈러 (퇴고)</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/dh_8.jpg"><img src="img/work/dh_8.jpg" alt="문학 독서 감상문 · 마음이 자라는 소리 실제 활동지" loading="lazy"></button><figcaption>문학 독서 감상문 · 마음이 자라는 소리</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/dh_9.jpg"><img src="img/work/dh_9.jpg" alt="과학 독서 감상문 · 미래 식량 실제 활동지" loading="lazy"></button><figcaption>과학 독서 감상문 · 미래 식량</figcaption></figure>
