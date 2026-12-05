@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>책나무 산동독서논술학원 | 구미 산동 독서논술</title>
-<meta name="description" content="구미 산동 책나무 독서논술학원. 8,000권 장서와 1:1 독서코칭으로 유치부부터 중등부까지 읽고, 말하고, 쓰는 힘을 기릅니다.">
+<meta name="description" content="구미 산동 책나무 독서논술학원. 10,000권 장서와 1:1 독서코칭으로 유치부부터 중등부까지 읽고, 말하고, 쓰는 힘을 기릅니다.">
 <meta property="og:title" content="책나무 산동독서논술학원">
 <meta property="og:description" content="뿌리는 책으로, 열매는 글로. 4년 연속 책나무 우수지점 · 유치부부터 중등부까지">
 <meta property="og:type" content="website">
@@ -79,6 +79,26 @@ nav.top a:hover{background:var(--mint)}
 
 .hero-board{background:#fff;padding-top:8px}
 
+/* 첫 화면 움직임 */
+@keyframes upIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes shine{0%,62%{transform:translateX(-120%) skewX(-20deg)}82%,100%{transform:translateX(260%) skewX(-20deg)}}
+@keyframes glow{0%,100%{box-shadow:0 6px 18px rgba(154,107,31,.10)}50%{box-shadow:0 6px 24px rgba(201,151,63,.32)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.55}}
+.award-top{position:relative;overflow:hidden;animation:upIn .7s ease-out both,glow 3.2s ease-in-out 1s infinite}
+.award-top::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;background:linear-gradient(90deg,transparent,rgba(242,196,107,.45),rgba(255,255,255,.85),rgba(242,196,107,.45),transparent);animation:shine 4.2s ease-in-out .9s infinite;pointer-events:none}
+.award-top .tx b{background:linear-gradient(90deg,var(--g) 0%,var(--g) 40%,#C9973F 50%,var(--g) 60%,var(--g) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:txtshine 4.2s ease-in-out .9s infinite}
+@keyframes txtshine{0%,62%{background-position:100% 0}82%,100%{background-position:0 0}}
+.hero h1{animation:upIn .8s ease-out .15s both}
+.hero p.lead{animation:upIn .8s ease-out .3s both}
+.hero .who{animation:upIn .8s ease-out .42s both}
+.hero .cta{animation:upIn .8s ease-out .54s both}
+.hero-art svg{animation:upIn 1s ease-out .2s both}
+.hero-art .soli{animation:floaty 3.6s ease-in-out 1.2s infinite}
+.hero-art svg circle[fill="#F2C46B"]{animation:twinkle 2.8s ease-in-out infinite}
+.hero-art svg g g:nth-child(2) circle{animation-delay:.7s}.hero-art svg g g:nth-child(5) circle{animation-delay:1.4s}.hero-art svg g g:nth-child(6) circle{animation-delay:2.1s}
+@media (prefers-reduced-motion:reduce){.award-top,.award-top::after,.award-top .tx b,.hero h1,.hero p.lead,.hero .who,.hero .cta,.hero-art svg,.hero-art .soli,.hero-art svg circle{animation:none !important}.award-top .tx b{color:var(--g)}}
+
 /* 소개 영상 */
 .film{position:relative;max-width:960px;margin:0 auto 56px;border-radius:24px;overflow:hidden;background:#1F4D3A;box-shadow:0 20px 50px rgba(31,77,58,.18);aspect-ratio:16/9}
 .film video{display:block;width:100%;height:100%;object-fit:cover}
@@ -134,7 +154,7 @@ section{padding:96px 0}
 .bx.sns .ig{background:radial-gradient(circle at 30% 110%,#FDCB52 0 25%,#E1306C 55%,#833AB4 90%);position:relative}
 .bx.sns .ig::after{content:"";width:9px;height:9px;border:2px solid #fff;border-radius:50%}
 @media (max-width:900px){.b2{grid-template-columns:1fr}}
-@media (max-width:520px){.bx.go .bl{grid-template-columns:1fr 1fr}.bx.go a:last-child{grid-column:1/-1}.bx.go a,.bx.sns a{font-size:14.5px}}
+@media (max-width:520px){.bx.go .bl{grid-template-columns:1fr 1fr}.bx.go a,.bx.sns a{font-size:14.5px}}
 .award .aw-ph{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;margin-top:14px;background:#eee}
 .award .aw-ph.top{object-position:top}
 .space{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:230px 230px;gap:14px;margin-top:56px}
@@ -284,7 +304,6 @@ footer .copy b{font-size:12.5px;letter-spacing:.14em;color:#C9D6CD}
 .memb{background:var(--gold2) !important;color:#1B3A2C !important}
 nav.top a.top-mem{background:var(--g);color:#fff}
 nav.top a.top-mem:hover{background:var(--g2)}
-.mnav .apply a.memb{grid-column:1/-1}
 #mem{border:0;border-radius:24px;padding:0;width:min(420px,calc(100% - 32px));margin:auto;box-shadow:0 30px 80px rgba(0,0,0,.35)}
 #mem::backdrop{background:rgba(15,30,22,.55)}
 #mem .mh{background:var(--g);color:#fff;padding:24px 24px 20px;position:relative}
@@ -479,7 +498,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
       <a href="https://m.place.naver.com/place/1898622309/booking" target="_blank" rel="noopener">상담 예약</a>
       <a href="https://pf.kakao.com/_MFqxeX/chat" target="_blank" rel="noopener">카톡 문의</a>
       <a href="https://booktree-gumi.github.io/winter/" target="_blank" rel="noopener">겨울특강 신청</a>
-      <a href="#mem" class="memb" onclick="openMem(event)">재원생</a>
+      <a href="#mem" class="memb" onclick="openMem(event)">재원생 바로가기</a>
       <a href="https://blog.naver.com/booktree5004" target="_blank" rel="noopener">블로그</a>
       <a href="https://www.instagram.com/booktree_gumi/" target="_blank" rel="noopener">인스타그램</a>
     </div>
@@ -580,7 +599,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
             <a href="https://m.place.naver.com/place/1898622309/booking" target="_blank" rel="noopener">상담 예약</a>
             <a href="https://pf.kakao.com/_MFqxeX/chat" target="_blank" rel="noopener">카톡 문의</a>
             <a href="https://booktree-gumi.github.io/winter/" target="_blank" rel="noopener">겨울특강 신청</a>
-            <a href="#mem" class="memb" onclick="openMem(event)">재원생</a>
+            <a href="#mem" class="memb" onclick="openMem(event)">재원생 바로가기</a>
           </div>
         </div>
         <div class="bx sns">
@@ -621,7 +640,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
     <div class="space">
       <figure><img src="img/space-class.jpg" alt="책나무 산동독서논술학원 수업실" loading="lazy"><figcaption>수업실 · 읽고 쓰는 자리</figcaption></figure>
       <figure><img src="img/space-anne.jpg" alt="‘책은 나에게 무한한 가능성을 이야기해’ 입간판" loading="lazy"></figure>
-      <figure><img src="img/space-library.jpg" alt="학원 서가" loading="lazy"><figcaption>8,000권 서가</figcaption></figure>
+      <figure><img src="img/space-library.jpg" alt="학원 서가" loading="lazy"><figcaption>10,000권 서가</figcaption></figure>
       <figure><img src="img/space-library2.jpg" alt="학원 독서 공간" loading="lazy"><figcaption>몰입 독서 공간</figcaption></figure>
     </div>
   </div>
@@ -670,7 +689,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
   <div class="wrap">
     <div class="sec-h"><small>PROGRAM</small><h2>책나무 8대 프로그램</h2><p>처음 오면 진단부터, 그다음 아이에게 맞는 시간표를 짭니다.</p></div>
     <div class="vs">
-      <div><s>교재 몇 권</s><b>종이책 8,000권</b><small>수준별 · 분야별 실물 도서</small></div>
+      <div><s>교재 몇 권</s><b>종이책 10,000권</b><small>수준별 · 분야별 실물 도서</small></div>
       <div><s>학년 평균 일괄 교재</s><b>수준별 도서 · 활동</b><small>진단평가 · 북레벨 기준</small></div>
       <div><s>강의 듣고 끝</s><b>1:1 북토킹</b><small>읽은 책을 선생님과 1:1로</small></div>
       <div><s>숙제 확인만</s><b>선생님 직접 첨삭</b><small>고칠 곳 · 칭찬 · 질문 · 마무리 글</small></div>
