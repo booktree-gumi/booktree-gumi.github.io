@@ -199,6 +199,7 @@ section{padding:96px 0}
 .road-all img{display:block;max-width:560px;width:100%;margin:18px auto 0;border-radius:16px;border:1px solid var(--line)}
 .lit-strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:16px;padding-bottom:6px}
 .lit-strip img{flex:0 0 auto;width:calc(25% - 7.5px);max-width:none;aspect-ratio:4/5;object-fit:cover;border-radius:12px;border:1px solid var(--line);scroll-snap-align:start}
+@media (min-width:701px){.mid .lit-strip{display:grid;grid-template-columns:1fr 1fr;overflow:visible}.mid .lit-strip img{width:100%}}
 @media (max-width:700px){.lit-strip img{width:44%}}
 .award details{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
 .award summary{cursor:pointer;font-weight:700;font-size:15px;color:var(--g2);list-style:none}
@@ -294,6 +295,7 @@ section{padding:96px 0}
 .card ol li{display:grid;grid-template-columns:auto 1fr;gap:12px}
 .card ol b{font-size:13px;background:var(--mint);color:var(--g);border-radius:8px;padding:3px 9px;height:fit-content;white-space:nowrap}
 .card ol span{font-size:15.5px;color:#39433D}
+.mid-pic{display:block;width:100%;max-width:440px;margin:20px auto 0;border-radius:14px;border:1px solid var(--line)}
 .lit-num{display:flex;gap:10px;margin-top:16px}
 .lit-num div{flex:1;background:var(--mint2);border-radius:14px;padding:14px;text-align:center}
 .lit-num strong{display:block;font-size:24px;color:var(--g)}
@@ -767,7 +769,6 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
           <figure><button type="button" class="wz" data-src="img/work/ws_5.jpg"><img src="img/work/ws_5.jpg" alt="원리과학 · 과학 독서 감상문 실제 활동지" loading="lazy"></button><figcaption>원리과학 · 과학 독서 감상문</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/ws_6.jpg"><img src="img/work/ws_6.jpg" alt="4학년 · 독서 감상문 실제 활동지" loading="lazy"></button><figcaption>4학년 · 독서 감상문</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/ws_7.jpg"><img src="img/work/ws_7.jpg" alt="5학년 · 설명하는 글 요약 실제 활동지" loading="lazy"></button><figcaption>5학년 · 설명하는 글 요약</figcaption></figure>
-          <figure><button type="button" class="wz" data-src="img/work/ws_9.jpg"><img src="img/work/ws_9.jpg" alt="3학년 · 독서 감상문 실제 활동지" loading="lazy"></button><figcaption>3학년 · 독서 감상문</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/dh_11.jpg"><img src="img/work/dh_11.jpg" alt="위인 독서 감상문 · 헬렌 켈러 (퇴고) 실제 활동지" loading="lazy"></button><figcaption>위인 독서 감상문 · 헬렌 켈러 (퇴고)</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/dh_8.jpg"><img src="img/work/dh_8.jpg" alt="문학 독서 감상문 · 마음이 자라는 소리 실제 활동지" loading="lazy"></button><figcaption>문학 독서 감상문 · 마음이 자라는 소리</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/dh_9.jpg"><img src="img/work/dh_9.jpg" alt="과학 독서 감상문 · 미래 식량 실제 활동지" loading="lazy"></button><figcaption>과학 독서 감상문 · 미래 식량</figcaption></figure>
@@ -886,6 +887,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
           <li><b>분석</b><span>비문학 지문 구조 읽기, 신문으로 넓히는 배경지식</span></li>
           <li><b>쓰기</b><span>논설문·자소서·수필·수행평가 글쓰기, 시험 기간에는 인덕중 · 산동중 · 원당중 · 해마루중 등 학교별 내신 대비(문법)</span></li>
         </ol>
+        <img class="mid-pic" src="img/mid-promo.jpg" alt="중학교 국어의 시작, 책나무에서 준비합니다 — 문학 포트폴리오 · 비문학 독해 · 시사 독해 · 한국사·세계사 · 교과 개념어 · 수행평가 글쓰기 · 내신 대비" loading="lazy">
       </div>
       <div class="card">
         <span class="k">LITERATURE</span>
