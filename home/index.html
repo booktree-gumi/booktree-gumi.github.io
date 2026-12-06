@@ -21,8 +21,8 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"EducationalOrganization","name":"책나무 산동독서논술학원","alternateName":"책나무 구미 확장단지점","url":"https://booktree-gumi.github.io/home/","logo":"https://booktree-gumi.github.io/home/img/logo.png","image":"https://booktree-gumi.github.io/home/img/og.jpg","description":"구미 산동 독서논술학원. 1:1 맞춤 독서코칭으로 유치부부터 중등부까지 읽고, 말하고, 쓰는 힘을 기릅니다.","telephone":"+82-54-476-4005","address":{"@type":"PostalAddress","streetAddress":"신당1로2길 15, 601·602호","addressLocality":"구미시 산동읍","addressRegion":"경상북도","addressCountry":"KR"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"13:00","closes":"19:00"}],"sameAs":["https://blog.naver.com/booktree5004","https://www.instagram.com/booktree_gumi/","https://pf.kakao.com/_MFqxeX"]}
 </script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&display=swap">
 <style>
 :root{
@@ -631,7 +631,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
         <path d="M430 160 q16 -14 28 2 q-16 14 -28 -2z" fill="#5E8F6F"/>
         <path d="M455 300 q12 -16 26 -4 q-12 16 -26 4z" fill="#7BA585"/>
       </svg>
-      <img class="soli" src="img/chaeksoli_read.png" alt="">
+      <img class="soli" src="img/chaeksoli_read.webp" width="420" height="404" alt="" fetchpriority="high">
     </div>
   </div>
 </div>
@@ -671,7 +671,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
 <section id="about">
   <div class="wrap howto">
     <figure class="short">
-      <div class="vbox"><video src="img/day.mp4?v=2" poster="img/day.jpg" autoplay muted loop playsinline preload="metadata" aria-label="책나무의 하루 — 등원, 레벨에 맞는 책 고르기, 몰입 독서, BToS 독서퀴즈, 1:1 북토킹, 독후활동 글쓰기, 선생님 1:1 첨삭, 하원"></video><button type="button" class="snd" aria-label="소리 켜기"><span class="ic">🔇</span><span class="tx">소리 켜기</span></button></div>
+      <div class="vbox"><video data-src="img/day3.mp4" poster="img/day.jpg" muted loop playsinline preload="none" aria-label="책나무의 하루 — 등원, 레벨에 맞는 책 고르기, 몰입 독서, BToS 독서퀴즈, 1:1 북토킹, 독후활동 글쓰기, 선생님 1:1 첨삭, 하원"></video><button type="button" class="snd" aria-label="소리 켜기"><span class="ic">🔇</span><span class="tx">소리 켜기</span></button></div>
       <figcaption>책나무의 하루</figcaption>
     </figure>
     <div class="steps" id="steps">
@@ -1089,6 +1089,7 @@ d.addEventListener('click',function(e){if(e.target===d||e.target.classList.conta
 (function(){var b=document.querySelector('.short .snd');if(!b)return;var v=b.parentNode.querySelector('video');
 b.addEventListener('click',function(){var on=v.muted;v.muted=!on;if(on){v.currentTime=0;v.play();}
 b.classList.toggle('on',on);b.querySelector('.ic').textContent=on?'🔊':'🔇';b.querySelector('.tx').textContent=on?'소리 끄기':'소리 켜기';b.setAttribute('aria-label',on?'소리 끄기':'소리 켜기')});})();
+(function(){var v=document.querySelector('video[data-src]');if(!v)return;function go(){if(v.src)return;v.src=v.dataset.src;v.load();var p=v.play();if(p&&p.catch)p.catch(function(){})}if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting})){go();io.disconnect()}},{rootMargin:'400px'});io.observe(v)}else go()})();
 </script>
 </body>
 </html>
