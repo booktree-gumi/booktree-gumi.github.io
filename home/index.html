@@ -133,13 +133,8 @@ nav.top a:hover{background:var(--mint)}
 /* 소개 영상 */
 #about{padding-top:44px}
 @media (max-width:700px){#about{padding-top:30px}}
-.film{position:relative;max-width:960px;margin:0 auto 56px;border-radius:24px;overflow:hidden;background:#1F4D3A;box-shadow:0 20px 50px rgba(31,77,58,.18);aspect-ratio:16/9}
-.film video{display:block;width:100%;height:100%;object-fit:cover}
-.film figcaption{position:absolute;left:0;right:0;bottom:0;padding:40px 28px 20px;color:#fff;font-size:17px;font-weight:600;letter-spacing:-.01em;background:linear-gradient(0deg,rgba(15,35,26,.7),transparent)}
-.film figcaption b{color:#F2C46B;font-weight:800}
 .steps-h{font-size:14px;font-weight:700;letter-spacing:.04em;color:var(--g3);margin:0 0 4px}
 .steps-note{font-size:14.5px;color:var(--sub);margin:6px 0 0;padding-left:2px}
-@media (max-width:700px){.film{margin-bottom:36px;border-radius:18px}.film figcaption{font-size:14px;padding:28px 16px 12px}}
 
 /* 공통 구역 */
 section{padding:96px 0}
@@ -324,7 +319,6 @@ nav.top .sub a{padding:11px 16px;font-size:15.5px;line-height:1.4}
 .mstep h4{font-size:17px;color:var(--g);margin:0 0 4px}
 .mstep p{font-size:15.5px;line-height:1.65;color:#39433D;margin:0 0 4px}
 .mstep em{display:block;font-style:normal;font-weight:700;color:var(--g2);font-size:14.5px;margin-top:4px}.mid-yr{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px;display:grid;gap:8px}.mid-yr div{display:grid;grid-template-columns:62px 1fr;gap:10px;font-size:14.5px}.mid-yr dt{font-weight:800;color:var(--g)}.mid-yr dd{color:#4A544E}.mid .road-all{margin-top:18px}.road-all .lit-strip{text-align:left}.road-all img,.lit-strip img{cursor:zoom-in}
-.mid-pic{display:block;width:100%;margin:16px auto 0;border-radius:14px;border:1px solid var(--line)}
 .lit-num{display:flex;gap:10px;margin-top:16px}
 .lit-num div{flex:1;background:var(--mint2);border-radius:14px;padding:14px;text-align:center}
 .lit-num strong{display:block;font-size:24px;color:var(--g)}
@@ -450,19 +444,6 @@ nav.top a.top-mem:hover{background:var(--g2)}
 /* 메뉴판 */
 .board{background:#fff;border:1px solid var(--line);border-radius:24px;padding:22px 22px 18px;margin-top:16px;box-shadow:0 10px 30px rgba(31,77,58,.06)}
 .board h2{font-size:15px;font-weight:800;color:var(--g3);letter-spacing:.04em;margin:0 4px 12px}
-.board h2+.qgrid,.board h2+.qmenu{margin-bottom:20px}
-.qgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.qgrid a{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 6px 14px;border-radius:16px;background:var(--mint2);text-align:center;font-weight:700;font-size:15px;line-height:1.3;transition:.15s}
-.qgrid a:hover{background:var(--mint);transform:translateY(-2px)}
-.qgrid a .ic{width:44px;height:44px;border-radius:14px;background:#fff;display:grid;place-items:center}
-.qgrid a .ic svg{width:24px;height:24px;stroke:var(--g);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.qgrid a small{display:block;font-size:12.5px;font-weight:600;color:var(--sub);margin-top:2px}
-@media (min-width:901px){.qgrid.apply{grid-template-columns:repeat(8,1fr)}.qgrid.apply a{font-size:14.5px}}
-.qgrid.apply a{background:var(--g);color:#fff}
-.qgrid.apply a:hover{background:var(--g2)}
-.qgrid.apply a small{color:#CFE0D4}
-.qgrid.apply a .ic{background:rgba(255,255,255,.14)}
-.qgrid.apply a .ic svg{stroke:#fff}
 
 /* 위쪽 메뉴: 컴퓨터는 펼침, 폰은 접는 목록 */
 nav.top .dd{position:relative}
@@ -488,15 +469,9 @@ nav.top .sub a{display:block;border-radius:10px;padding:10px 14px;font-size:15px
 .price-more summary::after{content:" ＋"}
 .price-more[open] summary::after{content:" －"}
 @media (max-width:900px){
-  .qgrid{grid-template-columns:repeat(4,1fr)}
 }
 @media (max-width:520px){
   .board{padding:18px 12px 14px;border-radius:20px}
-  .qgrid{gap:6px}
-  .qgrid a{padding:12px 2px 10px;font-size:13px;border-radius:14px;gap:6px}
-  .qgrid a .ic{width:38px;height:38px;border-radius:12px}
-  .qgrid a .ic svg{width:21px;height:21px}
-  .qgrid a small{display:none}
   .photos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin:22px -18px 0;padding:0 18px 4px}
   .photos figure,.photos figure:first-child{flex:0 0 72%;aspect-ratio:4/5;scroll-snap-align:start;grid-column:auto}
   section{padding:60px 0}
@@ -668,7 +643,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
         <div class="qc"><a class="qh" href="#about"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6v10H3z"/><path d="M9 20v-6h6v6"/></svg></span>학원 소개</a><div class="ql"><a href="#steps">수업 방식</a><a href="#space">학원 공간</a><a href="#awards">수상</a></div></div>
         <div class="qc"><a class="qh" href="#program"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg></span>교육 프로그램</a><div class="ql"><a href="#program">8대 프로그램</a><a href="#work">활동지 보기</a><a href="#road">학년별 로드맵</a><a href="#mid">중등부 · 문학</a></div></div>
         <div class="qc"><a class="qh" href="#news"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg></span>학원 소식</a><div class="ql"><a href="#news" data-go="공지">월별 공지</a><a href="#news" data-go="수상">수상 기록</a><a href="#news" data-go="이벤트">이벤트</a><a href="#news" data-go="특강">특강</a></div></div>
-        <div class="qc"><a class="qh" href="#visit"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>오시는 길</a><div class="ql"><a href="#visit">위치 · 연락처</a><a href="#visit">운영 시간</a></div></div>
+        <div class="qc"><a class="qh" href="#visit"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>오시는 길</a><div class="ql"><a href="#visit">위치 · 연락처</a></div></div>
       </nav>
       <div class="b2">
         <div class="bx go">
