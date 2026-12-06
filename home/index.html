@@ -186,6 +186,7 @@ section{padding:96px 0}
 @media (max-width:520px){.bx.go .bl{grid-template-columns:1fr 1fr}.bx.go a,.bx.sns a{font-size:14.5px}}
 .award .aw-ph{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;margin-top:14px;background:#eee}
 .award .aw-ph.top{object-position:top}
+.aw-wide{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:16px;align-items:start}.aw-wide figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px}.aw-wide .wz{display:block;padding:0;border:0;background:none;cursor:zoom-in;width:100%}.aw-wide img{display:block;width:100%;border-radius:10px;background:#eee}.aw-big img{aspect-ratio:4/3;object-fit:cover}.aw-two>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.aw-two img{aspect-ratio:3/4;object-fit:cover;object-position:center 30%}.aw-wide figcaption{margin-top:10px;font-size:14.5px;color:var(--sub)}.aw-wide figcaption b{color:var(--g);margin-right:6px}@media (max-width:760px){.aw-wide{grid-template-columns:1fr}}
 .space{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:56px}
 .space figure{position:relative;border-radius:var(--r);overflow:hidden;background:#ddd;margin:0;aspect-ratio:4/3}
 .space img{width:100%;height:100%;object-fit:cover;display:block}
@@ -295,7 +296,7 @@ section{padding:96px 0}
 .card ol li{display:grid;grid-template-columns:auto 1fr;gap:12px}
 .card ol b{font-size:13px;background:var(--mint);color:var(--g);border-radius:8px;padding:3px 9px;height:fit-content;white-space:nowrap}
 .card ol span{font-size:15.5px;color:#39433D}
-.mid-pic{display:block;width:100%;max-width:440px;margin:20px auto 0;border-radius:14px;border:1px solid var(--line)}
+.mid-pic{display:block;width:100%;margin:16px auto 0;border-radius:14px;border:1px solid var(--line)}
 .lit-num{display:flex;gap:10px;margin-top:16px}
 .lit-num div{flex:1;background:var(--mint2);border-radius:14px;padding:14px;text-align:center}
 .lit-num strong{display:block;font-size:24px;color:var(--g)}
@@ -730,7 +731,10 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
         <img class="aw-ph top" src="img/award-yes24.jpg" alt="YES24 어린이 독후감 대회 동상 1명·장려상 3명" loading="lazy">
       </div>
     </div>
-    <p class="tomore"><a href="#news" data-go="수상">수상 기록 · 사진 더 보기 →</a></p>
+    <div class="aw-wide">
+      <figure class="aw-big"><button type="button" class="wz" data-src="img/awards-certs4.jpg"><img src="img/awards-certs4.jpg" alt="책나무 본사 상장 — 우수지점상 2023, 장려상 2025, 우수지도자상 2024, 상장" loading="lazy"></button><figcaption><b>책나무 본사 상장</b> 우수지점상 · 우수지도자상 · 장려상</figcaption></figure>
+      <figure class="aw-two"><div><button type="button" class="wz" data-src="img/leaders-2026a.jpg"><img src="img/leaders-2026a.jpg" alt="책나무 미래의 인재들 — 2026학년도 학급 임원 임명장 게시판" loading="lazy"></button><button type="button" class="wz" data-src="img/leaders-2026b.jpg"><img src="img/leaders-2026b.jpg" alt="2026학년도 학급 임원 임명장 게시판 두 번째" loading="lazy"></button></div><figcaption><b>미래의 인재들</b> 2026 1학기 전교·학급 임원 35명</figcaption></figure>
+    </div>    <p class="tomore"><a href="#news" data-go="수상">수상 기록 · 사진 더 보기 →</a></p>
   </div>
 </section>
 
@@ -787,6 +791,12 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
           <figure><button type="button" class="wz" data-src="img/work/ck_09.jpg"><img src="img/work/ck_09.jpg" alt="독후활동 · 선생님 첨삭 실제 활동지" loading="lazy"></button><figcaption>독후활동 · 선생님 첨삭</figcaption></figure>
         </div>
         <div class="strip" data-w="1" hidden>
+          <figure><button type="button" class="wz" data-src="img/work/gw_22.jpg"><img src="img/work/gw_22.jpg" alt="3학년 과학 · 지구와 바다 (오늘의 어휘) 실제 활동지" loading="lazy"></button><figcaption>3학년 과학 · 지구와 바다 (오늘의 어휘)</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/gw_24.jpg"><img src="img/work/gw_24.jpg" alt="3학년 과학 · 지구와 바다 바닷가 지형 실제 활동지" loading="lazy"></button><figcaption>3학년 과학 · 지구와 바다 바닷가 지형</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/gw_25.jpg"><img src="img/work/gw_25.jpg" alt="5학년 과학 · 날씨와 우리 생활 실제 활동지" loading="lazy"></button><figcaption>5학년 과학 · 날씨와 우리 생활</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/gw_21.jpg"><img src="img/work/gw_21.jpg" alt="4학년 과학 · 생물과 환경 수업 장면 실제 활동지" loading="lazy"></button><figcaption>4학년 과학 · 생물과 환경 수업 장면</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/gw_23.jpg"><img src="img/work/gw_23.jpg" alt="1~6학년 교과연계 활동지 10월 실제 활동지" loading="lazy"></button><figcaption>1~6학년 교과연계 활동지 10월</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/gw_20.jpg"><img src="img/work/gw_20.jpg" alt="학년별 교과연계 도서표 실제 활동지" loading="lazy"></button><figcaption>학년별 교과연계 도서표</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/gw_17.jpg"><img src="img/work/gw_17.jpg" alt="5학년 국어 · 인물 소개하는 글 실제 활동지" loading="lazy"></button><figcaption>5학년 국어 · 인물 소개하는 글</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/gw_16.jpg"><img src="img/work/gw_16.jpg" alt="4학년 국어 · 주장하는 글 실제 활동지" loading="lazy"></button><figcaption>4학년 국어 · 주장하는 글</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/gw_11.jpg"><img src="img/work/gw_11.jpg" alt="3학년 국어 · 독서 감상문 실제 활동지" loading="lazy"></button><figcaption>3학년 국어 · 독서 감상문</figcaption></figure>
@@ -808,6 +818,13 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
           <figure><button type="button" class="wz" data-src="img/work/kg_1.jpg"><img src="img/work/kg_1.jpg" alt="교과연계 활동지 실제 활동지" loading="lazy"></button><figcaption>교과연계 활동지</figcaption></figure>
         </div>
         <div class="strip" data-w="2" hidden>
+          <figure><button type="button" class="wz" data-src="img/work/lt_11.jpg"><img src="img/work/lt_11.jpg" alt="중등 문학 · 고무신 정리와 남이 시점 다시 쓰기 실제 활동지" loading="lazy"></button><figcaption>중등 문학 · 고무신 정리와 남이 시점 다시 쓰기</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/lt_12.jpg"><img src="img/work/lt_12.jpg" alt="중등 문학 · 고무신 조건 글쓰기 첨삭 실제 활동지" loading="lazy"></button><figcaption>중등 문학 · 고무신 조건 글쓰기 첨삭</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/lt_13.jpg"><img src="img/work/lt_13.jpg" alt="중등 문학 · 화수분 서술형 실제 활동지" loading="lazy"></button><figcaption>중등 문학 · 화수분 서술형</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/lt_7.jpg"><img src="img/work/lt_7.jpg" alt="중등 문학 · 소나기 작품 정리 실제 활동지" loading="lazy"></button><figcaption>중등 문학 · 소나기 작품 정리</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/lt_8.jpg"><img src="img/work/lt_8.jpg" alt="중등 문학 · 움마 이야기 작품 정리 실제 활동지" loading="lazy"></button><figcaption>중등 문학 · 움마 이야기 작품 정리</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/lt_9.jpg"><img src="img/work/lt_9.jpg" alt="고전 소설 · 숙영낭자전과 영웅의 일대기 실제 활동지" loading="lazy"></button><figcaption>고전 소설 · 숙영낭자전과 영웅의 일대기</figcaption></figure>
+          <figure><button type="button" class="wz" data-src="img/work/lt_10.jpg"><img src="img/work/lt_10.jpg" alt="중등 문학 · 셜록 홈스의 모험 시점 정리 실제 활동지" loading="lazy"></button><figcaption>중등 문학 · 셜록 홈스의 모험 시점 정리</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/lt_5.jpg"><img src="img/work/lt_5.jpg" alt="중등 문학 · 장끼전 감상문 실제 활동지" loading="lazy"></button><figcaption>중등 문학 · 장끼전 감상문</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/lt_6.jpg"><img src="img/work/lt_6.jpg" alt="중등 문학 · 동물농장 감상문 실제 활동지" loading="lazy"></button><figcaption>중등 문학 · 동물농장 감상문</figcaption></figure>
           <figure><button type="button" class="wz" data-src="img/work/lt_2.jpg"><img src="img/work/lt_2.jpg" alt="중등 문학 입문 · 달밤 실제 활동지" loading="lazy"></button><figcaption>중등 문학 입문 · 달밤</figcaption></figure>
@@ -882,12 +899,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
       <div class="card">
         <span class="k">MIDDLE SCHOOL</span>
         <h3>중등부는 읽기 → 분석 → 쓰기</h3>
-        <ol>
-          <li><b>읽기</b><span>중·고등 교과서 수록 소설·수필과 추천 도서, 학년별 한국사·세계사</span></li>
-          <li><b>분석</b><span>비문학 지문 구조 읽기, 신문으로 넓히는 배경지식</span></li>
-          <li><b>쓰기</b><span>논설문·자소서·수필·수행평가 글쓰기, 시험 기간에는 인덕중 · 산동중 · 원당중 · 해마루중 등 학교별 내신 대비(문법)</span></li>
-        </ol>
-        <img class="mid-pic" src="img/mid-promo.jpg" alt="중학교 국어의 시작, 책나무에서 준비합니다 — 문학 포트폴리오 · 비문학 독해 · 시사 독해 · 한국사·세계사 · 교과 개념어 · 수행평가 글쓰기 · 내신 대비" loading="lazy">
+        <img class="mid-pic" src="img/mid-guide.jpg" alt="책나무 중등부 수업 안내 — STEP 1 읽기(문학 정리, 심화 한국사·세계사), STEP 2 분석(비문학 독해, 시사 독해), STEP 3 쓰기(독서 논술·논설문, 수행평가·내신 대비), 예비 중1부터 중3까지 학년별 과정" loading="lazy">
       </div>
       <div class="card">
         <span class="k">LITERATURE</span>
@@ -1051,7 +1063,7 @@ wc.hidden=!w;wh.hidden=!!w}
 t.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;wshow(b.classList.contains('on')?'':b.dataset.w)});
 wc.addEventListener('click',function(){wshow('');t.scrollIntoView({behavior:'smooth',block:'center'})});
 var d=document.getElementById('wzoom'),im=d.querySelector('img');
-document.querySelector('.work').addEventListener('click',function(e){var z=e.target.closest('.wz');if(!z)return;im.src=z.dataset.src;im.alt=z.querySelector('img').alt;if(d.showModal)d.showModal();else d.setAttribute('open','')});
+document.querySelectorAll('.work,.aw-wide').forEach(function(w){w.addEventListener('click',function(e){var z=e.target.closest('.wz');if(!z)return;im.src=z.dataset.src;im.alt=z.querySelector('img').alt;if(d.showModal)d.showModal();else d.setAttribute('open','')})});
 d.addEventListener('click',function(e){if(e.target===d||e.target.classList.contains('x')||e.target===im)d.close()});
 })();
 </script>
