@@ -525,6 +525,8 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
   .npost p{font-size:13.5px}
   dialog#post .pd{padding:22px 18px}
 }
+.hero-art .shelf{display:block;width:100%;height:auto;filter:drop-shadow(0 14px 18px rgba(31,77,58,.10));animation:upIn 1s ease-out .2s both}
+.hero-art .soli{width:22% !important;right:-3% !important;bottom:-6% !important}
 </style>
 </head>
 <body>
@@ -573,65 +575,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
       </div>
     </div>
     <div class="hero-art" aria-hidden="true">
-      <svg viewBox="0 0 560 500" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <radialGradient id="glow" cx="50%" cy="45%" r="50%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-          <linearGradient id="pageL" x1="0" x2="1"><stop offset="0" stop-color="#F6EEDD"/><stop offset="1" stop-color="#FFFDF8"/></linearGradient>
-          <linearGradient id="pageR" x1="1" x2="0"><stop offset="0" stop-color="#F6EEDD"/><stop offset="1" stop-color="#FFFDF8"/></linearGradient>
-        </defs>
-        <circle cx="280" cy="210" r="230" fill="url(#glow)"/>
-        <!-- 땅 그림자 -->
-        <ellipse cx="270" cy="452" rx="220" ry="22" fill="#1F4D3A" opacity=".08"/>
-        <!-- 나무줄기 -->
-        <path d="M262 380 C258 330 250 300 240 262 M268 380 C274 320 286 292 300 250 M265 380 C266 330 265 270 266 200" stroke="#7A5B3A" stroke-width="16" stroke-linecap="round" fill="none"/>
-        <path d="M244 268 C220 250 200 246 180 250 M296 258 C322 238 346 236 368 242" stroke="#7A5B3A" stroke-width="10" stroke-linecap="round" fill="none"/>
-        <!-- 잎 덩어리 -->
-        <g>
-          <circle cx="190" cy="205" r="70" fill="#5E8F6F"/>
-          <circle cx="345" cy="200" r="74" fill="#4F8263"/>
-          <circle cx="268" cy="150" r="88" fill="#2E6B51"/>
-          <circle cx="215" cy="125" r="56" fill="#3D7A5C"/>
-          <circle cx="325" cy="118" r="58" fill="#3D7A5C"/>
-          <circle cx="268" cy="80" r="54" fill="#1F4D3A"/>
-          <circle cx="150" cy="240" r="40" fill="#7BA585"/>
-          <circle cx="392" cy="245" r="42" fill="#7BA585"/>
-          <!-- 잎 반짝임 -->
-          <circle cx="240" cy="62" r="16" fill="#fff" opacity=".10"/>
-          <circle cx="175" cy="180" r="20" fill="#fff" opacity=".08"/>
-        </g>
-        <!-- 열매 = 글자 -->
-        <g font-family="Pretendard, sans-serif" font-weight="800" font-size="22" text-anchor="middle">
-          <g><circle cx="200" cy="150" r="20" fill="#F2C46B"/><text x="200" y="158" fill="#6B4A12">ㄱ</text></g>
-          <g><circle cx="330" cy="140" r="20" fill="#F2C46B"/><text x="330" y="148" fill="#6B4A12">ㄴ</text></g>
-          <g><circle cx="268" cy="108" r="20" fill="#FBF3E0"/><text x="268" y="116" fill="#1F4D3A">가</text></g>
-          <g><circle cx="168" cy="232" r="18" fill="#FBF3E0"/><text x="168" y="240" fill="#1F4D3A" font-size="19">글</text></g>
-          <g><circle cx="372" cy="228" r="18" fill="#F2C46B"/><text x="372" y="236" fill="#6B4A12" font-size="19">ㅎ</text></g>
-          <g><circle cx="280" cy="200" r="18" fill="#F2C46B"/><text x="280" y="208" fill="#6B4A12" font-size="19">ㄷ</text></g>
-        </g>
-        <!-- 펼친 책 -->
-        <path d="M60 372 Q160 344 266 378 L266 446 Q160 414 60 440 Z" fill="#1F4D3A"/>
-        <path d="M472 372 Q372 344 266 378 L266 446 Q372 414 472 440 Z" fill="#1F4D3A"/>
-        <path d="M72 362 Q165 334 264 368 L264 432 Q165 402 72 428 Z" fill="url(#pageL)" stroke="#E3D6BC"/>
-        <path d="M460 362 Q367 334 268 368 L268 432 Q367 402 460 428 Z" fill="url(#pageR)" stroke="#E3D6BC"/>
-        <g stroke="#E0D2B5" stroke-width="3" stroke-linecap="round">
-          <path d="M100 372 Q160 356 238 376"/><path d="M100 388 Q160 372 238 392"/><path d="M100 404 Q150 391 200 404"/>
-          <path d="M296 376 Q372 356 432 372"/><path d="M296 392 Q372 372 432 388"/><path d="M336 404 Q382 391 432 404"/>
-        </g>
-        <!-- 책 사이 뿌리 -->
-        <path d="M266 378 C250 392 236 396 222 398 M266 378 C282 392 298 396 312 398" stroke="#7A5B3A" stroke-width="5" stroke-linecap="round" fill="none" opacity=".8"/>
-        <!-- 작은 책 더미 -->
-        <g transform="translate(70 300)">
-          <rect x="0" y="40" width="82" height="16" rx="3" fill="#C9973F"/>
-          <rect x="6" y="24" width="72" height="16" rx="3" fill="#5E8F6F"/>
-          <rect x="2" y="8" width="78" height="16" rx="3" fill="#E8F0E9" stroke="#C9D8CC"/>
-          <rect x="10" y="44" width="40" height="3" rx="1.5" fill="#fff" opacity=".6"/>
-        </g>
-        <!-- 나뭇잎 몇 장 -->
-        <path d="M110 150 q14 -18 30 -6 q-14 18 -30 6z" fill="#7BA585"/>
-        <path d="M430 160 q16 -14 28 2 q-16 14 -28 -2z" fill="#5E8F6F"/>
-        <path d="M455 300 q12 -16 26 -4 q-12 16 -26 4z" fill="#7BA585"/>
-      </svg>
-      <img class="soli" src="img/chaeksoli_read.webp" width="420" height="404" alt="" fetchpriority="high">
+      <img class="shelf" src="img/shelf.png" width="624" height="472" alt="" fetchpriority="high">
     </div>
   </div>
 </div>
