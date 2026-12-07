@@ -17,10 +17,11 @@
         fetch(API, { method: 'POST', body: JSON.stringify({ fn: k, args: args }) })
           .then(function(r){ return r.json(); })
           .then(function(j){ if (!j || !j.ok) throw new Error((j && j.error) || '잠시 후 다시 해 주세요.'); ok && ok(j.res); })
-          .catch(function(e){ no && no(e); });
+          .catch(function(e){ if (/권한이 없|관리 화면에서만/.test((e && e.message) || '')) btKeyBad(); no && no(e); });
       };
     }});
   }
+  window.btKeyBad=function(){if(window.__btKB)return;window.__btKB=1;var d=document.createElement('div');d.setAttribute('role','alert');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:2147483647;background:#9B2C2C;color:#fff;padding:14px 18px;font:700 16px/1.55 sans-serif;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.2)';d.innerHTML='관리 화면 주소가 바뀌었어요. 새 주소로 다시 열어 주세요.<br><span style="font-weight:500;font-size:14px">지금 보이는 내용은 예전에 저장된 화면이라 고치거나 저장할 수 없어요.</span>';(document.body||document.documentElement).appendChild(d);};
   window.google = { script: { run: mk(null, null) } };
 })();
 </script>
