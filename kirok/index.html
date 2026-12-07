@@ -216,6 +216,7 @@ function rebuild(){
   L.students=map;
 }
 
+window.btKeyBad=function(){if(window.__btKB)return;window.__btKB=1;var d=document.createElement('div');d.setAttribute('role','alert');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:2147483647;background:#9B2C2C;color:#fff;padding:14px 18px;font:700 16px/1.55 sans-serif;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.2)';d.innerHTML='관리 화면 주소가 바뀌었어요. 새 주소로 다시 열어 주세요.<br><span style="font-weight:500;font-size:14px">지금 보이는 내용은 예전에 저장된 화면이라 고치거나 저장할 수 없어요.</span>';(document.body||document.documentElement).appendChild(d);};
 function load(){
   var my=++L.run,br=BR;
   L.busy=true;L.err='';renderStatus();
@@ -231,7 +232,7 @@ function load(){
       L.tabs=keep;L.failed=res.failed||[];L.at=res.at||'';L.busy=false;
       rebuild();saveCache();render();
     })
-    .catch(function(e){if(my!==L.run)return;L.busy=false;L.err=(e&&e.message)||'불러오지 못했어요.';if(/Failed to fetch|NetworkError|Load failed/.test(L.err))L.err='인터넷 연결을 확인하고 다시 불러와 주세요.';renderStatus()});
+    .catch(function(e){if(my!==L.run)return;L.busy=false;L.err=(e&&e.message)||'불러오지 못했어요.';if(/권한이 없|관리 화면에서만/.test(L.err)){L.err='주소가 바뀌었어요. 새 주소로 다시 열어 주세요.';btKeyBad();}if(/Failed to fetch|NetworkError|Load failed/.test(L.err))L.err='인터넷 연결을 확인하고 다시 불러와 주세요.';renderStatus()});
 }
 
 function md(ds){var p=ds.split('-').map(Number);return {m:p[1],d:p[2],wd:new Date(p[0],p[1]-1,p[2]).getDay()}}
