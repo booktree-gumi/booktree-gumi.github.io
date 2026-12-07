@@ -1,6 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <script>
 /* 학원 프로그램(구글)과 잇는 연결: 저장·시트 읽기·파일 저장 */
+window.btKeyBad=function(){if(window.__btKB)return;window.__btKB=1;var d=document.createElement('div');d.setAttribute('role','alert');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:2147483647;background:#9B2C2C;color:#fff;padding:14px 18px;font:700 16px/1.55 sans-serif;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.2)';d.innerHTML='관리 화면 주소가 바뀌었어요. 새 주소로 다시 열어 주세요.<br><span style="font-weight:500;font-size:14px">지금 보이는 내용은 예전에 저장된 화면이라 고치거나 저장할 수 없어요.</span>';(document.body||document.documentElement).appendChild(d);};
 window.__GW = true;
 /* 주소 끝 &b=id 면 인덕, &b=sd 면 산동으로 바로 열기 */
 (function(){ try { var b = new URLSearchParams(location.search).get('b'); if (b === 'id' || b === 'sd') localStorage.setItem('cn-branch', b); } catch (e) {} })();
@@ -13,7 +14,7 @@ window.__GW = true;
       return fetch(API, { method: 'POST', body: JSON.stringify({ fn: fn, args: [KEY].concat(args) }), signal: c.signal }).finally(function(){ clearTimeout(t); }); };
     return go().catch(function(){ return new Promise(function(r){ setTimeout(r, 600); }).then(go); })
       .then(function(r){ return r.json(); })
-      .then(function(j){ if (!j || !j.ok) { var e = new Error((j && j.error) || '학원 프로그램 오류'); e.code = /탭을 찾지 못했/.test(e.message) ? 'tool_error' : 'server'; throw e; } return j.res; });
+      .then(function(j){ if (!j || !j.ok) { var e = new Error((j && j.error) || '학원 프로그램 오류'); if (/권한이 없|관리 화면에서만/.test(e.message)) btKeyBad(); e.code = /탭을 찾지 못했/.test(e.message) ? 'tool_error' : 'server'; throw e; } return j.res; });
   }
   /* 저장(db) */
   var listeners = {};
