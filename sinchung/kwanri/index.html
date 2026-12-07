@@ -1070,7 +1070,7 @@ function rcLoad(){
 }
 function rcGot(r){ RC_BUSY = false; RC = r; try { localStorage.setItem('rc_' + r.m, JSON.stringify(r)); } catch (e) {} if (TAB === 'rc') render(); }
 function rcCall(fn, ...a){ RC_BUSY = true; render(); google.script.run.withSuccessHandler(r => { rcGot(r); }).withFailureHandler(e => { RC_BUSY = false; toast((e && e.message) || '저장하지 못했습니다', 2600); render(); })[fn](KEY, ...a); }
-const RC_TAG = { '신입생': ['신입생', '#e7efe9', '#1F4D3A'], '밀린': ['지난달 못 함', '#fde8e6', '#b03a2e'], '꼭': ['꼭 할 학생', '#fde8e6', '#b03a2e'], '오래된': ['오래된 학생', '#fbf1dc', '#8a5a00'], '직접': ['원장님이 넣음', '#eef2f7', '#3b5a80'] };
+const RC_TAG = { '신입생': ['신입생', '#e7efe9', '#1F4D3A'] }; // 꼬리표는 신입생만 (2026-12-07 원장)
 function rcTag(k){ const x = RC_TAG[k]; return x ? el('span',{style:'font-size:11px;font-weight:700;border-radius:9px;padding:1px 7px;margin-left:6px;background:' + x[1] + ';color:' + x[2]}, x[0]) : null; }
 function rcView(){
   const box = $('list'); box.innerHTML = '';
@@ -1110,13 +1110,18 @@ function rcView(){
           box.appendChild(dl);
         }
         const sel = el('input',{type:'text', list:dlId, value:s.name || '', placeholder:'이름 쓰기 (비우면 시험대비 등)', autocomplete:'off', style:'font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--line,#ddd);border-radius:8px;width:170px'});
-        const commit = () => { const v = sel.value.replace(/\s/g, ''); if (v === (s.name || '')) return; rcCall('rcSet', RC_M, t, s.w, s.s, v); };
+        let sent = false;
+        // 폰에서 이름 쓰고 누르는 「완료」 버튼 (2026-12-07 원장)
+        const ok = el('button',{cls:'btn pri', style:'font-size:13px;padding:5px 12px;display:none'}, '완료');
+        const commit = () => { const v = sel.value.replace(/\s/g, ''); if (sent || v === (s.name || '')) return; sent = true; ok.textContent = '저장 중…'; rcCall('rcSet', RC_M, t, s.w, s.s, v); };
+        ok.addEventListener('click', commit);
+        sel.addEventListener('input', () => { ok.style.display = sel.value.replace(/\s/g, '') === (s.name || '') ? 'none' : ''; });
         sel.addEventListener('change', commit);
         sel.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sel.blur(); } });
         const clr = s.name && !s.done ? el('button',{cls:'btn', title:'비우기', style:'font-size:12px;padding:3px 8px', on:{click:() => rcCall('rcSet', RC_M, t, s.w, s.s, '')}}, '✕') : null;
         if (s.done) sel.disabled = true;
         const star = s.name ? el('button',{cls:'btn', title:'꼭 할 학생', style:'font-size:13px;padding:3px 8px;' + (s.star ? 'background:#fff4cc' : ''), on:{click:() => rcCall('rcStar', RC_M, s.name, !s.star)}}, s.star ? '⭐' : '☆') : null;
-        card.appendChild(el('div',{style:'display:flex;align-items:center;gap:6px;margin-bottom:5px;flex-wrap:wrap'}, sel, clr,
+        card.appendChild(el('div',{style:'display:flex;align-items:center;gap:6px;margin-bottom:5px;flex-wrap:wrap'}, sel, ok, clr,
           s.name ? el('span',{style:'font-size:12px;color:var(--sub,#5d6b63)'}, s.grade || '') : null, rcTag(s.kind), star,
           s.done ? el('span',{style:'font-size:12.5px;font-weight:700;color:var(--green-d)'}, '✓ 상담 완료' + (s.rec ? ' ' + s.rec.d.slice(5).replace('-', '/') : '')) : null));
       });
