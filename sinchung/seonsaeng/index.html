@@ -652,7 +652,7 @@ function csView(){
   rcSheetLink(box);
 }
 function rcSheetLink(box){ box.appendChild(el('p',{cls:'help', style:'margin:4px 4px 20px'}, '기록은 「(확정)정기상담일지」 선생님 탭에 그대로 쌓여요. ', el('a',{href: DATA.consult, target:'_blank', rel:'noopener', style:'color:var(--green-d);font-weight:700'}, '시트 열기 ›'))); }
-const RCT_TAG = { '신입생': ['신입생', 'var(--green-soft)', 'var(--green-d)'], '밀린': ['지난달 못 함', '#fde8e6', '#b03a2e'], '꼭': ['꼭 할 학생', '#fde8e6', '#b03a2e'], '오래된': ['오래된 학생', '#fbf1dc', '#8a5a00'] };
+const RCT_TAG = { '신입생': ['신입생', 'var(--green-soft)', 'var(--green-d)'] }; // 꼬리표는 신입생만 (2026-12-07 원장)
 function rcRow(s){
   const open = RCT_OPEN === s.name;
   const tg = RCT_TAG[s.kind] || (s.star ? RCT_TAG['꼭'] : null);
