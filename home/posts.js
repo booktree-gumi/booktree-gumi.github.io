@@ -71,8 +71,8 @@ window.POSTS = [
     cat: '수상', date: '',
     title: '제3회 전국 책나무 독서 감상문 대회 6명 수상',
     sum: '최우수상 1 · 우수상 2 · 장려상 3',
-    img: 'img/award-essay-card.jpg', thumb: 'img/award-essay-card.jpg',
-    body: `<ul class="winners"><li><span>최우수상 · 중1</span><b>박○윤</b></li><li><span>우수상 · 초4</span><b>배○율</b></li><li><span>우수상 · 초3</span><b>길○우</b></li><li><span>장려상 · 초5</span><b>송○우</b></li><li><span>장려상 · 초4</span><b>심○하</b></li><li><span>장려상 · 초3</span><b>윤○온</b></li></ul>`
+    img: 'img/award-essay-winners.jpg', thumb: 'img/award-essay-winners.jpg',
+    body: `<p>끝까지 글을 써 내려간 모든 학생들에게 박수를 보냅니다.</p><img src="img/award-essay-card.jpg" alt="제3회 책나무 독서 감상문 대회 6명 수상"><ul class="winners"><li><span>최우수상 · 중1</span><b>박○윤</b></li><li><span>우수상 · 초4</span><b>배○율</b></li><li><span>우수상 · 초3</span><b>길○우</b></li><li><span>장려상 · 초5</span><b>송○우</b></li><li><span>장려상 · 초4</span><b>심○하</b></li><li><span>장려상 · 초3</span><b>윤○온</b></li></ul>`
   },
   {
     cat: '수상', date: '',
