@@ -611,27 +611,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
 .hero-art .ring{transform-box:view-box;transform-origin:280px 210px;animation:spin 90s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.hero-art .stg text{animation:none !important;fill:#1F4D3A}.hero-art .ring{animation:none !important}}.npost .th.ic svg{width:42%;height:42%;fill:none;stroke:var(--g);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.npost .th.ic.수상{background:#F6EEDB}.npost .th.ic.수상 svg{stroke:#A87A2A}.npost .th.ic.이벤트{background:#EEF3F8}.npost .th.ic.이벤트 svg{stroke:#3F6A8A}.npost .th.ic.특강{background:#F3EFE6}
-/* 첫 화면 나무 v4: 로드맵 릴스처럼 흰 원 안에서 씨앗→새싹→작은 나무→자란 나무→열매나무 */
-.hero-art .s1,.hero-art .s2,.hero-art .s3,.hero-art .s4,.hero-art .bigt{transform-box:view-box;transform-origin:250px 404px}
-.hero-art .s1{animation:inA .45s ease-out .1s both,outA .3s ease-in .9s forwards}
-.hero-art .s2{animation:inA .45s ease-out .9s both,outA .3s ease-in 1.7s forwards}
-.hero-art .s3{animation:inA .45s ease-out 1.7s both,outA .3s ease-in 2.5s forwards}
-.hero-art .s4{animation:inA .45s ease-out 2.5s both,outA .3s ease-in 3.3s forwards}
-.hero-art .bigt{animation:inB .6s cubic-bezier(.3,1.3,.5,1) 3.3s both}
-@keyframes inA{0%{transform:scale(.5);opacity:0}100%{transform:none;opacity:1}}
-@keyframes outA{to{opacity:0}}
-@keyframes inB{0%{transform:scale(.75);opacity:0}100%{transform:none;opacity:1}}
-.hero-art .crown{transform-box:view-box;transform-origin:250px 400px;animation:sway 6s ease-in-out 5.6s infinite !important}
-.hero-art .fr > g:nth-child(6){animation-delay:3.9s}
-.hero-art .fr > g:nth-child(2){animation-delay:4.25s}
-.hero-art .fr > g:nth-child(3){animation-delay:4.6s}
-.hero-art .fr > g:nth-child(4){animation-delay:4.95s}
-.hero-art .fr > g:nth-child(5){animation-delay:5.3s}
-.hero-art .fr > g:nth-child(1){animation-delay:5.7s}
-.hero-art .fr circle{animation:none !important}
-.hero-art .ring{transform-origin:250px 232px}
-.hero-art .st.s2x{animation-delay:6.6s}.hero-art .st.s3x{animation-delay:7.6s}
-@media (prefers-reduced-motion:reduce){.hero-art .s1,.hero-art .s2,.hero-art .s3,.hero-art .s4{display:none}.hero-art .bigt{animation:none !important}}</style>
+</style>
 </head>
 <body>
 
@@ -675,57 +655,80 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
       <p class="who">책나무 산동독서논술학원 <span>· 유치부부터 중등부까지</span></p>
       </div>
     <div class="hero-art" aria-hidden="true">
-      <svg class="tree" viewBox="0 0 500 480" xmlns="http://www.w3.org/2000/svg">
-        <!-- 로드맵 릴스처럼: 흰 원 안에서 씨앗 → 새싹 → 나무 → 열매나무 -->
-        <circle cx="250" cy="232" r="218" fill="#fff"/>
-        <circle class="ring" cx="250" cy="232" r="236" fill="none" stroke="#B9CDBE" stroke-width="1.5" stroke-dasharray="1 9" stroke-linecap="round"/>
-        <!-- 펼친 책 (뿌리는 책으로) -->
-        <path d="M86 404 Q168 384 248 406 L248 446 Q168 426 86 444 Z" fill="#1F4D3A"/>
-        <path d="M414 404 Q332 384 252 406 L252 446 Q332 426 414 444 Z" fill="#1F4D3A"/>
-        <path d="M94 398 Q170 378 248 400 L248 438 Q170 418 94 436 Z" fill="#FBF6EA"/>
-        <path d="M406 398 Q330 378 252 400 L252 438 Q330 418 406 436 Z" fill="#FBF6EA"/>
-        <g stroke="#E6DCC6" stroke-width="2.5" stroke-linecap="round" fill="none">
-          <path d="M118 406 Q170 394 226 408"/><path d="M118 420 Q170 408 226 422"/>
-          <path d="M274 408 Q330 394 382 406"/><path d="M274 422 Q330 408 382 420"/>
-        </g>
-        <!-- 1 씨앗 -->
-        <g class="s1"><ellipse cx="250" cy="392" rx="17" ry="12" fill="#8B5A3C"/><ellipse cx="244" cy="388" rx="6" ry="3.5" fill="#A87756"/></g>
-        <!-- 2 새싹 -->
-        <g class="s2"><path d="M250 402 V362" stroke="#4F9A63" stroke-width="5" stroke-linecap="round"/><path d="M250 376 C238 376 226 368 224 352 C240 352 250 362 250 376Z" fill="#5DAA6E"/><path d="M250 370 C262 370 276 360 278 344 C262 344 250 354 250 370Z" fill="#4F9A63"/></g>
-        <!-- 3 작은 나무 -->
-        <g class="s3"><rect x="245" y="320" width="10" height="84" rx="5" fill="#7A5233"/><circle cx="250" cy="300" r="46" fill="#7CC08A"/><circle cx="236" cy="286" r="14" fill="#9AD0A5"/></g>
-        <!-- 4 자란 나무 -->
-        <g class="s4"><rect x="242" y="290" width="16" height="114" rx="8" fill="#7A5233"/><circle cx="250" cy="236" r="78" fill="#4FA36B"/><circle cx="196" cy="268" r="44" fill="#4FA36B"/><circle cx="304" cy="268" r="44" fill="#4FA36B"/><circle cx="226" cy="210" r="22" fill="#6DB585"/></g>
-        <!-- 5 열매나무 -->
-        <g class="bigt">
-          <path d="M238 404 L240 300 Q226 280 204 270 L212 260 Q232 270 244 286 L246 250 L254 250 L256 286 Q268 270 288 260 L296 270 Q274 280 260 300 L262 404 Z" fill="#7A5233"/>
-          <g class="crown">
-            <g fill="#2E7D4F">
-              <circle cx="250" cy="176" r="110"/><circle cx="168" cy="226" r="66"/><circle cx="332" cy="226" r="66"/>
-              <circle cx="196" cy="128" r="66"/><circle cx="304" cy="128" r="66"/><circle cx="250" cy="250" r="62"/>
-            </g>
-            <g fill="#3E9162"><circle cx="196" cy="124" r="36"/><circle cx="292" cy="112" r="26"/><circle cx="160" cy="214" r="24"/></g>
-            
-            <g class="fr" font-family="Pretendard, sans-serif" font-weight="800" text-anchor="middle" font-size="15" letter-spacing="-.5">
-              <g><circle cx="250" cy="96" r="25" fill="#F4C542"/><text x="250" y="103" fill="#5A3C0C" font-size="19">꿈</text></g>
-              <g><circle cx="182" cy="168" r="24" fill="#F4C542"/><text x="182" y="173" fill="#5A3C0C">읽기</text></g>
-              <g><circle cx="318" cy="160" r="24" fill="#F4C542"/><text x="318" y="165" fill="#5A3C0C">생각</text></g>
-              <g><circle cx="150" cy="240" r="23" fill="#F4C542"/><text x="150" y="246" fill="#5A3C0C" font-size="17">말</text></g>
-              <g><circle cx="350" cy="236" r="23" fill="#F4C542"/><text x="350" y="242" fill="#5A3C0C" font-size="17">글</text></g>
-              <g><circle cx="250" cy="226" r="24" fill="#F4C542"/><text x="250" y="232" fill="#5A3C0C" font-size="17">책</text></g>
-            </g>
+      <svg class="tree" viewBox="0 0 560 500" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="trunk" x1="0" x2="1"><stop offset="0" stop-color="#5E4229"/><stop offset=".5" stop-color="#8A6A45"/><stop offset="1" stop-color="#5E4229"/></linearGradient>
+          <linearGradient id="cnA" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="300"><stop offset="0" stop-color="#3E8462"/><stop offset=".6" stop-color="#2A6249"/><stop offset="1" stop-color="#1A4231"/></linearGradient>
+          <linearGradient id="cnB" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="240"><stop offset="0" stop-color="#8DC19D"/><stop offset="1" stop-color="#3F8463"/></linearGradient>
+          <radialGradient id="fruit" cx="35%" cy="30%" r="72%"><stop offset="0" stop-color="#FBE3A6"/><stop offset=".55" stop-color="#EBC06A"/><stop offset="1" stop-color="#C9973F"/></radialGradient>
+          <linearGradient id="pgL" x1="0" x2="1"><stop offset="0" stop-color="#EFE3C8"/><stop offset=".85" stop-color="#FFFDF8"/><stop offset="1" stop-color="#E9DCC0"/></linearGradient>
+          <linearGradient id="pgR" x1="1" x2="0"><stop offset="0" stop-color="#EFE3C8"/><stop offset=".85" stop-color="#FFFDF8"/><stop offset="1" stop-color="#E9DCC0"/></linearGradient>
+          <filter id="fsh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#1F4D3A" flood-opacity=".25"/></filter>
+        </defs>
+        <!-- 뒤 원 -->
+        <circle cx="280" cy="210" r="214" fill="#fff" opacity=".55"/>
+        <circle class="ring" cx="280" cy="210" r="236" fill="none" stroke="#B9CDBE" stroke-width="1.5" stroke-dasharray="1 9" stroke-linecap="round"/>
+        <ellipse cx="280" cy="486" rx="236" ry="16" fill="#1F4D3A" opacity=".08"/>
+        <g class="trunkg"><!-- 줄기와 가지 -->
+        <path d="M254 404 C258 352 252 320 246 292 C240 266 226 248 200 232 L210 220 C236 234 252 250 262 268 C266 238 264 212 256 186 L274 182 C284 212 286 240 281 268 C293 246 312 230 340 220 L348 232 C320 244 302 264 294 294 C288 322 292 354 302 404 Z" fill="url(#trunk)"/>
+        <path d="M268 280 C266 320 270 360 276 402" stroke="#4A331F" stroke-width="2" opacity=".3" fill="none"/>
+        </g><g class="grow"><g class="crown"><!-- 잎 덩어리 -->
+          <g fill="url(#cnA)">
+            <circle cx="150" cy="234" r="46"/><circle cx="410" cy="228" r="48"/>
+            <circle cx="190" cy="182" r="72"/><circle cx="370" cy="176" r="74"/>
+            <circle cx="280" cy="150" r="104"/>
+            <circle cx="224" cy="106" r="66"/><circle cx="338" cy="100" r="68"/>
+            <circle cx="282" cy="60" r="58"/>
+            <circle cx="232" cy="242" r="52"/><circle cx="330" cy="244" r="54"/>
           </g>
+          <g fill="url(#cnB)" opacity=".85">
+            <circle cx="236" cy="104" r="40"/><circle cx="326" cy="98" r="40"/><circle cx="282" cy="56" r="34"/>
+            <circle cx="186" cy="172" r="38"/><circle cx="372" cy="166" r="40"/><circle cx="280" cy="160" r="46"/>
+            <circle cx="146" cy="226" r="24"/><circle cx="412" cy="220" r="26"/>
+          </g>
+          <g fill="#A9D2B3" opacity=".55">
+            <circle cx="262" cy="40" r="12"/><circle cx="214" cy="84" r="12"/><circle cx="308" cy="78" r="12"/><circle cx="170" cy="152" r="11"/><circle cx="352" cy="144" r="12"/><circle cx="262" cy="134" r="14"/>
+          </g>
+          <!-- 잎사귀 결 -->
+          <g fill="#2E6B51">
+            <path d="M108 236 q-14 -14 -4 -30 q14 12 4 30z"/><path d="M452 222 q14 -16 2 -32 q-14 14 -2 32z"/><path d="M230 8 q-6 -18 10 -26 q8 16 -10 26z"/>
+          </g>
+        <!-- 열매 = 아이가 자라는 힘 -->
+        <g class="fr" font-family="Pretendard, sans-serif" font-weight="800" text-anchor="middle" font-size="15" letter-spacing="-.5">
+          <g filter="url(#fsh)"><path d="M282 44 q8 -10 18 -6 q-6 10 -18 6z" fill="#5E8F6F"/><circle cx="282" cy="72" r="27" fill="url(#fruit)"/><text x="282" y="79" fill="#5A3C0C" font-size="19">꿈</text></g>
+          <g filter="url(#fsh)"><path d="M206 136 q8 -10 18 -6 q-6 10 -18 6z" fill="#5E8F6F"/><circle cx="206" cy="162" r="25" fill="url(#fruit)"/><text x="206" y="167" fill="#5A3C0C">읽기</text></g>
+          <g filter="url(#fsh)"><path d="M358 128 q8 -10 18 -6 q-6 10 -18 6z" fill="#5E8F6F"/><circle cx="358" cy="154" r="25" fill="url(#fruit)"/><text x="358" y="159" fill="#5A3C0C">생각</text></g>
+          <g filter="url(#fsh)"><path d="M158 212 q8 -10 18 -6 q-6 10 -18 6z" fill="#5E8F6F"/><circle cx="158" cy="238" r="24" fill="url(#fruit)"/><text x="158" y="244" fill="#5A3C0C" font-size="17">말</text></g>
+          <g filter="url(#fsh)"><path d="M404 206 q8 -10 18 -6 q-6 10 -18 6z" fill="#5E8F6F"/><circle cx="404" cy="232" r="24" fill="url(#fruit)"/><text x="404" y="238" fill="#5A3C0C" font-size="17">글</text></g>
+          <g filter="url(#fsh)"><path d="M282 194 q8 -10 18 -6 q-6 10 -18 6z" fill="#5E8F6F"/><circle cx="282" cy="220" r="25" fill="url(#fruit)"/><text x="282" y="226" fill="#5A3C0C" font-size="17">책</text></g>
         </g>
-        <!-- 반짝임 -->
-        <g fill="#F4C542">
-          <path class="st" d="M432 92 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/>
-          <path class="st s2x" d="M62 136 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/>
-          <path class="st s3x" d="M452 300 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/>
+        </g></g><!-- 반짝임 -->
+        <g fill="#E1BC6E">
+          <path class="st" d="M466 96 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/>
+          <path class="st s2" d="M92 124 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/>
+          <path class="st s3" d="M492 312 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/>
         </g>
-        <!-- 날아가는 잎 -->
-        <path class="lf l1" d="M74 214 q14 -18 30 -6 q-14 18 -30 6z" fill="#7CC08A"/>
-        <path class="lf l2" d="M410 190 q16 -14 28 2 q-16 14 -28 -2z" fill="#4FA36B"/>
-        <path class="lf l3" d="M424 330 q12 -16 26 -4 q-12 16 -26 4z" fill="#9AD0A5"/>
+        <!-- 펼친 책 -->
+        <path d="M44 410 Q164 376 280 414 L280 488 Q164 452 44 480 Z" fill="#1F4D3A"/>
+        <path d="M516 410 Q396 376 280 414 L280 488 Q396 452 516 480 Z" fill="#1F4D3A"/>
+        <path d="M50 404 Q164 370 278 408 L278 480 Q164 444 50 472 Z" fill="#E5D3A8"/>
+        <path d="M510 404 Q396 370 282 408 L282 480 Q396 444 510 472 Z" fill="#E5D3A8"/>
+        <path d="M58 396 Q166 362 278 400 L278 472 Q166 436 58 464 Z" fill="url(#pgL)"/>
+        <path d="M502 396 Q394 362 282 400 L282 472 Q394 436 502 464 Z" fill="url(#pgR)"/>
+        <path d="M280 400 L280 474" stroke="#CDBB93" stroke-width="2"/>
+        <g stroke="#DCCDAE" stroke-width="2.5" stroke-linecap="round" fill="none">
+          <path d="M92 408 Q166 388 250 410"/><path d="M92 424 Q166 404 250 426"/><path d="M92 440 Q150 425 206 438"/>
+          <path d="M310 410 Q394 388 468 408"/><path d="M310 426 Q394 404 468 424"/><path d="M354 438 Q410 425 468 440"/>
+        </g>
+        <!-- 씨앗 → 새싹 (처음에만) -->
+        <ellipse class="seed" cx="280" cy="404" rx="10" ry="7" fill="#7A5B3A"/>
+        <g class="sprout"><path d="M280 406 v-34" stroke="#4F8263" stroke-width="4" stroke-linecap="round"/><path d="M280 386 q-20 -4 -24 -20 q18 0 24 18z" fill="#5E8F6F"/><path d="M280 380 q18 -6 24 -22 q-20 0 -24 20z" fill="#7BA585"/></g>
+        <!-- 책에서 내린 뿌리 -->
+        <path d="M264 404 C246 416 228 422 208 422 M296 404 C314 416 332 422 352 422 M273 406 C267 422 259 432 249 438 M287 406 C293 422 301 432 311 438" stroke="#7A5B3A" stroke-width="3.5" stroke-linecap="round" fill="none" opacity=".7"/>
+       <!-- 날아가는 잎 -->
+        <path class="lf l1" d="M100 196 q14 -18 30 -6 q-14 18 -30 6z" fill="#7BA585"/>
+        <path class="lf l2" d="M452 176 q16 -14 28 2 q-16 14 -28 -2z" fill="#5E8F6F"/>
+        <path class="lf l3" d="M470 340 q12 -16 26 -4 q-12 16 -26 4z" fill="#A3C6AC"/>
       </svg>
     </div>
   </div>
