@@ -611,7 +611,13 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
 .hero-art .ring{transform-box:view-box;transform-origin:280px 210px;animation:spin 90s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.hero-art .stg text{animation:none !important;fill:#1F4D3A}.hero-art .ring{animation:none !important}}.npost .th.ic svg{width:42%;height:42%;fill:none;stroke:var(--g);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.npost .th.ic.수상{background:#F6EEDB}.npost .th.ic.수상 svg{stroke:#A87A2A}.npost .th.ic.이벤트{background:#EEF3F8}.npost .th.ic.이벤트 svg{stroke:#3F6A8A}.npost .th.ic.특강{background:#F3EFE6}
-</style>
+/* 나무 아래 시그니처 문구: 나무가 다 자란 뒤 한 글자씩 */
+.hero-art .sig{margin:6px 0 0;text-align:center;font-size:clamp(20px,2.4vw,26px);font-weight:800;letter-spacing:-.03em;color:#1F4D3A;line-height:1.4;white-space:nowrap}
+.hero-art .sig span{display:inline-block;opacity:0;transform:translateY(10px);animation:sigIn .45s ease-out both;animation-delay:calc(5.9s + var(--i) * 70ms)}
+.hero-art .sig em{font-style:normal;background:linear-gradient(transparent 62%,#E9CF86 62%,#E9CF86 92%,transparent 92%);background-size:0 100%;background-repeat:no-repeat;animation:sigLine .6s ease-out 7.2s forwards}
+@keyframes sigIn{to{opacity:1;transform:none}}
+@keyframes sigLine{to{background-size:100% 100%}}
+@media (prefers-reduced-motion:reduce){.hero-art .sig span{animation:none;opacity:1;transform:none}.hero-art .sig em{animation:none;background-size:100% 100%}}</style>
 </head>
 <body>
 
@@ -730,6 +736,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
         <path class="lf l2" d="M452 176 q16 -14 28 2 q-16 14 -28 -2z" fill="#5E8F6F"/>
         <path class="lf l3" d="M470 340 q12 -16 26 -4 q-12 16 -26 4z" fill="#A3C6AC"/>
       </svg>
+      <p class="sig" aria-label="독서로 미래의 인재를 코칭합니다."><span style="--i:0">독</span><span style="--i:1">서</span><span style="--i:2">로</span> <em><span style="--i:4">미</span><span style="--i:5">래</span><span style="--i:6">의</span> <span style="--i:8">인</span><span style="--i:9">재</span></em><span style="--i:10">를</span> <span style="--i:12">코</span><span style="--i:13">칭</span><span style="--i:14">합</span><span style="--i:15">니</span><span style="--i:16">다</span><span style="--i:17">.</span></p>
     </div>
   </div>
 </div>
