@@ -610,7 +610,8 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
 @keyframes stgA{to{fill:#1F4D3A}}
 .hero-art .ring{transform-box:view-box;transform-origin:280px 210px;animation:spin 90s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.hero-art .stg text{animation:none !important;fill:#1F4D3A}.hero-art .ring{animation:none !important}}</style>
+@media (prefers-reduced-motion:reduce){.hero-art .stg text{animation:none !important;fill:#1F4D3A}.hero-art .ring{animation:none !important}}.npost .th.ic svg{width:42%;height:42%;fill:none;stroke:var(--g);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.npost .th.ic.수상{background:#F6EEDB}.npost .th.ic.수상 svg{stroke:#A87A2A}.npost .th.ic.이벤트{background:#EEF3F8}.npost .th.ic.이벤트 svg{stroke:#3F6A8A}.npost .th.ic.특강{background:#F3EFE6}
+</style>
 </head>
 <body>
 
@@ -1130,14 +1131,19 @@ function openMem(e){
 (function(){
   const P = (window.POSTS || []).map((p, i) => Object.assign({ i }, p));
   const list = document.getElementById('nlist'), more = document.getElementById('nmoreBtn');
-  let cat = '', shown = 6;
+  const NIC = {
+    '공지': '<svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg>',
+    '수상': '<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M9 13.5L7.5 21l4.5-2.5 4.5 2.5L15 13.5"/></svg>',
+    '이벤트': '<svg viewBox="0 0 24 24"><path d="M4 9h16v11H4z"/><path d="M12 9v11M4 13h16"/><path d="M12 9c-1.5-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-3.5-2-5 1"/></svg>',
+    '특강': '<svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg>'
+  };  let cat = '', shown = 6;
   const esc = t => String(t || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   function rows(){ return P.filter(p => !cat || p.cat === cat).sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || a.i - b.i); }
   function draw(){
     const r = rows();
     list.innerHTML = r.slice(0, shown).map(p => {
-      const th = p.thumb || 'img/chaeksoli_read.png', soli = /chaeksoli/.test(th);
-      return '<button class="npost" data-i="' + p.i + '"><span class="th"><img ' + (soli ? 'class="soli" ' : '') + 'src="' + th + '" alt="" loading="lazy"></span><span>'
+      const th = p.thumb && !/chaeksoli/.test(p.thumb) ? p.thumb : '';
+      return '<button class="npost" data-i="' + p.i + '">' + (th ? '<span class="th"><img src="' + th + '" alt="" loading="lazy"></span>' : '<span class="th ic ' + p.cat + '">' + (NIC[p.cat] || NIC['공지']) + '</span>') + '<span>'
         + '<span class="meta"><span class="cat ' + p.cat + '">' + esc(p.cat === '공지' ? '월별 공지' : p.cat) + '</span>' + (p.pin ? '<span class="pin">고정</span>' : '') + (p.date ? '<span>' + esc(p.date) + '</span>' : '') + '</span>'
         + '<h3>' + esc(p.title) + '</h3><p>' + esc(p.sum) + '</p></span></button>';
     }).join('') || '<p style="text-align:center;color:var(--sub)">아직 올린 글이 없어요.</p>';
