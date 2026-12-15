@@ -189,6 +189,9 @@ section{padding:96px 0}
 @media (max-width:520px){.bx.go .bl{grid-template-columns:1fr 1fr}.bx.go a,.bx.sns a{font-size:14.5px}}
 .award .aw-ph{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;margin-top:14px;background:#eee}
 .award .aw-ph.top{object-position:top}
+.award .aw-three{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px}
+.award .aw-three .wz{display:block;padding:0;border:0;background:none;cursor:zoom-in}
+.award .aw-three img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;background:#eee}
 .aw-wide{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:16px;align-items:start}.aw-wide figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px}.aw-wide .wz{display:block;padding:0;border:0;background:none;cursor:zoom-in;width:100%}.aw-wide img{display:block;width:100%;border-radius:10px;background:#eee}.aw-big img{aspect-ratio:4/3;object-fit:cover}.aw-two>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.aw-two img{aspect-ratio:3/4;object-fit:cover;object-position:center 30%}.aw-wide figcaption{margin-top:10px;font-size:14.5px;color:var(--sub)}.aw-wide figcaption b{color:var(--g);margin-right:6px}@media (max-width:760px){.aw-wide{grid-template-columns:1fr}}
 .space{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:56px}
 .space figure{position:relative;border-radius:var(--r);overflow:hidden;background:#ddd;margin:0;aspect-ratio:4/3}
@@ -820,7 +823,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
         <small>제3회 전국 책나무 독서 감상문 대회</small>
         <div class="big">6<span>명 수상</span></div>
         <p>최우수상 1 · 우수상 2 · 장려상 3</p>
-        <img class="aw-ph top" src="img/award-essay-card.jpg" alt="제3회 책나무 독서 감상문 대회 6명 수상" loading="lazy">
+        <div class="aw-three"><button type="button" class="wz" data-src="img/award-essay-winners.jpg"><img src="img/award-essay-t2.jpg" alt="제3회 책나무 독서 감상문 대회 최우수상" loading="lazy"></button><button type="button" class="wz" data-src="img/award-essay-winners.jpg"><img src="img/award-essay-t1.jpg" alt="제3회 책나무 독서 감상문 대회 우수상" loading="lazy"></button><button type="button" class="wz" data-src="img/award-essay-winners.jpg"><img src="img/award-essay-t3.jpg" alt="제3회 책나무 독서 감상문 대회 장려상" loading="lazy"></button></div>
         <details><summary>수상자 보기</summary>
           <ul>
             <li><span>최우수상 · 중1</span><b>박○윤</b></li>
@@ -836,7 +839,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
         <small>제23회 YES24 어린이 독후감 대회</small>
         <div class="big">4<span>명 수상</span></div>
         <p>전국 9,455편 중 동상 1 · 장려상 3</p>
-        <img class="aw-ph top" src="img/award-yes24-stage.jpg" alt="제23회 YES24 어린이 독후감 대회 국립중앙도서관 시상식 현장" loading="lazy">
+        <div class="aw-three"><button type="button" class="wz" data-src="img/award-yes24-stage.jpg"><img src="img/award-yes24-stage-t.jpg" alt="제23회 YES24 어린이 독후감 대회 국립중앙도서관 시상식 현장" loading="lazy"></button><button type="button" class="wz" data-src="img/award-yes24-exhibit.jpg"><img src="img/award-yes24-exhibit-t.jpg" alt="『화요일의 두꺼비』 독후감 국립중앙도서관 전시" loading="lazy"></button><button type="button" class="wz" data-src="img/award-yes24-medals.jpg"><img src="img/award-yes24-medals-t.jpg" alt="YES24 어린이 독후감 대회 장려상 3명 상장과 메달" loading="lazy"></button></div>
       </div>
     </div>
     <div class="aw-wide">
@@ -1191,7 +1194,7 @@ t.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)re
 wc.addEventListener('click',function(){wshow('');t.scrollIntoView({behavior:'smooth',block:'center'})});
 var d=document.getElementById('wzoom'),im=d.querySelector('img');
 function zoomOk(p){return p.closest('main')&&!p.closest('a,button,.hero,.nlist,dialog,header')&&!p.classList.contains('soli')&&!/logo|chaeksoli/.test(p.src)}document.querySelectorAll('main img').forEach(function(p){if(zoomOk(p))p.style.cursor='zoom-in'});document.addEventListener('click',function(e){var p=e.target.closest('img');if(!p||!zoomOk(p))return;im.src=p.currentSrc||p.src;im.alt=p.alt;if(d.showModal)d.showModal();else d.setAttribute('open','')});
-document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#"]');if(!a)return;var id=a.getAttribute('href').slice(1);var t=id&&document.getElementById(id);if(!t||id==='mem'||id==='top')return;[900,1700].forEach(function(ms){setTimeout(function(){var r=t.getBoundingClientRect().top;if(r<60||r>130)t.scrollIntoView({behavior:'smooth'})},ms)})});document.querySelectorAll('.work,.aw-wide').forEach(function(w){w.addEventListener('click',function(e){var z=e.target.closest('.wz');if(!z)return;im.src=z.dataset.src;im.alt=z.querySelector('img').alt;if(d.showModal)d.showModal();else d.setAttribute('open','')})});
+document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#"]');if(!a)return;var id=a.getAttribute('href').slice(1);var t=id&&document.getElementById(id);if(!t||id==='mem'||id==='top')return;[900,1700].forEach(function(ms){setTimeout(function(){var r=t.getBoundingClientRect().top;if(r<60||r>130)t.scrollIntoView({behavior:'smooth'})},ms)})});document.querySelectorAll('.work,.aw-wide,.aw-three').forEach(function(w){w.addEventListener('click',function(e){var z=e.target.closest('.wz');if(!z)return;im.src=z.dataset.src;im.alt=z.querySelector('img').alt;if(d.showModal)d.showModal();else d.setAttribute('open','')})});
 d.addEventListener('click',function(e){if(e.target===d||e.target.classList.contains('x')||e.target===im)d.close()});
 })();
 </script>
