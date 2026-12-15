@@ -28,8 +28,10 @@ window.POSTS = [
     cat: '수상', date: '2026.12',
     title: '2026 책나무 우수지점 선정 · 4년 연속',
     sum: '2023 · 2024 · 2025 · 2026, 4년 연속 책나무 우수지점으로 선정되었습니다',
-    img: 'img/awards-plaques.jpg', thumb: 'img/awards-plaques.jpg',
+    img: 'img/award-4years.jpg', thumb: 'img/awards-plaques.jpg',
     body: `<p>책나무 산동독서논술학원이 2026년 책나무 우수지점으로 선정되었습니다. 2023년부터 4년 연속입니다.</p>
+<img src="img/awards-plaques.jpg" alt="책나무 우수지점 명패 2023·2024·2026 우수지점, 2025 장려상, GOLD TREE, PLATINUM TREE">
+<img src="img/award-2026-list.jpg" alt="2026 책나무 우수지점 발표 — 구미 확장단지점">
 <dl class="kv"><dt>2023</dt><dd>우수지점</dd>
 <dt>2024</dt><dd>우수지점</dd>
 <dt>2025</dt><dd>우수지점 · 장려상</dd>
@@ -72,14 +74,17 @@ window.POSTS = [
     title: '제3회 전국 책나무 독서 감상문 대회 6명 수상',
     sum: '최우수상 1 · 우수상 2 · 장려상 3',
     img: 'img/award-essay-winners.jpg', thumb: 'img/award-essay-winners.jpg',
-    body: `<p>끝까지 글을 써 내려간 모든 학생들에게 박수를 보냅니다.</p><img src="img/award-essay-card.jpg" alt="제3회 책나무 독서 감상문 대회 6명 수상"><ul class="winners"><li><span>최우수상 · 중1</span><b>박○윤</b></li><li><span>우수상 · 초4</span><b>배○율</b></li><li><span>우수상 · 초3</span><b>길○우</b></li><li><span>장려상 · 초5</span><b>송○우</b></li><li><span>장려상 · 초4</span><b>심○하</b></li><li><span>장려상 · 초3</span><b>윤○온</b></li></ul>`
+    body: `<p>끝까지 글을 써 내려간 모든 학생들에게 박수를 보냅니다.</p><img src="img/award-essay-card.jpg" alt="제3회 책나무 독서 감상문 대회 6명 수상"><img src="img/award-essay-prizes.jpg" alt="제3회 책나무 독서 감상문 대회 상장과 장학금"><ul class="winners"><li><span>최우수상 · 중1</span><b>박○윤</b></li><li><span>우수상 · 초4</span><b>배○율</b></li><li><span>우수상 · 초3</span><b>길○우</b></li><li><span>장려상 · 초5</span><b>송○우</b></li><li><span>장려상 · 초4</span><b>심○하</b></li><li><span>장려상 · 초3</span><b>윤○온</b></li></ul>`
   },
   {
     cat: '수상', date: '',
     title: '제23회 YES24 어린이 독후감 대회 4명 수상',
     sum: '전국 9,455편 중 동상 1 · 장려상 3',
-    img: 'img/award-yes24.jpg', thumb: 'img/award-yes24.jpg',
-    body: `<p>전국에서 응모한 9,455편 가운데 단 65명만 받은 동상을 초2 이서○ 학생이 받았습니다. 장려상도 3명이 함께 받았어요.</p>`
+    img: 'img/award-yes24-stage.jpg', thumb: 'img/award-yes24-stage.jpg',
+    body: `<p>전국에서 응모한 9,455편 가운데 단 65명만 받은 동상을 초2 이○윤 학생이 받았습니다. 11월 28일 국립중앙도서관 시상식에 다녀왔고, 독후감 「진정한 우정을 나눈 두꺼비와 올빼미」는 도서관에 전시되었습니다. 장려상도 3명이 함께 받았어요.</p>
+<img src="img/award-yes24-exhibit.jpg" alt="『화요일의 두꺼비』 독후감 국립중앙도서관 전시">
+<img src="img/award-yes24-medals.jpg" alt="YES24 어린이 독후감 대회 장려상 3명 상장과 메달">
+<img src="img/award-yes24.jpg" alt="YES24 어린이 독후감 대회 동상 1명·장려상 3명">`
   },
   {
     cat: '수상', date: '',
