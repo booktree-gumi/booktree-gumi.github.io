@@ -587,6 +587,16 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
 .bg-soft{background:#F7F9F6}
 #curri .work{margin-top:0}
 .mid{align-items:start}
+/* 우리 아이 방(2026-12-15) */
+.room{display:grid;grid-template-columns:minmax(0,340px) minmax(0,440px);gap:56px;justify-content:center;align-items:center}
+.room-ph{margin:0}
+.room-ph img{display:block;width:100%;aspect-ratio:390/700;object-fit:cover;object-position:top;border-radius:30px;border:8px solid #17382B;box-shadow:0 24px 50px rgba(23,56,43,.18)}
+.room-ph figcaption{margin-top:10px;text-align:center;font-size:12.5px;color:#8A928D}
+.room-list{list-style:none;margin:0;padding:0;display:grid;gap:22px}
+.room-list li{padding-left:18px;border-left:2px solid var(--gold)}
+.room-list b{display:block;font-size:18px;font-weight:800;color:var(--g);letter-spacing:-.02em}
+.room-list span{display:block;margin-top:4px;font-size:15.5px;line-height:1.7;color:#4A544E;word-break:keep-all}
+@media (max-width:700px){.room{grid-template-columns:1fr;gap:30px}.room-ph{max-width:280px;margin:0 auto}}
 </style>
 </head>
 <body>
@@ -970,6 +980,22 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
         </div>
         </details>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- 재원생 · 우리 아이 방 -->
+<section id="room">
+  <div class="wrap">
+    <div class="sec-h"><small>FOR PARENTS</small><h2>우리 아이 방</h2><p>재원생 아이마다 하나씩, 학부모님만 여는 방입니다.</p></div>
+    <div class="room">
+      <figure class="room-ph"><img src="img/room-demo.jpg" alt="우리 아이 방 화면 예시" loading="lazy"><figcaption>화면의 이름과 글은 예시입니다.</figcaption></figure>
+      <ul class="room-list">
+        <li><b>수업 피드백</b><span>매달 선생님이 쓴 피드백 편지가 차곡차곡 쌓입니다.</span></li>
+        <li><b>수업 속 한 장면</b><span>수업하는 아이 모습과 직접 쓴 글을 사진으로 보내 드립니다.</span></li>
+        <li><b>칭찬 도장</b><span>긴 글쓰기, 상장 인증 때마다 도장이 쌓이고, 모으면 선물로 바꿉니다.</span></li>
+        <li><b>보강 · 결석 · 차량 신청</b><span>전화하지 않아도 방에서 바로 신청하고, 학원에 요청도 남깁니다.</span></li>
+      </ul>
     </div>
   </div>
 </section>
