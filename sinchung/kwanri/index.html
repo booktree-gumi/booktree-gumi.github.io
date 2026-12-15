@@ -276,7 +276,7 @@
     <button class="tab" data-t="ch">알림</button>
     <button class="tab" data-t="fb">피드백</button>
     <button class="tab" data-t="rm">아이 방</button>
-    <button class="tab" data-t="sp">칭찬 도장</button>
+    <button class="tab" data-t="sp">성장 열매</button>
     <button class="tab" data-t="qz">어휘 테스트</button>
     <button class="tab" data-t="rc">정기상담</button>
   </div>
@@ -353,7 +353,7 @@ function csCard(r){
   return card;
 }
 const ST_TAB = 'sp';
-/* ===== 칭찬 도장 주기 (원장·선생님 화면 공통, 2026-11-22) =====
+/* ===== 성장 열매 주기 (원장·선생님 화면 공통, 2026-11-22) =====
  * 오늘 수업일지 명단 → 아이 옆 버튼 한 번(긴 글쓰기 +2 · 상장 인증 +3 · 포트폴리오 완성 +3). 다시 누르면 취소.
  * 등원 자동 도장은 끔(2026-11-30). 기록은 관리 시트 '칭찬도장' */
 let ST = null, ST_Q = '', ST_BUSY = {};
@@ -362,7 +362,7 @@ function stWho(){ try { return (typeof CH_ME !== 'undefined' && CH_ME) || ''; } 
 function stGive(name, kind, btn){
   const k = name + '|' + kind; if (ST_BUSY[k]) return; ST_BUSY[k] = 1;
   btn.disabled = true; btn.style.opacity = '.5';
-  google.script.run.withSuccessHandler(r => { ST_BUSY[k] = 0; const had = (ST.got[name] || []).includes(kind); ST = r; toast(name + ' ' + kind + (had ? ' 취소했습니다' : ' 도장을 줬습니다')); render(); })
+  google.script.run.withSuccessHandler(r => { ST_BUSY[k] = 0; const had = (ST.got[name] || []).includes(kind); ST = r; toast(name + ' ' + kind + (had ? ' 취소했습니다' : ' 열매를 줬습니다')); render(); })
     .withFailureHandler(e => { ST_BUSY[k] = 0; btn.disabled = false; btn.style.opacity = ''; toast((e && e.message) || '하지 못했습니다'); })
     .stampToggle(KEY, name, kind, stWho());
 }
@@ -392,7 +392,7 @@ function stRow(name, time){
       el('b',{style:'font-size:16px'}, name),
       got.includes('등원') ? el('span',{style:'font-size:12px;font-weight:700;color:#2f7a52;background:#e8f1ea;border-radius:12px;padding:2px 8px'}, '등원 +' + ST.attend) : null,
       ...given.map(g => el('span',{style:'font-size:12px;font-weight:700;color:#fff;background:#c8922a;border-radius:12px;padding:2px 8px'}, g)),
-      el('span',{style:'margin-left:auto;font-size:13px;color:var(--sub);font-weight:700'}, '도장 ' + tot + (ST.board ? ' / ' + ST.board : ''))),
+      el('span',{style:'margin-left:auto;font-size:13px;color:var(--sub);font-weight:700'}, '열매 ' + tot + (ST.board ? ' / ' + ST.board : ''))),
     quick, panel);
 }
 function stView(){
@@ -417,7 +417,7 @@ function stView(){
   q.addEventListener('input', () => { ST_Q = q.value.trim(); showHits(); });
   q.addEventListener('compositionend', () => { ST_Q = q.value.trim(); showHits(); });
   showHits();
-  box.appendChild(el('div',{cls:'card'}, el('div',{cls:'sec'}, '칭찬 도장'),
+  box.appendChild(el('div',{cls:'card'}, el('div',{cls:'sec'}, '성장 열매'),
     el('p',{cls:'help', style:'margin:0 0 8px'}, '자주 쓰는 도장은 바로 누르고, 나머지는 「더 보기」에서 고르면 도장이 쌓이고 학부모님 「우리 아이 방」에 바로 보여요. 잘못 눌렀으면 같은 것을 한 번 더 누르면 취소돼요.'),
     q, found));
   if (!ST.groups.length) { box.appendChild(el('div',{cls:'empty'}, (ST.label || '오늘') + ' 수업일지 탭이 아직 없어요. 위에서 이름으로 찾아 주세요.')); return; }
@@ -554,21 +554,21 @@ function rmView(){
       }}}, '모두 보내기 (' + RM_FB.rows.length + '명)')));
   }
   box.appendChild(fc);
-  // 칭찬 도장 선물: 학원에서 바로 바꿔 줌 → 학생 옆 단계 버튼 → 「줬어요」(도장 차감). 선물 이름은 이 화면에만, 학부모님께는 받은 기록만
+  // 성장 열매 선물: 학원에서 바로 바꿔 줌 → 학생 옆 단계 버튼 → 「줬어요」(도장 차감). 선물 이름은 이 화면에만, 학부모님께는 받은 기록만
   if (RM.gift) {
     const G = RM.gift, mby = Object.keys(G.month.by).map(k => k + ' ' + G.month.by[k]).join(' · ');
-    const gc = el('div',{cls:'card'}, el('div',{cls:'sec'}, '도장 선물' + (G.ready.length ? ' · 받을 수 있는 학생 ' + G.ready.length : '')),
+    const gc = el('div',{cls:'card'}, el('div',{cls:'sec'}, '열매 선물' + (G.ready.length ? ' · 받을 수 있는 학생 ' + G.ready.length : '')),
       el('p',{cls:'help', style:'margin:0 0 6px'}, '이번 달 준 선물 ' + G.month.count + '개' + (mby ? ' (' + mby + ')' : '') + ' · 기준: ' + G.rewards.map(r => r.n + '개 ' + r.item).join(' / ')));
     const gv = Object.keys(G.givers || {}).sort((a, b) => G.givers[b] - G.givers[a]);
-    gc.appendChild(el('p',{cls:'help', style:'margin:0 0 6px'}, '이번 달 준 칭찬 도장(등원 빼고): ' + (gv.length ? gv.map(w => w + ' ' + G.givers[w] + '개').join(' · ') : '아직 없음')));
+    gc.appendChild(el('p',{cls:'help', style:'margin:0 0 6px'}, '이번 달 준 성장 열매(등원 빼고): ' + (gv.length ? gv.map(w => w + ' ' + G.givers[w] + '개').join(' · ') : '아직 없음')));
     if (!G.ready.length) gc.appendChild(el('p',{cls:'help'}, '아직 선물 받을 만큼 모은 학생이 없습니다.'));
     G.ready.slice(0, 40).forEach(g => {
       gc.appendChild(el('div',{style:'border-top:1px solid var(--line);padding:9px 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap'},
-        el('b',{style:'font-size:15.5px;min-width:64px'}, g.name), el('span',{style:'font-size:13px;color:var(--sub);margin-right:auto'}, '도장 ' + g.have + '개'),
+        el('b',{style:'font-size:15.5px;min-width:64px'}, g.name), el('span',{style:'font-size:13px;color:var(--sub);margin-right:auto'}, '열매 ' + g.have + '개'),
         ...G.rewards.filter(r => g.have >= r.n).map(r => el('button',{cls:'btn', on:{click:e => {
-          const item = prompt(g.name + '에게 줄 선물 (고쳐도 돼요)\n도장 ' + r.n + '개가 빠집니다.', r.item);
+          const item = prompt(g.name + '에게 줄 선물 (고쳐도 돼요)\n열매 ' + r.n + '개가 빠집니다.', r.item);
           if (item === null) return;
-          rmCall('adminGiftGive', [g.name, r.n, item], e.target, g.name + ' 선물 줬어요 (도장 -' + r.n + ')');
+          rmCall('adminGiftGive', [g.name, r.n, item], e.target, g.name + ' 선물 줬어요 (열매 -' + r.n + ')');
         }}}, r.n + '개 ' + r.item))));
     });
     if (G.recent.length) gc.appendChild(el('div',{style:'border-top:1px dashed var(--line);margin-top:6px;padding-top:6px'},
@@ -614,7 +614,7 @@ function rmView(){
     const pin = el('input',{type:'text', inputmode:'numeric', maxlength:'4', placeholder:'새 비번 4자리', style:'width:120px;font:inherit;font-size:15px;padding:8px 10px;border:1px solid #cfd8cc;border-radius:10px'});
     const c = el('div',{cls:'card', 'data-rmk': rmk, style: rmMatch(rmk) ? '' : 'display:none'},
       el('div',{cls:'top'}, el('span',{cls:'name'}, kids.map(k => k.name + ' ' + k.grade).join(' · ')), kids.length > 1 ? el('span',{cls:'badge b-ok'}, '형제 한 화면') : null),
-      el('div',{style:'font-size:13.5px;color:var(--sub);margin:4px 0 8px'}, '들어가는 번호: ' + (r0.pin ? '바꾼 비번 사용 중' : '학부모 뒷번호 ' + r0.last4) + ' · 도장 ' + kids.map(k => k.stamps).join('·') + ' / ' + RM.board));
+      el('div',{style:'font-size:13.5px;color:var(--sub);margin:4px 0 8px'}, '들어가는 번호: ' + (r0.pin ? '바꾼 비번 사용 중' : '학부모 뒷번호 ' + r0.last4) + ' · 열매 ' + kids.map(k => k.stamps).join('·') + ' / ' + RM.board));
     kids.forEach(k => c.appendChild(el('div',{cls:'acts', style:'margin-bottom:6px'},
       el('span',{style:'font-weight:700;min-width:54px'}, k.name),
       el('button',{cls:'btn', on:{click:() => rmCopy(k.url)}}, '주소 복사'),
@@ -1135,7 +1135,7 @@ function render(){
   const c = counts();
   document.querySelectorAll('.tab').forEach(t => {
     t.classList.toggle('on', t.dataset.t === TAB);
-    const label = { tn:'한 장면 보내기', wait:'보강 처리', done:'안내 완료', ab:'결석', tc:'시간 변경', car:'차량 변경', cs:'상담 신청', mo:'일정 달력', cl:'시간 마감', wk:'겨울 특강', ch:'알림', fb:'피드백', rm:'아이 방', sp:'칭찬 도장', qz:'어휘 테스트', rc:'정기상담' }[t.dataset.t];
+    const label = { tn:'한 장면 보내기', wait:'보강 처리', done:'안내 완료', ab:'결석', tc:'시간 변경', car:'차량 변경', cs:'상담 신청', mo:'일정 달력', cl:'시간 마감', wk:'겨울 특강', ch:'알림', fb:'피드백', rm:'아이 방', sp:'성장 열매', qz:'어휘 테스트', rc:'정기상담' }[t.dataset.t];
     t.textContent = label;
     const n = t.dataset.t === 'wait' ? c.wait : t.dataset.t === 'ab' ? c.ab : t.dataset.t === 'cs' ? c.cs : t.dataset.t === 'tc' ? c.tc : t.dataset.t === 'car' ? c.car : 0;
     if (n) t.appendChild(el('span',{cls:'n'}, String(n)));
