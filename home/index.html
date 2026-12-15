@@ -85,7 +85,6 @@ nav.top a:hover{background:var(--mint)}
 .hero-art svg{width:100%;height:auto}
 .hero-art .soli{position:absolute;width:30%;height:auto;right:2%;bottom:6%;filter:drop-shadow(0 10px 14px rgba(31,77,58,.18))}
 
-.hero-board{background:#fff;padding-top:8px}
 
 /* 첫 화면 움직임 */
 @keyframes upIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -113,19 +112,6 @@ nav.top a:hover{background:var(--mint)}
 
 /* 수업 과정 영상 */
 .howto{display:grid;grid-template-columns:290px 1fr;gap:52px;align-items:center;max-width:1000px;margin:0 auto 72px}
-.short{margin:0}
-.short .yt{display:block;position:relative;width:100%;aspect-ratio:9/16;border:0;padding:0;border-radius:24px;overflow:hidden;background:#1F4D3A;cursor:pointer;box-shadow:0 20px 50px rgba(31,77,58,.2)}
-.short iframe{aspect-ratio:9/16;border-radius:24px;box-shadow:0 20px 50px rgba(31,77,58,.2)}
-.short video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:24px;background:#1F4D3A;box-shadow:0 20px 50px rgba(31,77,58,.2)}
-.short .vbox{position:relative}
-.short .snd{position:absolute;right:12px;bottom:14px;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13.5px;font-weight:700;color:#fff;background:rgba(15,35,26,.72);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 13px 7px 10px;cursor:pointer;backdrop-filter:blur(4px)}
-.short .snd .ic{font-size:15px;line-height:1}
-.short .snd.on{background:rgba(31,77,58,.9)}
-.short img,.short iframe{width:100%;height:100%;object-fit:cover;display:block;border:0}
-.short .play{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:rgba(31,77,58,.9);box-shadow:0 6px 20px rgba(0,0,0,.28);transition:transform .2s}
-.short .play::after{content:"";position:absolute;left:27px;top:21px;border-left:20px solid #fff;border-top:13px solid transparent;border-bottom:13px solid transparent}
-.short .yt:hover .play{transform:scale(1.08)}
-.short figcaption{text-align:center;font-size:14px;font-weight:700;color:var(--g);margin-top:10px}
 .about .anne{margin:0}
 .about .anne img{width:120px;height:196px}
 @media (max-width:700px){.howto{grid-template-columns:1fr;gap:28px;margin-bottom:48px}.short{width:min(270px,78%);margin:0 auto}.about .anne img{width:92px;height:150px}}
@@ -133,7 +119,6 @@ nav.top a:hover{background:var(--mint)}
 /* 소개 영상 */
 #about{padding-top:44px}
 @media (max-width:700px){#about{padding-top:30px}}
-.steps-h{font-size:14px;font-weight:700;letter-spacing:.04em;color:var(--g3);margin:0 0 4px}
 .steps-note{font-size:14.5px;color:var(--sub);margin:6px 0 0;padding-left:2px}
 
 /* 공통 구역 */
@@ -234,11 +219,6 @@ section{padding:96px 0}
 .prog.on .more{display:block}
 .prog::after{content:"＋";position:absolute;right:18px;top:18px;color:var(--g3);font-weight:700}
 .prog.on::after{content:"－"}
-.vs{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:34px}
-.vs div{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px 16px;text-align:center}
-.vs s{display:block;font-size:13.5px;color:#9AA39D;text-decoration:line-through;margin-bottom:6px}
-.vs b{display:block;font-size:17px;color:var(--g);letter-spacing:-.02em}
-.vs small{display:block;font-size:13.5px;color:var(--sub);margin-top:4px;line-height:1.45}
 @media (max-width:900px){.vs{grid-template-columns:1fr 1fr}.vs div:last-child{grid-column:1/-1}}
 .work{margin-top:40px}
 .work h3{font-size:20px;letter-spacing:-.02em}
@@ -269,12 +249,6 @@ section{padding:96px 0}
 #wzoom .x{position:absolute;top:-14px;right:-14px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:#1F4D3A;font-size:26px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 @media (max-width:900px){.work .strip{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:700px){.work .strip{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}.work figcaption{font-size:12px}.work img{border-radius:8px}.wtabs{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px 12px;padding:0 18px 2px}.wtabs button{flex:0 0 auto;font-size:14px;padding:7px 13px}#wzoom .x{top:6px;right:6px}}
-.regular{margin-top:22px;background:var(--cream);border-radius:var(--r);padding:20px 22px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
-.regular h4{font-size:15px;color:var(--g);margin-right:6px}
-.regular span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:14px;font-weight:600;color:#39433D}
-.diag{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:30px}
-.diag span{background:#fff;border:1px solid #D5E2D7;color:var(--g);font-weight:700;font-size:15px;padding:9px 16px;border-radius:999px}
-.diag span::before{content:"✓ ";color:var(--gold)}
 
 /* 로드맵 */
 .road{margin-top:72px;background:#fff;border:1px solid var(--line);border-radius:28px;padding:36px}
@@ -306,15 +280,6 @@ section{padding:96px 0}
 #awards,#program,#news,#visit{scroll-margin-top:-80px}
 @media (max-width:900px){#awards,#program,#news,#visit{scroll-margin-top:-60px}}
 @media (max-width:520px){#awards,#program,#news,#visit{scroll-margin-top:-48px}}
-.qmenu{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.qmenu .qc{background:var(--mint2);border-radius:16px;padding:14px 12px 10px}
-.qmenu .qh{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16.5px;color:var(--g);padding:2px 4px 10px}
-.qmenu .qh .ic{width:38px;height:38px;border-radius:12px;background:#fff;display:grid;place-items:center;flex:0 0 auto}
-.qmenu .qh .ic svg{width:21px;height:21px;stroke:var(--g);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.qmenu .ql{display:grid;gap:4px}
-.qmenu .ql a{display:flex;align-items:center;justify-content:space-between;min-height:42px;padding:8px 12px;border-radius:10px;background:#fff;font-size:15px;font-weight:600;color:#33403A;line-height:1.35}
-.qmenu .ql a::after{content:"›";color:var(--g3);font-size:18px}
-.qmenu .ql a:hover{background:var(--mint);color:var(--g)}
 @media (max-width:900px){.qmenu{grid-template-columns:1fr 1fr;gap:8px}.qmenu .qc{padding:12px 8px 8px}.qmenu .qh{font-size:15.5px;gap:8px}.qmenu .qh .ic{width:34px;height:34px}.qmenu .ql a{min-height:44px;font-size:14.5px;padding:8px 10px}}
 nav.top .sub a{padding:11px 16px;font-size:15.5px;line-height:1.4}
 .mnav details a{padding:14px 24px 14px 40px;font-size:17px;min-height:50px;line-height:1.4}
@@ -550,13 +515,6 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
 .award-top .medal{width:22px;height:22px;flex:none}
 /* 폰 둘러보기: 묶음은 한 줄 전체, 메뉴는 두 칸씩 */
 @media (max-width:900px){
-  .qmenu{grid-template-columns:1fr !important;gap:10px !important}
-  .qmenu .qc{padding:12px 12px 12px !important}
-  .qmenu .qh{font-size:16px !important;padding:0 2px 10px !important;white-space:nowrap}
-  .qmenu .qh .ic{width:32px !important;height:32px !important;border-radius:10px}
-  .qmenu .qh .ic svg{width:18px;height:18px}
-  .qmenu .ql{grid-template-columns:1fr 1fr;gap:6px !important}
-  .qmenu .ql a{min-height:46px !important;font-size:15px !important;padding:8px 10px 8px 12px !important;word-break:keep-all}
 }
 /* 첫 화면 다듬기: 고급·가독성 */
 .hero .wrap.top{padding-top:72px !important;padding-bottom:68px !important;gap:48px !important}
@@ -620,7 +578,16 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
 .hero-art .sig em{font-style:normal;background:linear-gradient(transparent 62%,#E9CF86 62%,#E9CF86 92%,transparent 92%);background-size:0 100%;background-repeat:no-repeat;animation:sigLine .6s ease-out 7.2s forwards}
 @keyframes sigIn{to{opacity:1;transform:none}}
 @keyframes sigLine{to{background-size:100% 100%}}
-@media (prefers-reduced-motion:reduce){.hero-art .sig span{animation:none;opacity:1;transform:none}.hero-art .sig em{animation:none;background-size:100% 100%}}</style>
+@media (prefers-reduced-motion:reduce){.hero-art .sig span{animation:none;opacity:1;transform:none}.hero-art .sig em{animation:none;background-size:100% 100%}}/* 정리(2026-12-15): 둘러보기·영상 뺌, 문구 하나로 */
+.howto{grid-template-columns:1fr !important;max-width:760px !important}
+.ab-h{font-size:clamp(20px,2.2vw,24px);font-weight:700;letter-spacing:-.03em;color:var(--g);margin:0}
+.about p{margin-top:14px !important}
+.regular2{margin:26px auto 0;max-width:900px;text-align:center;font-size:15px;line-height:1.9;color:#46504A;word-break:keep-all}
+.regular2 b{color:var(--g);margin-right:8px}
+.bg-soft{background:#F7F9F6}
+#curri .work{margin-top:0}
+.mid{align-items:start}
+</style>
 </head>
 <body>
 
@@ -632,7 +599,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
       <div class="dd"><a href="#program">교육 프로그램</a><div class="sub"><a href="#program">8대 프로그램</a><a href="#work">활동지 보기</a><a href="#road">학년별 로드맵</a><a href="#mid">중등부 · 문학</a></div></div>
       <div class="dd"><a href="#news">학원 소식</a><div class="sub"><a href="#news" data-go="공지">월별 공지</a><a href="#news" data-go="수상">수상 기록</a><a href="#news" data-go="이벤트">이벤트</a><a href="#news" data-go="특강">특강</a></div></div>
       <div class="dd"><a href="#visit">오시는 길</a><div class="sub"><a href="#visit">위치 · 연락처</a></div></div>
-      <div class="dd"><a href="#board">상담 · 문의</a><div class="sub"><a href="https://m.place.naver.com/place/1898622309/booking" target="_blank" rel="noopener">상담 예약</a><a href="https://pf.kakao.com/_MFqxeX/chat" target="_blank" rel="noopener">카톡 문의</a><a href="https://booktree-gumi.github.io/winter/" target="_blank" rel="noopener">겨울특강 신청</a></div></div>
+      <div class="dd"><a href="#visit">상담 · 문의</a><div class="sub"><a href="https://m.place.naver.com/place/1898622309/booking" target="_blank" rel="noopener">상담 예약</a><a href="https://pf.kakao.com/_MFqxeX/chat" target="_blank" rel="noopener">카톡 문의</a><a href="https://booktree-gumi.github.io/winter/" target="_blank" rel="noopener">겨울특강 신청</a></div></div>
       <div class="dd"><a href="#mem" class="top-mem" onclick="openMem(event)">재원생</a></div>
     </nav>
     <button class="menu-btn" aria-label="메뉴 열기" onclick="toggleMenu()"><i></i><i></i><i></i></button>
@@ -743,47 +710,12 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
     </div>
   </div>
 </div>
-<div class="hero-board">
-  <div class="wrap" style="padding-bottom:56px">
-    <div class="board" id="board">
-      <h2>둘러보기</h2>
-      <nav class="qmenu">
-        <div class="qc"><a class="qh" href="#about"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6v10H3z"/><path d="M9 20v-6h6v6"/></svg></span>학원 소개</a><div class="ql"><a href="#steps">수업 방식</a><a href="#about">책나무의 하루</a><a href="#space">학원 공간</a><a href="#awards">수상</a></div></div>
-        <div class="qc"><a class="qh" href="#program"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg></span>교육 프로그램</a><div class="ql"><a href="#program">8대 프로그램</a><a href="#work">활동지 보기</a><a href="#road">학년별 로드맵</a><a href="#mid">중등부 · 문학</a></div></div>
-        <div class="qc"><a class="qh" href="#news"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg></span>학원 소식</a><div class="ql"><a href="#news" data-go="공지">월별 공지</a><a href="#news" data-go="수상">수상 기록</a><a href="#news" data-go="이벤트">이벤트</a><a href="#news" data-go="특강">특강</a></div></div>
-        <div class="qc"><a class="qh" href="#visit"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>오시는 길</a><div class="ql"><a href="#visit">위치 · 연락처</a><a href="https://naver.me/5B12ialY" target="_blank" rel="noopener">네이버 지도</a><a href="https://pf.kakao.com/_MFqxeX/chat" target="_blank" rel="noopener">카톡 상담</a><a href="https://booktree-gumi.github.io/cha/" target="_blank" rel="noopener">차량 시간표</a></div></div>
-      </nav>
-      <div class="b2">
-        <div class="bx go">
-          <h3>상담 · 문의</h3>
-          <div class="bl">
-            <a href="https://m.place.naver.com/place/1898622309/booking" target="_blank" rel="noopener">상담 예약</a>
-            <a href="https://pf.kakao.com/_MFqxeX/chat" target="_blank" rel="noopener">카톡 문의</a>
-            <a href="https://booktree-gumi.github.io/winter/" target="_blank" rel="noopener">겨울특강 신청</a>
-            <a href="#mem" class="memb" onclick="openMem(event)">재원생 바로가기</a>
-          </div>
-        </div>
-        <div class="bx sns">
-          <h3>블로그 · 인스타그램</h3>
-          <div class="bl">
-            <a href="https://blog.naver.com/booktree5004" target="_blank" rel="noopener"><b class="nv">b</b>블로그</a>
-            <a href="https://www.instagram.com/booktree_gumi/" target="_blank" rel="noopener"><b class="ig"></b>인스타그램</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- 학원 소개 -->
 <section id="about">
+  <div class="wrap"><div class="sec-h"><small>ABOUT</small><h2>책나무 독서코칭</h2><p>읽고, 확인하고, 말하고, 씁니다.</p></div></div>
   <div class="wrap howto">
-    <figure class="short">
-      <div class="vbox"><video data-src="img/day3.mp4" poster="img/day.jpg" muted loop playsinline preload="none" aria-label="책나무의 하루 — 등원, 레벨에 맞는 책 고르기, 몰입 독서, BToS 독서퀴즈, 1:1 북토킹, 독후활동 글쓰기, 선생님 1:1 첨삭, 하원"></video><button type="button" class="snd" aria-label="소리 켜기"><span class="ic">🔇</span><span class="tx">소리 켜기</span></button></div>
-      <figcaption>책나무의 하루</figcaption>
-    </figure>
     <div class="steps" id="steps">
-      <p class="steps-h">독서코칭은 이렇게 진행돼요</p>
+      
       <div class="step"><div class="n">1</div><div><h3>스스로 고르는 몰입 독서</h3><p>수준에 맞는 책을 직접 골라 문학과 비문학을 골고루, 끝까지 읽습니다.</p></div></div>
       <div class="step"><div class="n">2</div><div><h3>BToS 독서퀴즈</h3><p>온라인 독서 퀴즈로 읽은 책의 내용을 제대로 이해했는지 점검합니다.</p></div></div>
       <div class="step"><div class="n">3</div><div><h3>1:1 북토킹</h3><p>선생님과 묻고 답하며 생각을 꺼내고, 다음 독서를 스스로 정합니다.</p></div></div>
@@ -794,7 +726,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
   </div>
   <div class="wrap about" id="space">
     <div>
-      <blockquote>“읽었다 치고”가 아니라,<br>제대로 읽습니다.<span>다독과 정독이 함께 자라는 곳, 책나무</span></blockquote>
+      <h3 class="ab-h">다독과 정독이 함께 자라는 곳</h3>
       <p>책나무는 ‘읽었다 치고’ 활동지를 푸는 곳이 아니라 <b>제대로 읽는</b> 곳입니다. 아이는 개인 맞춤 시간표에 따라 스스로 책을 고르고, 끝까지 몰입해 읽습니다. 읽은 내용을 확인하고, 선생님과 1:1로 이야기하며 생각을 꺼내고, 마지막에는 자기 글로 써 봅니다.</p>
     </div>
       <figure class="anne"><img src="img/space-anne.jpg" alt="학원 입구 입간판" loading="lazy"><figcaption><b>“책은 나에게 무한한 가능성을 이야기해”</b></figcaption></figure>
@@ -852,15 +784,7 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
 <!-- 교육 프로그램 -->
 <section id="program">
   <div class="wrap">
-    <div class="sec-h"><small>PROGRAM</small><h2>책나무 8대 프로그램</h2><p>처음 오면 진단부터, 그다음 아이에게 맞는 시간표를 짭니다.</p></div>
-    <div class="vs">
-      <div><s>교재 몇 권</s><b>종이책 10,000여 권</b><small>수준별 · 분야별 실물 도서</small></div>
-      <div><s>학년 평균 일괄 교재</s><b>수준별 도서 · 활동</b><small>진단평가 · 북레벨 기준</small></div>
-      <div><s>강의 듣고 끝</s><b>1:1 북토킹</b><small>읽은 책을 선생님과 1:1로</small></div>
-      <div><s>숙제 확인만</s><b>선생님 직접 첨삭</b><small>고칠 곳 · 칭찬 · 질문 · 마무리 글</small></div>
-      <div><s>한 가지 활동지</s><b>독후활동 3,000여 종</b><small>영역별 · 단계별</small></div>
-    </div>
-    <div class="diag"><span>문해력 진단평가</span><span>독서 레벨 판정</span><span>개별 맞춤 시간표</span></div>
+    <div class="sec-h"><small>PROGRAM</small><h2>책나무 8대 프로그램</h2><p>처음 오면 문해력 진단평가와 독서 레벨 판정을 하고, 아이에게 맞는 시간표를 짭니다.</p></div>
     <div class="progs" id="progs">
       <button class="prog"><span class="no">01</span><h3>BToS 북퀴즈</h3><p>제대로 읽었는지 확인하는 정독 퀴즈</p><div class="more">수준에 맞는 책을 끝까지 읽고 독서 퀴즈로 내용을 확인합니다. 학년별 A·B 단계 시간표에 맞춰 정독하는 습관이 붙습니다.</div></button>
       <button class="prog"><span class="no">02</span><h3>1:1 북토킹</h3><p>읽은 책을 선생님과 1:1로</p><div class="more">줄거리·인물 확인 → 하브루타식 묻고 답하기 → 까닭·경험·생각 말하기. 말한 내용이 그대로 글의 재료가 됩니다.</div></button>
@@ -871,9 +795,13 @@ dialog#post .go{display:flex;justify-content:center;margin-top:18px}
       <button class="prog"><span class="no">07</span><h3>한국사 · 세계사</h3><p>흐름으로 잡는 역사</p><div class="more">초3 삼국유사·사기 한국사로 시작해 초5 통사 한국사(이론 중심), 초6 2학기 세계사 정리, 중등 심화 한국사·세계사로 이어집니다.</div></button>
       <button class="prog"><span class="no">08</span><h3>문학 포트폴리오</h3><p>초6 입문 → 중등 기본 · 심화</p><div class="more">교과 문학·고전·현대소설을 작품마다 개념 정리 → 근거 찾아 답하기 → 서술형 정리로 읽습니다.</div></button>
     </div>
-    <div class="regular"><h4>정기 활동</h4><span>매달 긴 글쓰기</span><span>분기마다 독서 골든벨</span><span>분기마다 독후감상문</span><span>상·하반기 어휘 골든벨</span><span>방학 어휘사전</span><span>어휘 강화 · 속담 → 한자어 → 사자성어</span></div>
+    <p class="regular2"><b>정기 활동</b> 매달 긴 글쓰기 · 분기마다 독서 골든벨 · 분기마다 독후감상문 · 상·하반기 어휘 골든벨 · 방학 어휘사전 · 어휘 강화 · 속담 → 한자어 → 사자성어</p>
+  </div>
+</section>
+<section class="bg-soft" id="curri">
+  <div class="wrap">
+    <div class="sec-h"><small>CURRICULUM</small><h2>활동지와 학년별 로드맵</h2><p>실제 수업 활동지와 학년별 과정입니다.</p></div>
     <div class="work" id="work">
-      <h3>실제 수업 활동지</h3>
       <p class="w">아이들이 직접 쓰고, 선생님이 고칠 곳 · 칭찬 · 질문 · 마무리 글을 써 준 활동지입니다. 갈래를 누르면 활동지가 펼쳐지고, 한 장을 누르면 크게 볼 수 있어요. <span>(학생 이름은 흐리게 가렸습니다)</span></p>
       <div class="wtabs" id="wtabs" role="group" aria-label="활동지 갈래"><button type="button" aria-expanded="false" data-w="0">독후활동</button><button type="button" aria-expanded="false" data-w="1">교과연계</button><button type="button" aria-expanded="false" data-w="2">문학</button><button type="button" aria-expanded="false" data-w="3">신문 읽기</button><button type="button" aria-expanded="false" data-w="4">한국사</button><button type="button" aria-expanded="false" data-w="5">특별 활동</button></div>
         <div class="strip" data-w="0" hidden>
