@@ -1363,7 +1363,7 @@ function stView(){
   q.addEventListener('compositionend', () => { ST_Q = q.value.trim(); showHits(); });
   showHits();
   box.appendChild(el('div',{cls:'card'}, el('div',{cls:'sec'}, '성장 열매'),
-    el('p',{cls:'help', style:'margin:0 0 8px'}, '자주 쓰는 도장은 바로 누르고, 나머지는 「더 보기」에서 고르면 도장이 쌓이고 학부모님 「우리 아이 방」에 바로 보여요. 잘못 눌렀으면 같은 것을 한 번 더 누르면 취소돼요.'),
+    el('p',{cls:'help', style:'margin:0 0 8px'}, '자주 쓰는 것은 바로 누르고, 나머지는 「더 보기」에서 고르면 열매가 쌓이고 학부모님 「우리 아이 방」에 바로 보여요. 잘못 눌렀으면 같은 것을 한 번 더 누르면 취소돼요.'),
     q, found));
   if (!ST.groups.length) { box.appendChild(el('div',{cls:'empty'}, (ST.label || '오늘') + ' 수업일지 탭이 아직 없어요. 위에서 이름으로 찾아 주세요.')); return; }
   ST.groups.forEach(g => {
