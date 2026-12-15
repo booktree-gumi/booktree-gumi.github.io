@@ -386,7 +386,7 @@ function moView(){
   }
   box.appendChild(el('div',{cls:'card'}, head, sum, cal,
     el('p',{cls:'help', style:'margin:10px 0 0'}, '날짜를 누르면 그날 내역만 보입니다. 한 번 더 누르면 이 달 전체가 보입니다.')));
-  const days = (MO_DAY ? [MO_DAY] : Object.keys(byDay).sort()).filter(k => byDay[k]);
+  const days = (MO_DAY ? [MO_DAY] : Object.keys(byDay).sort().reverse()).filter(k => byDay[k]);
   const list = el('div',{cls:'mlist'});
   if (!days.length) list.appendChild(el('div',{cls:'help', style:'border:none'}, MO_DAY ? '이 날은 보강·결석이 없습니다.' : '이번 달 보강·결석 내역이 없습니다.'));
   days.forEach(k => {
