@@ -1541,7 +1541,7 @@ function carView(){
 }
 
 // ── 겨울방학 특강 ──
-let WK = null, WK_SUB = 'sum', WK_CL = {};
+let WK = null, WK_SUB = 'sum', WK_CL = {}, WK_MO = null, WK_DAY = null;
 const WK_ST = ['새 신청','연락함','등록 확정','취소'];
 const WK_HOL = {'2027-02-08':1,'2027-02-09':1};
 // 속도(2026-11-25 원장 "등록 확정 너무 느리게"): 전에 본 명단을 바로 보여 주고 뒤에서 새로 받음, 누르면 화면부터 바뀜
@@ -1632,19 +1632,48 @@ function wkSum(box){
     ['초1~2','초3~4','초5~6','중등','고등','기타'].filter(function(k){ return gs[k]; }).map(function(k){
       return el('div',{style:'display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed #e6e6e6'}, el('b',{style:'width:84px;flex:none'}, k + ' ' + gs[k].length + '명'),
         el('span',{style:'font-size:14px;color:#555'}, gs[k].join(', '))); })));
-  // 날짜별 명단
+  // 날짜별 출석 명단 — 달력(2026-12-15 원장 "달력처럼")
   const byDay = {};
   rows.forEach(function(r){ r.dates.split(',').forEach(function(s){ s = s.trim(); if (!s) return; const p = s.split('/');
     const k = '2027-' + pad(p[0]) + '-' + pad(p[1]); (byDay[k] = byDay[k] || { s: s, a: [], b: [] })[/^2부/.test(r.part) ? 'b' : 'a'].push(r.name); }); });
   const days = Object.keys(byDay).sort();
-  const dl = el('div',{});
-  days.forEach(function(k){ const d = byDay[k];
-    dl.appendChild(el('div',{style:'padding:7px 0;border-bottom:1px dashed #e6e6e6;display:flex;gap:10px;align-items:flex-start'},
-      el('b',{style:'width:92px;flex:none;font-size:14px'}, wkDay(d.s), el('div',{style:'font-size:12px;color:#888;font-weight:400'}, (d.a.length + d.b.length) + '명')),
-      el('div',{style:'font-size:14px;line-height:1.6'},
-        el('div',{}, el('span',{style:'color:var(--green);font-weight:700'}, '1부 '), d.a.join(', ') || '-'),
-        el('div',{}, el('span',{style:'color:#a8792a;font-weight:700'}, '2부 '), d.b.join(', ') || '-')))); });
-  box.appendChild(el('div',{cls:'card'}, el('div',{cls:'sec'}, '날짜별 출석 명단'), el('p',{cls:'help'}, '수업이 있는 날만 보입니다.'), dl));
+  if (days.length) {
+    const now = new Date(), T = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+    if (!WK_MO || !days.some(function(k){ return k.slice(0, 7) === WK_MO; })) WK_MO = (days.filter(function(k){ return k >= T; })[0] || days[0]).slice(0, 7);
+    if (!WK_DAY || !byDay[WK_DAY]) WK_DAY = days.filter(function(k){ return k >= T && k.slice(0, 7) === WK_MO; })[0] || days.filter(function(k){ return k.slice(0, 7) === WK_MO; })[0];
+    const months = days.map(function(k){ return k.slice(0, 7); }).filter(function(v, i, a){ return a.indexOf(v) === i; });
+    const mi = months.indexOf(WK_MO), y = +WK_MO.slice(0, 4), m = +WK_MO.slice(5, 7);
+    const go = function(n){ const t = months[mi + n]; if (!t) return; WK_MO = t; WK_DAY = days.filter(function(k){ return k.slice(0, 7) === t; })[0]; wkView(); };
+    const nav = function(n, t){ const b = el('button',{cls:'mnav', on:{click:function(){ go(n); }}}, t); if (!months[mi + n]) b.style.visibility = 'hidden'; return b; };
+    const cal = el('div',{cls:'mcal'});
+    ['일','월','화','수','목','금','토'].forEach(function(d){ cal.appendChild(el('div',{cls:'mdow'}, d)); });
+    const first = new Date(y, m - 1, 1).getDay(), last = new Date(y, m, 0).getDate();
+    for (let i = 0; i < first; i++) cal.appendChild(el('div',{}));
+    for (let n = 1; n <= last; n++){
+      const k = WK_MO + '-' + pad(n), d = byDay[k];
+      const c = el('button',{cls:'mday' + (k === T ? ' today' : '') + (k === WK_DAY ? ' sel' : ''), style: d ? '' : 'background:#FAFAF8;cursor:default',
+        on:{click:function(){ if (!d) return; WK_DAY = k; wkView(); }}}, el('span',{cls:'dn'}, String(n)));
+      if (WK_HOL[k]) c.appendChild(el('span',{cls:'tg tc'}, '휴강'));
+      if (d) {
+        c.appendChild(el('span',{cls:'tg', style:'background:#DDEBE2;color:var(--green-d);font-weight:700'}, '1부 ' + d.a.length));
+        c.appendChild(el('span',{cls:'tg', style:'background:#F3E6CC;color:#7A5A1E;font-weight:700'}, '2부 ' + d.b.length));
+      }
+      cal.appendChild(c);
+    }
+    const d = byDay[WK_DAY];
+    const part = function(lab, col, l){ return el('div',{style:'padding:8px 0;border-top:1px dashed #e6e6e6'},
+      el('div',{style:'font-weight:700;color:' + col + ';margin-bottom:3px'}, lab + ' ' + l.length + '명'),
+      el('div',{style:'font-size:14.5px;line-height:1.7'}, l.join(', ') || '-')); };
+    box.appendChild(el('div',{cls:'card'}, el('div',{cls:'sec'}, '날짜별 출석 명단'),
+      el('div',{cls:'mhead'}, nav(-1, '‹'), el('b',{}, y + '년 ' + m + '월'), nav(1, '›')),
+      el('p',{cls:'help', style:'margin:0 0 6px'}, '날짜를 누르면 아래에 그날 명단이 나옵니다. 칸의 숫자는 1부·2부 인원입니다.'),
+      cal,
+      d ? el('div',{style:'margin-top:12px'},
+        el('div',{style:'display:flex;justify-content:space-between;align-items:center'},
+          el('b',{style:'font-size:16px'}, wkDay(d.s) + ' · ' + (d.a.length + d.b.length) + '명'),
+          el('button',{cls:'chip', on:{click:function(){ copy(wkDay(d.s) + ' 겨울 특강 출석 명단\n1부(' + d.a.length + '명): ' + (d.a.join(', ') || '-') + '\n2부(' + d.b.length + '명): ' + (d.b.join(', ') || '-')); }}}, '명단 복사')),
+        part('1부 10:30', 'var(--green)', d.a), part('2부 11:30', '#a8792a', d.b)) : null));
+  }
   // 전체 명단 표
   const td = function(t, s){ return el('td',{style:'border-bottom:1px solid #eee;padding:7px 6px;font-size:13.5px;white-space:nowrap;' + (s || '')}, t); };
   const tb = el('table',{style:'border-collapse:collapse;width:100%'},
