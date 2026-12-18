@@ -119,6 +119,11 @@
   .mlist .mdate{font-size:13px;font-weight:700;color:var(--green-d);padding:12px 0 4px;border-top:1px solid var(--line)}
   .mlist .mdate:first-child{border-top:none;padding-top:0}
   .mnm{display:inline-flex;align-items:center;gap:4px}
+.mnm b.mnmb{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.shw{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:999;display:flex;align-items:flex-end;justify-content:center}
+.shc{width:min(560px,100%);max-height:80vh;overflow:auto;margin:0!important;border-radius:16px 16px 0 0}
+.shh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:16px}
+.shr{border-bottom:1px solid #eee}.shr .shd{font-size:13px;min-width:92px}
   .mfix{font:inherit;font-size:11.5px;font-weight:700;color:var(--green-d);background:#fff;border:1px solid #cfd8cc;border-radius:999px;padding:1px 8px;cursor:pointer;line-height:1.5}
   .mfix:disabled{opacity:.5}
   .mrow{display:flex;align-items:center;gap:6px;padding:5px 0;font-size:14px;flex-wrap:wrap}
@@ -337,7 +342,36 @@ function nmEl(r){
     google.script.run.withSuccessHandler(x => { r.name = x; render(); })
       .withFailureHandler(er => { alert((er && er.message) || '고치지 못했습니다.'); b.disabled = false; b.textContent = '수정'; })
       .renameRow(KEY, r.row, r.name, nm); }}}, '수정');
-  return el('span',{cls:'mnm'}, el('b',{}, r.name), b);
+  return el('span',{cls:'mnm'}, el('b',{cls:'mnmb', title:'신청 내역 보기', on:{click:e => { e.stopPropagation(); stuHist(r.name); }}}, r.name), b);
+}
+function stuHist(name){
+  const key = String(name || '').replace(/\s+/g, '');
+  const rs = ROWS.filter(r => String(r.name || '').replace(/\s+/g, '') === key && (r.type === '보강' || r.type === '결석' || r.type === '시간변경'))
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || (b.row || 0) - (a.row || 0));
+  const old = document.getElementById('stuHist'); if (old) old.remove();
+  const now = new Date(), mo = now.getFullYear() + '-' + pad(now.getMonth() + 1);
+  const cnt = t => rs.filter(r => r.type === t && String(r.date || '').slice(0, 7) === mo && r.status !== '취소').length;
+  const list = el('div', {cls:'mlist'});
+  if (!rs.length) list.appendChild(el('div', {cls:'help', style:'border:none'}, '신청 내역이 없습니다.'));
+  rs.forEach(r => {
+    const c = r.type === '보강' ? 'mk' : r.type === '결석' ? 'ab' : 'tc';
+    const st = r.type === '결석' ? '' : (r.status || '대기');
+    const tx = r.type === '보강' ? ((r.ride || '') + (r.drop ? ' · 하원 ' + r.drop : ''))
+      : r.type === '결석' ? ((r.reason || '사유 없음') + (r.memo ? ' · ' + r.memo : ''))
+      : ((r.from ? r.from + ' → ' : '') + (r.ride || '') + (r.kind === '계속' ? ' · 매주 ' + (r.days || []).join('·') : ''));
+    list.appendChild(el('div', {cls:'mrow shr'},
+      el('span', {cls:'tg ' + c}, r.type === '시간변경' ? '시간 변경' : r.type),
+      el('b', {cls:'shd'}, r.date ? dl(r.date) : ''),
+      el('span', {cls:'mtx'}, tx + (r.ts ? ' (신청 ' + r.ts + ')' : '')),
+      st ? el('span', {cls: st === '확정' || st === '등록 확정' ? 'mok' : 'mno'}, st) : null));
+  });
+  const close = () => wrap.remove();
+  const wrap = el('div', {id:'stuHist', cls:'shw', on:{click:e => { if (e.target === wrap) close(); }}},
+    el('div', {cls:'card shc'},
+      el('div', {cls:'shh'}, el('b', {}, name + ' 신청 내역'), el('button', {cls:'mnav', on:{click:close}}, '✕')),
+      el('p', {cls:'msum'}, '이번 달 보강 ' + cnt('보강') + '번 · 결석 ' + cnt('결석') + '번 · 전체 ' + rs.length + '건'),
+      list));
+  document.body.appendChild(wrap);
 }
 function moView(){
   const box = $('list'); box.innerHTML = '';
