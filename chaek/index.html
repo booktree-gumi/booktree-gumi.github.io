@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>독후활동 도우미</title><style>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>독후활동 도우미</title><meta name="theme-color" content="#1F4D3A"><meta name="apple-mobile-web-app-title" content="독후활동"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><style>
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:#F7F5EF;color:#22261F;font:17px/1.5 "Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
 header{background:#1F4D3A;color:#fff;padding:14px 18px;font-weight:700}
@@ -121,6 +121,6 @@ function lesson(v){
 }
 
 /* 옛 화면이 남아 있으면 저절로 새 화면으로 */
-const VER='6b1833d4';const fresh=()=>fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():VER).then(v=>{v=v.trim();const u=new URL(location.href);if(v&&v!==VER&&u.searchParams.get('n')!==v){u.searchParams.set('n',v);location.replace(u)}}).catch(()=>{});fresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
+const VER='1355e449';const fresh=()=>fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():VER).then(v=>{v=v.trim();const u=new URL(location.href);if(v&&v!==VER&&u.searchParams.get('n')!==v){u.searchParams.set('n',v);location.replace(u)}}).catch(()=>{});fresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
 if(!KEY)M.append(E('p','','선생님께 드린 주소로 열어 주세요.'));else draw();
 </script></body></html>
