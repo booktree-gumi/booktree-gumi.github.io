@@ -21,8 +21,8 @@
       };
     }});
   }
-  window.btKeyBad=function(){if(window.__btKB)return;window.__btKB=1;var d=document.createElement('div');d.setAttribute('role','alert');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:2147483647;background:#9B2C2C;color:#fff;padding:14px 18px;font:700 16px/1.55 sans-serif;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.2)';d.innerHTML='관리 화면 주소가 바뀌었어요. 새 주소로 다시 열어 주세요.<br><span style="font-weight:500;font-size:14px">지금 보이는 내용은 예전에 저장된 화면이라 고치거나 저장할 수 없어요.</span>';(document.body||document.documentElement).appendChild(d);};
   window.google = { script: { run: mk(null, null) } };
+  window.btKeyBad=function(){if(window.__btKB)return;window.__btKB=1;var d=document.createElement('div');d.setAttribute('role','alert');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:2147483647;background:#9B2C2C;color:#fff;padding:14px 18px;font:700 16px/1.55 sans-serif;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.2)';d.innerHTML='관리 화면 주소가 바뀌었어요. 새 주소로 다시 열어 주세요.<br><span style="font-weight:500;font-size:14px">지금 보이는 내용은 예전에 저장된 화면이라 고치거나 저장할 수 없어요.</span>';(document.body||document.documentElement).appendChild(d);};
 })();
 </script>
 
@@ -1580,13 +1580,55 @@ const WK_ST = ['새 신청','연락함','등록 확정','취소'];
 const WK_HOL = {'2027-02-08':1,'2027-02-09':1};
 // 속도(2026-11-25 원장 "등록 확정 너무 느리게"): 전에 본 명단을 바로 보여 주고 뒤에서 새로 받음, 누르면 화면부터 바뀜
 const WK_CK = 'wk_cache_' + String(KEY).slice(0, 6);
-function wkKeep(){ try { localStorage.setItem(WK_CK, JSON.stringify(WK)); } catch (e) {} }
+function wkKeep(){ try { localStorage.setItem(WK_CK, JSON.stringify(WK, function(k, v){ return k === '_busy' ? undefined : v; })); } catch (e) {} }
+// 누른 상태가 되돌아가던 것(2026-12-24): 저장 중인 값(WK_PEND)은 새 명단이 늦게 와도 그 위에 다시 얹고, 새 명단을 받은 뒤 줄 번호를 확인해 저장
+let WK_LD = 0, WK_GOT = 0, WK_FRESH = false, WK_Q = [], WK_PEND = {}, WK_DRAFT = {};
+function wkId(r){ return r.time + '|' + r.name + '|' + r.phone; }
+function wkFind(id){ return WK && WK.rows.filter(function(r){ return wkId(r) === id; })[0]; }
+function wkApply(at){
+  Object.keys(WK_PEND).forEach(function(id){
+    const p = WK_PEND[id], r = wkFind(id);
+    if (p.done && p.done < at) { delete WK_PEND[id]; return; } // 저장이 끝난 뒤에 받은 명단이면 그대로 믿음
+    if (r) { r.status = p.status; r.memo = p.memo; r._busy = p.done ? '' : '저장 중…'; }
+  });
+}
+function wkFlush(err){ const q = WK_Q; WK_Q = []; q.forEach(function(f){ f(err); }); }
+function wkWhenFresh(f){ if (WK_FRESH) return f(); WK_Q.push(f); }
+function wkSend(id, done){
+  const p = WK_PEND[id];
+  if (!p || p.fly || p.done) return;
+  p.fly = true;
+  const fail = function(e){
+    p.fly = false;
+    if (WK_PEND[id] === p) { delete WK_PEND[id]; const r = wkFind(id); if (r) { r._busy = ''; r.status = p.old.status; r.memo = p.old.memo; } WK_DRAFT[id] = p.memo; }
+    if (TAB === 'wk') wkView();
+    toast((e && e.message) || '저장하지 못했습니다.');
+  };
+  wkWhenFresh(function(err){
+    const r = wkFind(id);
+    if (err || !r) return fail(err || new Error('신청을 찾지 못했습니다. 새로고침 후 다시 눌러 주세요.'));
+    const status = p.status, memo = p.memo;
+    google.script.run.withSuccessHandler(function(res){
+      p.fly = false;
+      p.old = { status: status, memo: memo };
+      if (p.status !== status || p.memo !== memo) return wkSend(id, done); // 저장하는 사이 또 누른 것
+      p.done = WK_LD || 1;
+      const c = wkFind(id); if (c) { c.status = status; c.memo = memo; c._busy = ''; done(res, c); }
+      wkKeep(); if (TAB === 'wk') wkView();
+    }).withFailureHandler(fail).wkAdminSave(KEY, r.row, status, memo, !!p.noSend);
+  });
+}
 function wkLoad(){
   let shown = false;
   try { const c = JSON.parse(localStorage.getItem(WK_CK) || 'null'); if (c && c.rows) { WK = c; WK_CL = {}; (c.closed||[]).forEach(function(k){ WK_CL[k] = 1; }); shown = true; if (TAB === 'wk') wkView(); } } catch (e) {}
   if (!shown) $('list').innerHTML = '<div class="empty">불러오는 중...</div>';
-  google.script.run.withSuccessHandler(function(d){ WK = d; WK_CL = {}; (d.closed||[]).forEach(function(k){ WK_CL[k] = 1; }); wkKeep(); if (TAB === 'wk') wkView(); })
-    .withFailureHandler(function(e){ toast((e && e.message) || '불러오지 못했습니다.'); })
+  if (shown) { wkApply(0); if (TAB === 'wk') wkView(); }
+  const at = ++WK_LD; WK_FRESH = false;
+  google.script.run.withSuccessHandler(function(d){
+      if (at < WK_GOT) return; // 먼저 보낸 요청이 늦게 온 것
+      WK_GOT = at; WK = d; WK_CL = {}; (d.closed||[]).forEach(function(k){ WK_CL[k] = 1; });
+      wkApply(at); wkKeep(); WK_FRESH = true; wkFlush(); if (TAB === 'wk') wkView(); })
+    .withFailureHandler(function(e){ toast((e && e.message) || '불러오지 못했습니다.'); if (at === WK_LD) wkFlush(e || new Error('불러오지 못했습니다.')); })
     .wkAdminList(KEY);
 }
 function wkView(){
@@ -1722,8 +1764,10 @@ function wkSum(box){
 function wkCard(r, no){
   const tel = r.phone.replace(/\D/g,'');
   const memo = el('textarea',{rows:'2', placeholder:'메모 (상담 내용, 결제 여부 등)', style:'width:100%;margin-top:8px;font:inherit;padding:8px;border:1px solid #ddd;border-radius:10px;box-sizing:border-box'});
-  memo.value = r.memo;
-  const done = function(res){
+  const id = wkId(r);
+  memo.value = WK_DRAFT[id] != null ? WK_DRAFT[id] : r.memo;
+  memo.addEventListener('input', function(){ WK_DRAFT[id] = memo.value; }); // 적던 메모가 화면이 바뀌어도 남게
+  const done = function(res, r){
     const x = res && res.sent;
     if (x === 'wait') toast('알림톡은 아직 카카오 검수 중이라 못 보냈습니다. 「확정 안내 복사」로 보내 주세요', 4500);
     else if (x === 'fail') toast('알림톡을 보내지 못했습니다' + (res.error ? ': ' + res.error : '') + '. 「확정 안내 복사」로 보내 주세요', 4500);
@@ -1732,17 +1776,16 @@ function wkCard(r, no){
   };
   // 누르면 화면부터 바로 바꾸고, 저장·알림톡은 뒤에서 (실패하면 되돌림)
   const save = function(s, noSend){
-    const prev = { status: r.status, memo: r.memo };
-    r.status = s; r.memo = memo.value;
-    r._busy = '저장 중…';
+    const p = WK_PEND[id], keep = p && !p.done ? p : { old: { status: r.status, memo: r.memo } };
+    keep.status = s; keep.memo = memo.value; keep.noSend = noSend;
+    WK_PEND[id] = keep; delete WK_DRAFT[id];
+    r.status = s; r.memo = memo.value; r._busy = '저장 중…';
     wkView();
-    google.script.run.withSuccessHandler(function(res){ r._busy = ''; done(res); wkKeep(); if (TAB === 'wk') wkView(); })
-      .withFailureHandler(function(e){ r._busy = ''; r.status = prev.status; r.memo = prev.memo; if (TAB === 'wk') wkView(); toast((e && e.message) || '저장하지 못했습니다.'); })
-      .wkAdminSave(KEY, r.row, s, memo.value, !!noSend);
+    wkSend(id, done);
   };
   const resend = function(){
     r._busy = '알림톡 보내는 중…'; wkView();
-    google.script.run.withSuccessHandler(function(res){ r._busy = ''; done(res); wkKeep(); if (TAB === 'wk') wkView(); })
+    google.script.run.withSuccessHandler(function(res){ r._busy = ''; done(res, r); wkKeep(); if (TAB === 'wk') wkView(); })
       .withFailureHandler(function(er){ r._busy = ''; if (TAB === 'wk') wkView(); toast((er && er.message) || '보내지 못했습니다.'); })
       .wkAdminSendOk(KEY, r.row);
   };
