@@ -123,7 +123,7 @@ function lesson(v){
 
 /* 책 QR: 스캐너는 글자판처럼 번호를 빠르게 치고 Enter를 누른다. 한글 상태여도 읽히게 누른 자리(e.code)로 본다 */
 const code=x=>{x=String(x).trim().toUpperCase().replace(/^ㅠ/,'B').replace(/^ㅂ/,'Q').replace(/^ㅡ/,'M').replace('-','_');return /^(\d{6}_\d{1,6}|[BMQ]\d{6})$/.test(x)?x:''};
-let QR=null;const qrLoad=()=>QR||(QR=fetch('d/qr.bin?v=e3eb7b93').then(r=>{if(!r.ok)throw new Error('자료');return r.arrayBuffer()}).then(open1).catch(e=>{QR=null;throw e}));
+let QR=null;const qrLoad=()=>QR||(QR=fetch('d/qr.bin?v=efdf31f5').then(r=>{if(!r.ok)throw new Error('자료');return r.arrayBuffer()}).then(open1).catch(e=>{QR=null;throw e}));
 const bk=x=>({s:LIST[x[0]].n,t:LIST[x[0]].b[x[1]]});
 async function scan(c){Q='';let m,o;try{const D=await qrLoad();m=D.m[c];o=D.o[c]}catch(e){}const v=m&&m.length===1?{v:'les',...bk(m[0])}:!m&&o&&o[1]&&o[3]&&!o[2].length?{v:'les',any:o[3],s:o[0],t:o[1]}:{v:'qr',c};if(V.v==='cam'||V.v==='qr'){V=v;tab='';history.replaceState(v,'');draw();scrollTo(0,0)}else go(v)}
 function qrView(c){M.textContent='';M.append(back());const w=E('div');w.append(E('p','sub','찾고 있어요.'));M.append(w);
@@ -145,6 +145,6 @@ function camView(){M.textContent='';const v=E('video'),p=E('p','sub','책에 붙
   }catch(e){if(me.on)p.textContent=e.name==='NotAllowedError'?'카메라 사용을 허용해 주세요. 주소창 옆 자물쇠에서 바꿀 수 있어요.':'카메라를 열 수 없어요. 제목으로 찾아 주세요.'}})()}
 if(KEY)setTimeout(()=>qrLoad().catch(()=>{}),1200);
 /* 옛 화면이 남아 있으면 저절로 새 화면으로 */
-const VER='b9f909aa';const fresh=()=>fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():VER).then(v=>{v=v.trim();const u=new URL(location.href);if(v&&v!==VER&&u.searchParams.get('n')!==v){u.searchParams.set('n',v);location.replace(u)}}).catch(()=>{});fresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
+const VER='e255cfb2';const fresh=()=>fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():VER).then(v=>{v=v.trim();const u=new URL(location.href);if(v&&v!==VER&&u.searchParams.get('n')!==v){u.searchParams.set('n',v);location.replace(u)}}).catch(()=>{});fresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
 if(!KEY)M.append(E('p','','선생님께 드린 주소로 열어 주세요.'));else draw();
 </script></body></html>
