@@ -13,6 +13,7 @@ input{width:100%;padding:14px;border:2px solid #1F4D3A;border-radius:10px;backgr
 .bar{height:8px;background:#E4E0D4;border-radius:4px;margin:12px 0 20px;overflow:hidden}.bar i{display:block;height:100%;background:#1F4D3A}
 .q{font-size:24px;font-weight:700;line-height:1.45;margin:0 0 16px}
 .op{display:flex;gap:12px;width:100%;text-align:left;border:2px solid #DDD8CA;border-radius:12px;background:#fff;padding:15px;margin-bottom:10px;align-items:baseline}.op b{color:#1F4D3A;flex:0 0 auto}.op.on{border-color:#1F4D3A;background:#E9F1EC;font-weight:700}
+.see{background:#fff;border-left:5px solid #1F4D3A;padding:14px 16px;margin:0 0 16px;font-size:22px}.ans{min-height:62px;border:2px solid #1F4D3A;border-radius:12px;background:#fff;text-align:center;font-size:30px;font-weight:700;letter-spacing:.15em;padding:7px;margin-bottom:14px}.mix{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.mix button{min-width:62px;border:2px solid #DDD8CA;border-radius:12px;background:#fff;font-size:26px;font-weight:700;padding:10px}.mix button:disabled{opacity:.3}
 .two{display:flex;gap:10px}.two>*{flex:1}
 .pt{font-size:46px;font-weight:700;color:#1F4D3A;line-height:1.2}.x{color:#B3261E}.o{color:#1F4D3A;font-weight:700}
 .w{border-top:1px solid #EEEADF;padding:14px 0}.w p{margin:4px 0 0}
@@ -21,7 +22,7 @@ input{width:100%;padding:14px;border:2px solid #1F4D3A;border-radius:10px;backgr
 const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},M=document.getElementById('M');
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const q0=new URLSearchParams(location.search).get('t');if(q0)LS.set('plKey',q0);const KEY=q0||LS.get('plKey')||'';
-let D=null;const load=()=>load.p||(load.p=(async()=>{const r=await fetch('pul.bin?v=f3d98161');if(!r.ok)throw new Error('net');const b=await r.arrayBuffer();const k=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',new TextEncoder().encode(KEY)),'AES-GCM',false,['decrypt']);let u;try{u=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))}catch(e){throw new Error('key')}D=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).json();return D})().catch(e=>{load.p=null;throw e}));
+let D=null;const load=()=>load.p||(load.p=(async()=>{const r=await fetch('pul.bin?v=da652244');if(!r.ok)throw new Error('net');const b=await r.arrayBuffer();const k=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',new TextEncoder().encode(KEY)),'AES-GCM',false,['decrypt']);let u;try{u=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))}catch(e){throw new Error('key')}D=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).json();return D})().catch(e=>{load.p=null;throw e}));
 const nz=s=>s.replace(/[^가-힣a-zA-Z0-9]/g,'').toLowerCase();
 let S=null;// 푸는 중: {b,책; i,번호; a,고른 답들; r,다시 풀 문제들; n,몇 번째}
 const btn=(c,x,f)=>{const b=E('button',c,x);b.type='button';b.onclick=f;return b};
@@ -29,15 +30,18 @@ function home(msg){S=null;M.textContent='';const c=E('div','card');c.append(E('h
   const i=E('input');i.type='text';i.placeholder='책 제목으로 찾기';i.setAttribute('aria-label','책 제목으로 찾기');i.autocomplete='off';const l=E('div');
   i.oninput=()=>{l.textContent='';const c=code(i.value);if(c)return;const k=nz(i.value);if(!k||!D)return;const F=D.b.filter(b=>nz(b.t).includes(k)).slice(0,30);F.forEach(b=>{const r=btn('row',b.t,()=>start(b));r.append(E('small','',b.s+' · '+b.q.length+'문제'));l.append(r)});if(!F.length)l.append(E('p','sub','문제가 있는 책 가운데 그런 제목은 없어요.'))};
   M.append(c,i,l);scrollTo(0,0)}
+const right=(q,a)=>typeof q[1]==='string'?a===q[1]||!!q[6].u&&a===q[6].u:a===q[1],say=(q,a)=>typeof q[1]==='string'?a:q[a+1],ask=q=>q[6]&&q[6].s?q[6].s+' (O, X)':q[0];
 function start(b){S={b,i:0,a:Array(b.q.length).fill(0),r:b.q.map((_,i)=>i),n:1};draw()}
 function draw(){M.textContent='';const n=S.r.length,k=S.r[S.i],q=S.b.q[k];M.append(E('h1','',S.b.t),E('p','sub',(S.n>1?'틀린 문제 다시 풀기 · ':'')+(S.i+1)+' / '+n));const bar=E('div','bar'),f=E('i');f.style.width=(S.i+1)/n*100+'%';bar.append(f);M.append(bar,E('p','q',(k+1)+'. '+q[0]));
   const next=btn('go',S.i===n-1?'다 풀었어요':'다음',()=>{if(S.i<n-1){S.i++;draw()}else done()});next.disabled=!S.a[k];
-  q.slice(2,6).forEach((t,j)=>{const o=btn('op'+(S.a[k]===j+1?' on':''),null,()=>{S.a[k]=j+1;M.querySelectorAll('.op').forEach((x,z)=>{x.classList.toggle('on',z===j);x.setAttribute('aria-pressed',z===j)});next.disabled=false});o.setAttribute('aria-pressed',S.a[k]===j+1);o.append(E('b','',j+1),E('span','',t));M.append(o)});
+  const X=q[6]||{};if(X.s)M.append(E('p','see',X.s));
+  if(X.m){const v=E('div','ans'),box=E('div','mix'),used=[],go=()=>{const s=used.map(i=>X.m[i]).join('');S.a[k]=s||0;v.textContent=s;next.disabled=!s;[...box.children].forEach((b,i)=>b.disabled=used.includes(i))};v.setAttribute('aria-live','polite');[...(S.a[k]||'')].forEach(c=>{const i=X.m.findIndex((m,i)=>m===c&&!used.includes(i));if(i>=0)used.push(i)});X.m.forEach((c,i)=>box.append(btn('',c,()=>{used.push(i);go()})));go();M.append(v,box,btn('sec','한 글자 지우기',()=>{used.pop();go()}))}
+  else q.slice(2,6).filter(Boolean).forEach((t,j)=>{const o=btn('op'+(S.a[k]===j+1?' on':''),null,()=>{S.a[k]=j+1;M.querySelectorAll('.op').forEach((x,z)=>{x.classList.toggle('on',z===j);x.setAttribute('aria-pressed',z===j)});next.disabled=false});o.setAttribute('aria-pressed',S.a[k]===j+1);o.append(E('b','',j+1),E('span','',t));M.append(o)});
   const w=E('div','two');if(S.i)w.append(btn('sec','앞 문제',()=>{S.i--;draw()}));w.append(next);if(S.i){w.firstChild.style.marginTop='18px'}M.append(w);scrollTo(0,0)}
-function done(){const B=S.b,bad=B.q.map((q,i)=>i).filter(i=>S.a[i]!==B.q[i][1]);if(S.n===1)S.first=B.q.length-bad.length;const all=B.q.length;M.textContent='';
+function done(){const B=S.b,bad=B.q.map((q,i)=>i).filter(i=>!right(B.q[i],S.a[i]));if(S.n===1)S.first=B.q.length-bad.length;const all=B.q.length;M.textContent='';
   const c=E('div','card');c.append(E('p','sub',B.s),E('h1','',B.t),E('p','pt',Math.round(S.first/all*100)+'점'),E('p','sub',all+'문제 중 '+S.first+'문제를 맞혔어요.'));if(S.n>1)c.append(E('p','sub','다시 풀어서 '+(all-bad.length)+'문제까지 맞혔어요.'));M.append(c);
   if(!bad.length)M.append(E('p','o',S.n===1?'모두 맞혔어요!':'틀린 문제를 모두 고쳤어요!'));
-  else{M.append(E('p','',S.n===1?'틀린 문제예요. 책에서 찾아보고 다시 풀어 봐요.':'아직 틀린 문제예요. 정답을 책에서 확인해 봐요.'));bad.forEach(i=>{const q=B.q[i],w=E('div','w');w.append(E('b','',(i+1)+'. '+q[0]),E('p','x','내가 고른 답: '+q[S.a[i]+1]));if(S.n>1)w.append(E('p','o','정답: '+q[q[1]+1]));M.append(w)});
+  else{M.append(E('p','',S.n===1?'틀린 문제예요. 책에서 찾아보고 다시 풀어 봐요.':'아직 틀린 문제예요. 정답을 책에서 확인해 봐요.'));bad.forEach(i=>{const q=B.q[i],w=E('div','w');w.append(E('b','',(i+1)+'. '+ask(q)),E('p','x','내가 고른 답: '+say(q,S.a[i])));if(S.n>1)w.append(E('p','o','정답: '+say(q,q[1])));M.append(w)});
     if(S.n===1)M.append(btn('go','틀린 문제 다시 풀기',()=>{bad.forEach(i=>S.a[i]=0);S.r=bad;S.i=0;S.n=2;draw()}))}
   S.end=true;M.append(btn('sec','다른 책 풀기',()=>home()));scrollTo(0,0)}
 /* 스캐너는 글자판처럼 번호를 치고 Enter를 누른다. 한글 상태여도 읽히게 누른 자리(e.code)로 본다 */
@@ -50,6 +54,6 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.key==='Shift
   if(e.code==='Enter'||e.code==='NumpadEnter'||e.key==='Enter'||e.key==='Tab'){if(code(kb)){e.preventDefault();e.stopPropagation();kEnd()}else if(kb.length>4){e.preventDefault();e.stopPropagation()}kb='';return}
   const k=/^(Digit|Numpad)(\d)$/.exec(e.code),l=/^Key([A-Z])$/.exec(e.code),ch=k?k[2]:l?l[1]:e.code==='Minus'||e.code==='NumpadSubtract'?'_':e.key&&e.key.length===1?e.key:'';kb=(kb+ch).slice(-20);if(code(kb))kd=setTimeout(kEnd,300)},true);
 function fail(e){M.textContent='';M.append(E('p','',e.message==='key'?'주소가 맞지 않아요. 선생님께 말해 주세요.':'인터넷 연결을 확인해 주세요.'),btn('sec','다시 열기',()=>location.reload()))}
-const VER='b6b60949',fresh=()=>S||fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():VER).then(v=>{v=v.trim();const u=new URL(location.href);if(!S&&v&&v!==VER&&u.searchParams.get('n')!==v){u.searchParams.set('n',v);location.replace(u)}}).catch(()=>{});fresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
+const VER='3d79c393',fresh=()=>S||fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():VER).then(v=>{v=v.trim();const u=new URL(location.href);if(!S&&v&&v!==VER&&u.searchParams.get('n')!==v){u.searchParams.set('n',v);location.replace(u)}}).catch(()=>{});fresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
 if(!KEY)fail(new Error('key'));else{home();load().catch(fail)}
 </script></body></html>
