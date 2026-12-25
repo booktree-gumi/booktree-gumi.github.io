@@ -56,7 +56,7 @@ function any0(a,t){const x=ANY.A[a],c=t.charCodeAt(t.length-1)-44032,eul=c>=0&&c
 function sRow(s){const e=E('button','row');e.append(E('span','',nm(s)),E('small','',[s.bl?'BL'+s.bl:s.l,s.b.length?s.b.length+'권':'제목 없음'].filter(Boolean).join(' · ')));e.onclick=()=>go({v:'ser',s:s.n});return e}
 function bRow(b,x){const e=E('button','row');e.append(E('span','',b.t),E('small','',x||''));e.onclick=()=>go({v:'les',s:b.s,t:b.t});return e}
 function home(){
-  M.textContent='';const i=E('input'),f=E('div'),cb=E('button','btn','휴대폰 카메라로 QR 찍기');cb.onclick=()=>go({v:'cam'});i.type='search';i.placeholder='전집 이름이나 책 제목';i.setAttribute('aria-label','전집 이름이나 책 제목');i.autocomplete='off';i.value=Q;M.append(i,E('p','sub','책에 붙은 QR을 스캐너로 찍으면 그 책이 바로 열려요.'),cb,f);let tm;
+  M.textContent='';const i=E('input'),f=E('div'),cb=E('div','bk');cb.style.marginBottom='14px';cb.append(E('b','tag','스캐너로 책 QR을 찍으세요'),E('small','','누를 것 없이 찍기만 하면 그 책이 열려요.'));i.type='search';i.placeholder='전집 이름이나 책 제목';i.setAttribute('aria-label','전집 이름이나 책 제목');i.autocomplete='off';i.value=Q;M.append(cb,i,f);let tm;
   const show=()=>{Q=i.value;const n=x=>x.replace(/[\s,.!?~·&]/g,''),q=n(Q),W=Q.trim().split(/\s+/).map(n).filter(Boolean),hit=x=>{x=n(x);return W.every(w=>x.includes(w))};f.textContent='';clearTimeout(tm);
     if(!q){f.append(E('h2','','영역'));const w=E('div','ar');AREAS.forEach(a=>{const b=E('button','',a.a);b.append(E('small','','전집 '+a.s.length));b.onclick=()=>go({v:'area',a:a.a});w.append(b)});f.append(w);return}
     const S=LIST.filter(s=>hit(nm(s))),B=[];LIST.forEach(s=>s.b.forEach(t=>{if(hit(t))B.push({s:s.n,t})}));B.sort((a,b)=>n(b.t).startsWith(q)-n(a.t).startsWith(q));if(!B.length&&!S.length){const N=nat(Q),s=N&&LIST.find(s=>s.n==='자연관찰 활동지'),t=s&&s.b.find(t=>t.split('·').includes(N.n));if(t)B.push({s:s.n,t})}
@@ -123,7 +123,7 @@ function lesson(v){
 
 /* 책 QR: 스캐너는 글자판처럼 번호를 빠르게 치고 Enter를 누른다. 한글 상태여도 읽히게 누른 자리(e.code)로 본다 */
 const code=x=>{x=String(x).trim().toUpperCase().replace(/^ㅠ/,'B').replace(/^ㅂ/,'Q').replace('-','_');return /^(\d{6}_\d{1,6}|[BQ]\d{6})$/.test(x)?x:''};
-let QR=null;const qrLoad=()=>QR||(QR=fetch('d/qr.bin?v=228e8873').then(r=>{if(!r.ok)throw new Error('자료');return r.arrayBuffer()}).then(open1).catch(e=>{QR=null;throw e}));
+let QR=null;const qrLoad=()=>QR||(QR=fetch('d/qr.bin?v=e8f7a545').then(r=>{if(!r.ok)throw new Error('자료');return r.arrayBuffer()}).then(open1).catch(e=>{QR=null;throw e}));
 const bk=x=>({s:LIST[x[0]].n,t:LIST[x[0]].b[x[1]]});
 async function scan(c){Q='';let m;try{m=(await qrLoad()).m[c]}catch(e){}const v=m&&m.length===1?{v:'les',...bk(m[0])}:{v:'qr',c};if(V.v==='cam'||V.v==='qr'){V=v;tab='';history.replaceState(v,'');draw();scrollTo(0,0)}else go(v)}
 function qrView(c){M.textContent='';M.append(back());const w=E('div');w.append(E('p','sub','찾고 있어요.'));M.append(w);
@@ -145,6 +145,6 @@ function camView(){M.textContent='';const v=E('video'),p=E('p','sub','책에 붙
   }catch(e){if(me.on)p.textContent=e.name==='NotAllowedError'?'카메라 사용을 허용해 주세요. 주소창 옆 자물쇠에서 바꿀 수 있어요.':'카메라를 열 수 없어요. 제목으로 찾아 주세요.'}})()}
 if(KEY)setTimeout(()=>qrLoad().catch(()=>{}),1200);
 /* 옛 화면이 남아 있으면 저절로 새 화면으로 */
-const VER='c934daf6';const fresh=()=>fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():VER).then(v=>{v=v.trim();const u=new URL(location.href);if(v&&v!==VER&&u.searchParams.get('n')!==v){u.searchParams.set('n',v);location.replace(u)}}).catch(()=>{});fresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
+const VER='d2471cd0';const fresh=()=>fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():VER).then(v=>{v=v.trim();const u=new URL(location.href);if(v&&v!==VER&&u.searchParams.get('n')!==v){u.searchParams.set('n',v);location.replace(u)}}).catch(()=>{});fresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
 if(!KEY)M.append(E('p','','선생님께 드린 주소로 열어 주세요.'));else draw();
 </script></body></html>
