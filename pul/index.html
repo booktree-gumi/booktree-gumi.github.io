@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>책나무 문제 풀기</title><meta name="theme-color" content="#1F4D3A"><meta name="apple-mobile-web-app-title" content="문제 풀기"><link rel="apple-touch-icon" href="../chaek/icon-180.png"><link rel="icon" type="image/png" href="../chaek/icon-192.png"><style>
+*{box-sizing:border-box}
+body{margin:0;background:#F7F5EF;color:#22261F;font:20px/1.5 "Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{background:#1F4D3A;color:#fff;padding:14px 18px;font-weight:700}
+main{max-width:720px;margin:0 auto;padding:20px 18px 60px}
+button,input{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #8DB8A3;outline-offset:1px}
+h1{font-size:28px;line-height:1.35;margin:0;color:#1F4D3A}.sub{color:#5A5F56;margin:4px 0 0;font-size:17px}
+.card{background:#fff;border:1px solid #DDD8CA;border-radius:14px;padding:26px 20px;margin-bottom:18px}
+input{width:100%;padding:14px;border:2px solid #1F4D3A;border-radius:10px;background:#fff}
+.row{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #E4E0D4;background:none;padding:14px 0;font-weight:700}.row small{display:block;font-weight:400;color:#5A5F56;font-size:16px}
+.go{display:block;width:100%;border:0;border-radius:12px;background:#1F4D3A;color:#fff;font-weight:700;padding:16px;margin-top:18px}.go:disabled{background:#B9C2BB;cursor:default}
+.sec{display:block;width:100%;border:1px solid #1F4D3A;border-radius:12px;background:#fff;color:#1F4D3A;font-weight:700;padding:14px;margin-top:10px}
+.bar{height:8px;background:#E4E0D4;border-radius:4px;margin:12px 0 20px;overflow:hidden}.bar i{display:block;height:100%;background:#1F4D3A}
+.q{font-size:24px;font-weight:700;line-height:1.45;margin:0 0 16px}
+.op{display:flex;gap:12px;width:100%;text-align:left;border:2px solid #DDD8CA;border-radius:12px;background:#fff;padding:15px;margin-bottom:10px;align-items:baseline}.op b{color:#1F4D3A;flex:0 0 auto}.op.on{border-color:#1F4D3A;background:#E9F1EC;font-weight:700}
+.two{display:flex;gap:10px}.two>*{flex:1}
+.pt{font-size:46px;font-weight:700;color:#1F4D3A;line-height:1.2}.x{color:#B3261E}.o{color:#1F4D3A;font-weight:700}
+.w{border-top:1px solid #EEEADF;padding:14px 0}.w p{margin:4px 0 0}
+</style></head><body><header>책나무 문제 풀기</header><main id="M"></main>
+<script>
+const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},M=document.getElementById('M');
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const q0=new URLSearchParams(location.search).get('t');if(q0)LS.set('plKey',q0);const KEY=q0||LS.get('plKey')||'';
+let D=null;const load=()=>load.p||(load.p=(async()=>{const r=await fetch('pul.bin?v=f3d98161');if(!r.ok)throw new Error('net');const b=await r.arrayBuffer();const k=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',new TextEncoder().encode(KEY)),'AES-GCM',false,['decrypt']);let u;try{u=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))}catch(e){throw new Error('key')}D=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).json();return D})().catch(e=>{load.p=null;throw e}));
+const nz=s=>s.replace(/[^가-힣a-zA-Z0-9]/g,'').toLowerCase();
+let S=null;// 푸는 중: {b,책; i,번호; a,고른 답들; r,다시 풀 문제들; n,몇 번째}
+const btn=(c,x,f)=>{const b=E('button',c,x);b.type='button';b.onclick=f;return b};
+function home(msg){S=null;M.textContent='';const c=E('div','card');c.append(E('h1','','책 QR을 찍어 주세요'),E('p','sub','스캐너로 찍으면 문제가 바로 나와요.'));if(msg)c.append(E('p','x',msg));
+  const i=E('input');i.type='text';i.placeholder='책 제목으로 찾기';i.setAttribute('aria-label','책 제목으로 찾기');i.autocomplete='off';const l=E('div');
+  i.oninput=()=>{l.textContent='';const c=code(i.value);if(c)return;const k=nz(i.value);if(!k||!D)return;const F=D.b.filter(b=>nz(b.t).includes(k)).slice(0,30);F.forEach(b=>{const r=btn('row',b.t,()=>start(b));r.append(E('small','',b.s+' · '+b.q.length+'문제'));l.append(r)});if(!F.length)l.append(E('p','sub','문제가 있는 책 가운데 그런 제목은 없어요.'))};
+  M.append(c,i,l);scrollTo(0,0)}
+function start(b){S={b,i:0,a:Array(b.q.length).fill(0),r:b.q.map((_,i)=>i),n:1};draw()}
+function draw(){M.textContent='';const n=S.r.length,k=S.r[S.i],q=S.b.q[k];M.append(E('h1','',S.b.t),E('p','sub',(S.n>1?'틀린 문제 다시 풀기 · ':'')+(S.i+1)+' / '+n));const bar=E('div','bar'),f=E('i');f.style.width=(S.i+1)/n*100+'%';bar.append(f);M.append(bar,E('p','q',(k+1)+'. '+q[0]));
+  const next=btn('go',S.i===n-1?'다 풀었어요':'다음',()=>{if(S.i<n-1){S.i++;draw()}else done()});next.disabled=!S.a[k];
+  q.slice(2,6).forEach((t,j)=>{const o=btn('op'+(S.a[k]===j+1?' on':''),null,()=>{S.a[k]=j+1;M.querySelectorAll('.op').forEach((x,z)=>{x.classList.toggle('on',z===j);x.setAttribute('aria-pressed',z===j)});next.disabled=false});o.setAttribute('aria-pressed',S.a[k]===j+1);o.append(E('b','',j+1),E('span','',t));M.append(o)});
+  const w=E('div','two');if(S.i)w.append(btn('sec','앞 문제',()=>{S.i--;draw()}));w.append(next);if(S.i){w.firstChild.style.marginTop='18px'}M.append(w);scrollTo(0,0)}
+function done(){const B=S.b,bad=B.q.map((q,i)=>i).filter(i=>S.a[i]!==B.q[i][1]);if(S.n===1)S.first=B.q.length-bad.length;const all=B.q.length;M.textContent='';
+  const c=E('div','card');c.append(E('p','sub',B.s),E('h1','',B.t),E('p','pt',Math.round(S.first/all*100)+'점'),E('p','sub',all+'문제 중 '+S.first+'문제를 맞혔어요.'));if(S.n>1)c.append(E('p','sub','다시 풀어서 '+(all-bad.length)+'문제까지 맞혔어요.'));M.append(c);
+  if(!bad.length)M.append(E('p','o',S.n===1?'모두 맞혔어요!':'틀린 문제를 모두 고쳤어요!'));
+  else{M.append(E('p','',S.n===1?'틀린 문제예요. 책에서 찾아보고 다시 풀어 봐요.':'아직 틀린 문제예요. 정답을 책에서 확인해 봐요.'));bad.forEach(i=>{const q=B.q[i],w=E('div','w');w.append(E('b','',(i+1)+'. '+q[0]),E('p','x','내가 고른 답: '+q[S.a[i]+1]));if(S.n>1)w.append(E('p','o','정답: '+q[q[1]+1]));M.append(w)});
+    if(S.n===1)M.append(btn('go','틀린 문제 다시 풀기',()=>{bad.forEach(i=>S.a[i]=0);S.r=bad;S.i=0;S.n=2;draw()}))}
+  S.end=true;M.append(btn('sec','다른 책 풀기',()=>home()));scrollTo(0,0)}
+/* 스캐너는 글자판처럼 번호를 치고 Enter를 누른다. 한글 상태여도 읽히게 누른 자리(e.code)로 본다 */
+const code=x=>{x=String(x).trim().toUpperCase().replace(/^ㅠ/,'B').replace(/^ㅂ/,'Q').replace(/^ㅡ/,'M').replace('-','_');return /^(\d{6}_\d{1,6}|[BMQ]\d{6})$/.test(x)?x:''};
+async function scan(c){try{await load()}catch(e){return fail(e)}const L=(D.c[c]||[]).map(i=>D.b[i]);const open=()=>{if(L.length===1)return start(L[0]);if(!L.length)return home('이 책은 아직 문제가 없어요. 선생님께 말해 주세요.');S=null;M.textContent='';M.append(E('h1','','어느 책인가요?'));L.forEach(b=>M.append(btn('row',b.t,()=>start(b))));M.append(btn('sec','처음으로',()=>home()))};
+  if(S&&!S.end&&S.a.some(Boolean)&&!(L.length===1&&L[0]===S.b)){const s=S;S=null;M.textContent='';const d=E('div','card');d.append(E('h1','','다른 책으로 바꿀까요?'),E('p','sub','『'+s.b.t+'』 문제를 아직 다 풀지 않았어요.'));M.append(d,btn('go','계속 풀기',()=>{S=s;draw()}),btn('sec','새 책으로 바꾸기',open));return}
+  if(S&&!S.end&&L.length===1&&L[0]===S.b)return;open()}
+let kb='',kt=0,kd=0;const kEnd=()=>{const c=code(kb);kb='';if(!c)return false;const a=document.activeElement;if(a&&a.tagName==='INPUT')a.value='';scan(c);return true};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.key==='Shift')return;const now=Date.now();if(now-kt>300)kb='';kt=now;clearTimeout(kd);
+  if(e.code==='Enter'||e.code==='NumpadEnter'||e.key==='Enter'||e.key==='Tab'){if(code(kb)){e.preventDefault();e.stopPropagation();kEnd()}else if(kb.length>4){e.preventDefault();e.stopPropagation()}kb='';return}
+  const k=/^(Digit|Numpad)(\d)$/.exec(e.code),l=/^Key([A-Z])$/.exec(e.code),ch=k?k[2]:l?l[1]:e.code==='Minus'||e.code==='NumpadSubtract'?'_':e.key&&e.key.length===1?e.key:'';kb=(kb+ch).slice(-20);if(code(kb))kd=setTimeout(kEnd,300)},true);
+function fail(e){M.textContent='';M.append(E('p','',e.message==='key'?'주소가 맞지 않아요. 선생님께 말해 주세요.':'인터넷 연결을 확인해 주세요.'),btn('sec','다시 열기',()=>location.reload()))}
+const VER='b6b60949',fresh=()=>S||fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():VER).then(v=>{v=v.trim();const u=new URL(location.href);if(!S&&v&&v!==VER&&u.searchParams.get('n')!==v){u.searchParams.set('n',v);location.replace(u)}}).catch(()=>{});fresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
+if(!KEY)fail(new Error('key'));else{home();load().catch(fail)}
+</script></body></html>
