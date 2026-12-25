@@ -31,10 +31,11 @@ async function call(fn,p){const r=await fetch(API,{method:'POST',headers:{'Conte
 /* 전집마다 잠근 자료 파일 하나. 전집을 열 때 받아 두어 책은 바로 열림(열쇠가 있어야 풀림) */
 const GC={},gid=b=>b.s+'|'+b.t,KEEP={},SP={};['bkSeen'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
 const CK=()=>CK.p||(CK.p=crypto.subtle.digest('SHA-256',new TextEncoder().encode(KEY)).then(b=>crypto.subtle.importKey('raw',b,'AES-GCM',false,['decrypt'])));
+async function open1(b){let u;try{u=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},await CK(),b.slice(12))}catch(e){throw new Error('권한이 없는 주소입니다. 선생님께 드린 주소로 열어 주세요.')}
+  return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).json()}
 function pack(n){const s=LIST.find(x=>x.n===n);if(!s||!s.f)return Promise.resolve();return SP[n]||(SP[n]=(async()=>{
-  const r=await fetch('d/'+s.f+'.bin?v='+s.h);if(!r.ok)throw new Error('자료');const b=await r.arrayBuffer();let u;
-  try{u=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},await CK(),b.slice(12))}catch(e){throw new Error('권한이 없는 주소입니다. 선생님께 드린 주소로 열어 주세요.')}
-  const G=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).json();s.b.forEach(t=>{GC[n+'|'+t]=G[t]||null})})().catch(e=>{delete SP[n];throw e}))}
+  const r=await fetch('d/'+s.f+'.bin?v='+s.h);if(!r.ok)throw new Error('자료');const b=await r.arrayBuffer();
+  const G=await open1(b);s.b.forEach(t=>{GC[n+'|'+t]=G[t]||null})})().catch(e=>{delete SP[n];throw e}))}
 function want(ids){ids=ids.filter(i=>!(i in GC)||GC[i]&&GC[i].then);const by=[...new Set(ids.map(i=>i.split('|')[0]))];
   return Promise.all(by.map(n=>pack(n).catch(e=>{if(/권한/.test(e.message))throw e;const x=ids.filter(i=>i.startsWith(n+'|'));return call('bkGuide',{ids:x}).then(r=>x.forEach(i=>{GC[i]=r[i]||null}))})))}
 const pre=a=>{want(a.map(gid)).catch(()=>{})};
@@ -42,7 +43,7 @@ const pre=a=>{want(a.map(gid)).catch(()=>{})};
 let V={v:'home'},Q='',tab='',shut=false;
 function go(v){history.replaceState({...V,y:scrollY},'');V=v;tab='';history.pushState(v,'');draw();scrollTo(0,0)}
 onpopstate=e=>{V=e.state||{v:'home'};tab='';draw();scrollTo(0,V.y||0)};
-const draw=()=>V.v==='les'?lesson(V):V.v==='ser'?series(V.s):V.v==='area'?area(V.a):home();
+const draw=()=>{camOff();return V.v==='qr'?qrView(V.c):V.v==='cam'?camView():V.v==='les'?lesson(V):V.v==='ser'?series(V.s):V.v==='area'?area(V.a):home()};
 const back=()=>{const b=E('button','line','돌아가기');b.onclick=()=>history.state&&V.v!=='home'?history.back():go({v:'home'});return b};
 const nm=s=>s.n+(s.as?' ('+s.as+')':''),areaOf=n=>(LIST.find(s=>s.n===n)||{}).ba||(AREAS.find(a=>a.s.some(s=>s.n===n))||{}).a;
 /* 제목만 적으면 영역별 틀로 여는 독후활동 */
@@ -55,14 +56,14 @@ function any0(a,t){const x=ANY.A[a],c=t.charCodeAt(t.length-1)-44032,eul=c>=0&&c
 function sRow(s){const e=E('button','row');e.append(E('span','',nm(s)),E('small','',[s.bl?'BL'+s.bl:s.l,s.b.length?s.b.length+'권':'제목 없음'].filter(Boolean).join(' · ')));e.onclick=()=>go({v:'ser',s:s.n});return e}
 function bRow(b,x){const e=E('button','row');e.append(E('span','',b.t),E('small','',x||''));e.onclick=()=>go({v:'les',s:b.s,t:b.t});return e}
 function home(){
-  M.textContent='';const i=E('input'),f=E('div');i.type='search';i.placeholder='전집 이름이나 책 제목';i.setAttribute('aria-label','전집 이름이나 책 제목');i.autocomplete='off';i.value=Q;M.append(i,f);let tm;
+  M.textContent='';const i=E('input'),f=E('div'),cb=E('button','btn','휴대폰 카메라로 QR 찍기');cb.onclick=()=>go({v:'cam'});i.type='search';i.placeholder='전집 이름이나 책 제목';i.setAttribute('aria-label','전집 이름이나 책 제목');i.autocomplete='off';i.value=Q;M.append(i,E('p','sub','책에 붙은 QR을 스캐너로 찍으면 그 책이 바로 열려요.'),cb,f);let tm;
   const show=()=>{Q=i.value;const n=x=>x.replace(/[\s,.!?~·&]/g,''),q=n(Q),W=Q.trim().split(/\s+/).map(n).filter(Boolean),hit=x=>{x=n(x);return W.every(w=>x.includes(w))};f.textContent='';clearTimeout(tm);
     if(!q){f.append(E('h2','','영역'));const w=E('div','ar');AREAS.forEach(a=>{const b=E('button','',a.a);b.append(E('small','','전집 '+a.s.length));b.onclick=()=>go({v:'area',a:a.a});w.append(b)});f.append(w);return}
     const S=LIST.filter(s=>hit(nm(s))),B=[];LIST.forEach(s=>s.b.forEach(t=>{if(hit(t))B.push({s:s.n,t})}));B.sort((a,b)=>n(b.t).startsWith(q)-n(a.t).startsWith(q));if(!B.length&&!S.length){const N=nat(Q),s=N&&LIST.find(s=>s.n==='자연관찰 활동지'),t=s&&s.b.find(t=>t.split('·').includes(N.n));if(t)B.push({s:s.n,t})}
     if(S.length){f.append(E('h2','','전집'));S.forEach(s=>f.append(sRow(s)))}
     if(B.length){f.append(E('h2','','책 '+B.length+'권'));B.slice(0,60).forEach(b=>f.append(bRow(b,b.s)));if(B.length>60)f.append(E('p','sub','더 있습니다. 제목을 조금 더 써 주세요.'));tm=setTimeout(()=>pre(B.slice(0,4)),500)}
     if(!S.length&&!B.length)f.append(E('p','sub','이 제목으로 만들어 둔 활동지가 없습니다.'));};
-  i.oninput=show;show();
+  i.oninput=()=>{const c=code(i.value);clearTimeout(i.qt);if(c)i.qt=setTimeout(()=>{if(i.isConnected&&i.value){i.value='';scan(c)}},300);else show()};show();
 }
 function area(n){const a=AREAS.find(x=>x.a===n);M.textContent='';M.append(back());if(!a)return;M.append(E('h1','',n),E('p','sub',n==='책나무 지도서'?'원장님 지도서에 있는 책이에요.':'전집을 골라 주세요. BL은 본사 단계예요.'));a.s.forEach(s=>M.append(sRow(s)));}
 function series(n){const s=LIST.find(x=>x.n===n);pack(n).catch(()=>{});M.textContent='';M.append(back());if(!s)return;const a=areaOf(n);M.append(E('h1','',nm(s)),E('p','sub',[(AREAS.find(x=>x.s.includes(s))||{}).a||a,s.bl?'BL'+s.bl:'',s.l,s.b.length?s.b.length+'권':''].filter(Boolean).join(' · ')));s.b.forEach(t=>M.append(bRow({s:n,t})));}
@@ -120,7 +121,30 @@ function lesson(v){
   const hm=g.home||z.home;card(E('small','tag','학부모님께 보낼 말'),E('p','',hm),copyB(hm));
 }
 
+/* 책 QR: 스캐너는 글자판처럼 번호를 빠르게 치고 Enter를 누른다. 한글 상태여도 읽히게 누른 자리(e.code)로 본다 */
+const code=x=>{x=String(x).trim().toUpperCase().replace(/^ㅠ/,'B').replace(/^ㅂ/,'Q').replace('-','_');return /^(\d{6}_\d{1,6}|[BQ]\d{6})$/.test(x)?x:''};
+let QR=null;const qrLoad=()=>QR||(QR=fetch('d/qr.bin?v=228e8873').then(r=>{if(!r.ok)throw new Error('자료');return r.arrayBuffer()}).then(open1).catch(e=>{QR=null;throw e}));
+const bk=x=>({s:LIST[x[0]].n,t:LIST[x[0]].b[x[1]]});
+async function scan(c){Q='';let m;try{m=(await qrLoad()).m[c]}catch(e){}const v=m&&m.length===1?{v:'les',...bk(m[0])}:{v:'qr',c};if(V.v==='cam'||V.v==='qr'){V=v;tab='';history.replaceState(v,'');draw();scrollTo(0,0)}else go(v)}
+function qrView(c){M.textContent='';M.append(back());const w=E('div');w.append(E('p','sub','찾고 있어요.'));M.append(w);
+  qrLoad().then(D=>{if(V.c!==c)return;w.textContent='';const m=D.m[c],o=D.o[c],row=L=>L.map(bk).forEach(b=>w.append(bRow(b,b.s)));
+    if(m){w.append(E('h1','','어느 이야기인가요?'),E('p','sub','한 권에 여러 이야기가 있는 책이에요.'));row(m)}
+    else if(o){w.append(E('h1','',o[1]||o[0]));if(o[1])w.append(E('p','sub',o[0]));if(o[2].length){w.append(E('h2','','같은 제목의 다른 전집 자료'),E('p','sub','이 전집 자료는 아직 없어요. 전집이 다르면 내용도 조금 다를 수 있어요.'));row(o[2])}else w.append(E('p','',o[0]==='교과연계'?'교과연계 스티커예요. 책에 전집 스티커도 붙어 있으면 그것을 찍어 주세요.':'이 책은 아직 만들어 둔 자료가 없어요.'))}
+    else w.append(E('h1','','모르는 QR이에요'),E('p','','번호 '+c),E('p','sub','지점에서 따로 만든 QR일 수 있어요. 책 제목으로 찾아 주세요.'))
+  }).catch(e=>{w.textContent='';w.append(E('p','',/권한/.test(e.message)?e.message:'인터넷 연결을 확인하고 다시 찍어 주세요.'))})}
+let kb='',kt=0,kd=0;const kEnd=()=>{const c=code(kb);kb='';if(!c)return false;const a=document.activeElement;if(a&&a.tagName==='INPUT'){clearTimeout(a.qt);a.value=''}scan(c);return true};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.key==='Shift')return;const now=Date.now();if(now-kt>300)kb='';kt=now;clearTimeout(kd);
+  if(e.code==='Enter'||e.code==='NumpadEnter'||e.key==='Enter'||e.key==='Tab'){if(code(kb)){e.preventDefault();e.stopPropagation();kEnd()}kb='';return}
+  const k=/^(Digit|Numpad)(\d)$/.exec(e.code),l=/^Key([A-Z])$/.exec(e.code),ch=k?k[2]:l?l[1]:e.code==='Minus'||e.code==='NumpadSubtract'?'_':e.key&&e.key.length===1?e.key:'';kb=(kb+ch).slice(-20);if(code(kb))kd=setTimeout(kEnd,300)},true);
+/* 휴대폰 카메라 */
+let cam=null;function camOff(){if(cam){cam.on=false;if(cam.s)cam.s.getTracks().forEach(t=>t.stop());cam=null}}
+function camView(){M.textContent='';const v=E('video'),p=E('p','sub','책에 붙은 QR을 화면 가운데에 맞춰 주세요.');v.setAttribute('playsinline','');v.muted=true;v.style.cssText='width:100%;border-radius:12px;background:#22261F;min-height:240px;margin-top:8px';M.append(back(),E('h1','','QR 찍기'),p,v);const me=cam={on:true};
+  (async()=>{try{const lib=window.jsQR?0:new Promise((ok,no)=>{const s=E('script');s.src='jsqr.js';s.onload=ok;s.onerror=()=>no(new Error('자료'));document.head.append(s)});
+    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}},audio:false});if(!me.on){st.getTracks().forEach(t=>t.stop());return}me.s=st;v.srcObject=st;await v.play();await lib;const cv=E('canvas'),x=cv.getContext('2d',{willReadFrequently:true});
+    const look=()=>{if(!me.on)return;const a=Math.min(v.videoWidth,v.videoHeight)*.8;if(a){const n=cv.width=cv.height=Math.min(600,Math.round(a));x.drawImage(v,(v.videoWidth-a)/2,(v.videoHeight-a)/2,a,a,0,0,n,n);const q=jsQR(x.getImageData(0,0,n,n).data,n,n,{inversionAttempts:'dontInvert'});if(q&&q.data){const c=code(q.data);if(c){camOff();scan(c);return}p.textContent='책 QR이 아니에요. 책에 붙은 스티커를 찍어 주세요.'}}setTimeout(look,150)};look()
+  }catch(e){if(me.on)p.textContent=e.name==='NotAllowedError'?'카메라 사용을 허용해 주세요. 주소창 옆 자물쇠에서 바꿀 수 있어요.':'카메라를 열 수 없어요. 제목으로 찾아 주세요.'}})()}
+if(KEY)setTimeout(()=>qrLoad().catch(()=>{}),1200);
 /* 옛 화면이 남아 있으면 저절로 새 화면으로 */
-const VER='5773e904';const fresh=()=>fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():VER).then(v=>{v=v.trim();const u=new URL(location.href);if(v&&v!==VER&&u.searchParams.get('n')!==v){u.searchParams.set('n',v);location.replace(u)}}).catch(()=>{});fresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
+const VER='c934daf6';const fresh=()=>fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():VER).then(v=>{v=v.trim();const u=new URL(location.href);if(v&&v!==VER&&u.searchParams.get('n')!==v){u.searchParams.set('n',v);location.replace(u)}}).catch(()=>{});fresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
 if(!KEY)M.append(E('p','','선생님께 드린 주소로 열어 주세요.'));else draw();
 </script></body></html>
