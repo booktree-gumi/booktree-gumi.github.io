@@ -42,7 +42,7 @@ function done(){const B=S.b,bad=B.q.map((q,i)=>i).filter(i=>!right(B.q[i],S.a[i]
   const c=E('div','card');c.append(E('p','sub',B.s),E('h1','',B.t),E('p','pt',Math.round(S.first/all*100)+'점'),E('p','sub',all+'문제 중 '+S.first+'문제를 맞혔어요.'));if(S.n>1)c.append(E('p','sub','다시 풀어서 '+(all-bad.length)+'문제까지 맞혔어요.'));M.append(c);
   if(!bad.length)M.append(E('p','o',S.n===1?'모두 맞혔어요!':'틀린 문제를 모두 고쳤어요!'));
   else{M.append(E('p','',S.n===1?'틀린 문제예요. 책에서 찾아보고 다시 풀어 봐요.':'아직 틀린 문제예요. 정답을 책에서 확인해 봐요.'));bad.forEach(i=>{const q=B.q[i],w=E('div','w');w.append(E('b','',(i+1)+'. '+ask(q)),E('p','x','내가 고른 답: '+say(q,S.a[i])));if(S.n>1)w.append(E('p','o','정답: '+say(q,q[1])));M.append(w)});
-    if(S.n===1)M.append(btn('go','틀린 문제 다시 풀기',()=>{bad.forEach(i=>S.a[i]=0);S.r=bad;S.i=0;S.n=2;draw()}))}
+    if(S.n===1)M.append(btn('go','틀린 문제 다시 풀기',()=>{bad.forEach(i=>S.a[i]=0);S.r=bad;S.i=0;S.n=2;S.end=false;draw()}))}
   S.end=true;M.append(btn('sec','다른 책 풀기',()=>home()));scrollTo(0,0)}
 /* 스캐너는 글자판처럼 번호를 치고 Enter를 누른다. 한글 상태여도 읽히게 누른 자리(e.code)로 본다 */
 const code=x=>{x=String(x).trim().toUpperCase().replace(/^ㅠ/,'B').replace(/^ㅂ/,'Q').replace(/^ㅡ/,'M').replace('-','_');return /^(\d{6}_\d{1,6}|[BMQ]\d{6})$/.test(x)?x:''};
@@ -54,6 +54,6 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.key==='Shift
   if(e.code==='Enter'||e.code==='NumpadEnter'||e.key==='Enter'||e.key==='Tab'){if(code(kb)){e.preventDefault();e.stopPropagation();kEnd()}else if(kb.length>4){e.preventDefault();e.stopPropagation()}kb='';return}
   const k=/^(Digit|Numpad)(\d)$/.exec(e.code),l=/^Key([A-Z])$/.exec(e.code),ch=k?k[2]:l?l[1]:e.code==='Minus'||e.code==='NumpadSubtract'?'_':e.key&&e.key.length===1?e.key:'';kb=(kb+ch).slice(-20);if(code(kb))kd=setTimeout(kEnd,300)},true);
 function fail(e){M.textContent='';M.append(E('p','',e.message==='key'?'주소가 맞지 않아요. 선생님께 말해 주세요.':'인터넷 연결을 확인해 주세요.'),btn('sec','다시 열기',()=>location.reload()))}
-const VER='3d79c393',fresh=()=>S||fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():VER).then(v=>{v=v.trim();const u=new URL(location.href);if(!S&&v&&v!==VER&&u.searchParams.get('n')!==v){u.searchParams.set('n',v);location.replace(u)}}).catch(()=>{});fresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
+const VER='529095af',fresh=()=>S||fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():VER).then(v=>{v=v.trim();const u=new URL(location.href);if(!S&&v&&v!==VER&&u.searchParams.get('n')!==v){u.searchParams.set('n',v);location.replace(u)}}).catch(()=>{});fresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
 if(!KEY)fail(new Error('key'));else{home();load().catch(fail)}
 </script></body></html>
