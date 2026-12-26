@@ -1,6 +1,6 @@
 {
- "name": "책나무 활동지 첨삭",
- "short_name": "활동지 첨삭",
+ "name": "책나무 첨삭도우미",
+ "short_name": "첨삭도우미",
  "start_url": "./",
  "scope": "./",
  "display": "browser",
