@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#1E4D3B">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
 :root{
   --green:#1E4D3B; --ivory:#FAF7F0; --gold:#C5963A; --red:#D92D20; --blue:#1D4ED8;
@@ -231,7 +231,7 @@ textarea::placeholder{color:#7E889C}
 var $=function(id){return document.getElementById(id)};
 var NO='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
 var RED='#D92D20', BLUE='#1D4ED8';
-var SANS="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif", PEN="'Nanum Pen Script','Noto Sans KR','Malgun Gothic',cursive";
+var SANS="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif";
 var MAX_EDGE=2000, WAIT_MS=120000, THIRD_CALL_MS=8000, SPARE_CALL_MS=18000, SPARE_USE_MS=32000;
 
 /* 모든 작업 내용은 이 변수들에만 있고, 새 사진을 열거나 창을 닫으면 사라집니다. */
@@ -643,7 +643,7 @@ function fromAi(a,L){
     else if(a.type==='join'){var g=a.at>0&&a.at<l.ch.length?l.ch[a.at][0]-l.ch[a.at-1][1]:0;m.x=x;m.y=y-h*.6;m.w=Math.max(h*.8,g+h*.5);m.h=h*.28;m.text=''}
     else if(a.type==='linebreak'){m.x=x;m.y=y;m.w=h*.9;m.h=h*1.05;m.text=''}
     else{
-      m.x=x;m.y=y;m.w=m.h=h*.8;m.lineH=h;m.fs=.58;
+      m.x=x;m.y=y;m.w=m.h=h*.8;m.lineH=h;m.fs=.7;
       // 낱말 속에 빠진 글자는 맞춤법이라 빨강, 낱말 사이에 더 넣을 말은 파랑
       var n=0,gap=a.at<=0||a.at>=l.ch.length;l.text.split('').forEach(function(c){if(c===' '){if(n===a.at)gap=true}else n++});
       if(!gap)m.col='r';
@@ -655,7 +655,7 @@ function fromAi(a,L){
   if(a.type==='circle'){m.w+=h*.3;m.h=h*1.15}
   else if(a.type==='underline'||a.type==='replace'||a.type==='memo'){m.type='underline';m.y+=h*.56;m.h=h*.12;m.sl=l.s}
   else if(a.type==='delete'||a.type==='swap')m.text='';
-  m.orig=a.target||'';if(m.text){if(m.text.length<=12)m.fs=.58;else goBelow(m)}
+  m.orig=a.target||'';if(m.text){if(m.text.length<=12)m.fs=.7;else goBelow(m)}
   return m;
 }
 /* 바른 문장으로 고칠 문장: 사진에는 줄마다 밑줄과 번호만, 바른 문장은 사진 아래에 적습니다. */
@@ -705,16 +705,16 @@ var IS_BLUE={insert:1,underline:1,memo:1};
 function colOf(m){return m.col==='b'?BLUE:RED}
 function sayCol(m){return m.type==='circle'?BLUE:colOf(m)} // 동그라미는 빨강, 거기 붙는 도움말은 파랑
 function hasShape(m){return m.type!=='memo'}
-function fontPx(m){return W*.05*(m.fs||1)}
+function fontPx(m){return W*.036*(m.fs||1)}
 function noteLines(m){
-  g.font=fontPx(m)+'px '+PEN;
+  g.font='700 '+fontPx(m)+'px '+SANS;
   return wrap(g,m.text,Math.min(W*.5,fontPx(m)*9));
 }
 function noteBox(m){
   if(!m.text)return null;
   var ls=noteLines(m),f=fontPx(m),w=0;
   ls.forEach(function(l){w=Math.max(w,g.measureText(l).width)});
-  w+=f*.8;var h=ls.length*f*1.02+f*.36;
+  w+=f*.8;var h=ls.length*f*1.2+f*.36;
   return {x:m.bx-w/2,y:m.by-h/2,w:w,h:h,lines:ls,f:f};
 }
 function shapeBox(m){return {x:m.x-m.w/2,y:m.y-m.h/2,w:m.w,h:m.h}}
@@ -812,8 +812,8 @@ function drawMark(c,m,minPx){
     c.moveTo(n.x+rr,n.y);c.arcTo(n.x+n.w,n.y,n.x+n.w,n.y+n.h,rr);c.arcTo(n.x+n.w,n.y+n.h,n.x,n.y+n.h,rr);
     c.arcTo(n.x,n.y+n.h,n.x,n.y,rr);c.arcTo(n.x,n.y,n.x+n.w,n.y,rr);c.closePath();
     c.fillStyle='#fff';c.fill();c.lineWidth=lwOf(m,minPx)*.6;c.stroke();
-    c.fillStyle=col;c.font=n.f+'px '+PEN;c.textAlign='center';c.textBaseline='middle';
-    n.lines.forEach(function(l,i){c.fillText(l,n.x+n.w/2,n.y+n.f*.18+n.f*1.02*(i+.5)+n.f*.03)});
+    c.fillStyle=col;c.font='700 '+n.f+'px '+SANS;c.textAlign='center';c.textBaseline='middle';
+    n.lines.forEach(function(l,i){c.fillText(l,n.x+n.w/2,n.y+n.f*.18+n.f*1.2*(i+.5)+n.f*.06)});
   }
   c.restore();
 }
@@ -1181,8 +1181,7 @@ function withFonts(fn){
   var red=marks.map(function(m){return m.text}).join('')||' ';
   var blue='선생님 코멘트(핵심 3가지)추가 메모1234.'+LABEL.join('')+['c0','c1','c2','memo'].map(function(k){return $(k).value}).join('')+'글 첨삭→빨강 고칠 곳·파랑 더 쓸 것과 도움말'+NO+fixes().map(function(m){return m.orig+m.fixed+(m.why||'')}).join('');
   var all=document.fonts&&document.fonts.load?Promise.all([
-    document.fonts.load("30px 'Nanum Pen Script'",red),
-    document.fonts.load("400 20px 'Noto Sans KR'",blue),document.fonts.load("700 20px 'Noto Sans KR'",blue)
+    document.fonts.load("400 20px 'Noto Sans KR'",blue),document.fonts.load("700 20px 'Noto Sans KR'",blue+red)
   ]).catch(function(){}):Promise.resolve();
   Promise.race([all,new Promise(function(r){setTimeout(r,2500)})]).then(fn);
 }
@@ -1262,7 +1261,7 @@ function pdf(list){
 var tt=0;
 function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(function(){$('toast').hidden=true},3200)}
 var lastW=0;
-window.addEventListener('resize',function(){fitBar();if(innerWidth!==lastW){lastW=innerWidth;layout();['c0','c1','c2','memo'].forEach(function(k){grow($(k))})}});
+window.addEventListener('resize',function(){fitBar();if(innerWidth!==lastW){lastW=innerWidth;layout();['c0','c1','c2','memo'].forEach(function(k){grow($(k))});[].forEach.call($('fixList').querySelectorAll('textarea'),grow)}});
 panel();boot();
 })();
 </script>
