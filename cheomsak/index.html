@@ -76,6 +76,13 @@ header .btn{border-color:rgba(255,255,255,.55);background:transparent;color:#fff
 .sel i::after{content:"";position:absolute;left:11px;top:11px;width:16px;height:16px;border-radius:50%;background:#fff;border:2.5px solid #4A6FA5}
 
 #viewBtn{width:100%;margin-top:12px}
+#taskBox{margin-top:18px;background:#fff;border:1.5px solid var(--blue);border-radius:10px;padding:16px}
+#taskBox h2{margin:0 0 8px;font-size:17px;color:var(--blue)}
+#asks{list-style:none;margin:10px 0 0;padding:0;font-size:14.5px;color:var(--ink)}
+#asks li{display:flex;gap:10px;justify-content:space-between;padding:7px 0;border-top:1px solid #E6EAE7}
+#asks b{white-space:nowrap;font-weight:700;color:var(--sub)}#asks .no{color:var(--red)}
+#taskBox .ck{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}
+#taskBox .ck input{width:20px;height:20px;accent-color:var(--green)}
 #fixBox{margin-top:18px;background:#fff;border:1.5px solid #AEB8B2;border-radius:10px;padding:18px 16px 6px}
 #fixBox h2{margin:0 0 12px;font-size:17px;color:var(--ink)}
 #fixBox h2 span{font-size:14px;font-weight:500;color:var(--sub);white-space:nowrap}
@@ -180,6 +187,12 @@ textarea::placeholder{color:#7E889C}
 
     <button class="btn main" id="viewBtn">첨삭 전·후 활동지 보기</button>
 
+    <div id="taskBox" hidden>
+      <h2><label for="task">활동지가 묻는 것</label></h2>
+      <textarea id="task" rows="1"></textarea>
+      <ul id="asks"></ul>
+      <label class="ck"><input type="checkbox" id="taskOn"> 첨삭 후 활동지에도 적기</label>
+    </div>
     <div id="fixBox" hidden><h2>글 첨삭 <span><i class="r">빨강</i> 고칠 곳 · <i class="b">파랑</i> 더 쓸 것과 도움말</span></h2><div id="fixList"></div></div>
     <div id="comments">
       <h2>선생님 코멘트 <span>(핵심 3가지)</span></h2>
@@ -237,7 +250,7 @@ var MAX_EDGE=2000, WAIT_MS=120000, THIRD_CALL_MS=8000, SPARE_CALL_MS=18000, SPAR
 /* 모든 작업 내용은 이 변수들에만 있고, 새 사진을 열거나 창을 닫으면 사라집니다. */
 var API='https://script.google.com/macros/s/AKfycbybiMHWFh5IYOQ3nbGzlkFtEN-HCrcY-nGkyEwHWeN570MGg00dw1Qh8vcEmq2zGfZWig/exec';
 var pass='', photo=null, W=0, H=0, ink=null, slope=0, marks=[], hist=[], selId=0, tool='', seq=1;
-var job=0, busy=false, timer=0, penLw=1, penCol='r', small=null, comp={}, touched=[false,false,false];
+var job=0, busy=false, timer=0, penLw=1, penCol='r', small=null, comp={}, touched=[false,false,false,false];
 var cv=$('cv'), g=cv.getContext('2d'), stage=$('stage');
 
 /* ───── 서버 연결 ───── */
@@ -312,8 +325,9 @@ function mk(w,h){var c=document.createElement('canvas');c.width=Math.max(1,w);c.
 function setPhoto(c){photo=c;W=c.width;H=c.height;small=null;ink=inkMap(c);slope=findSlope()}
 function reset(){
   job++; busy=false; clearInterval(timer);
-  photo=null;small=null;ink=null;marks=[];hist=[];selId=0;tool='';touched=[false,false,false];
-  ['c0','c1','c2','memo'].forEach(function(k){$(k).value='';grow($(k))});
+  photo=null;small=null;ink=null;marks=[];hist=[];selId=0;tool='';touched=[false,false,false,false];
+  ['c0','c1','c2','task','memo'].forEach(function(k){$(k).value='';grow($(k))});
+  $('taskBox').hidden=true;$('asks').textContent='';$('taskOn').checked=false;
   renderFixes();closeSheet();$('eText').value='';
   zoom=1;stage.style.width='';stage.classList.remove('zoom');$('zoomPct').textContent='100%';
   g.clearRect(0,0,cv.width,cv.height);
@@ -449,6 +463,7 @@ function analyze(){
       if(touched[i]&&el.value.trim()){kept=true;return}
       el.value=t||'';touched[i]=false;grow(el);
     });
+    if(showTask(r.task))kept=true;
     holders('직접 적어 주세요');
     setStatus('ok','<b>첨삭을 마쳤어요</b> · 교정부호 '+made.length+'개'+(fixes().length?' · 고친 문장 '+fixes().filter(function(m){return m.type==='fix'}).length+'개':'')+(r.sheetType?' · '+esc(r.sheetType):'')+(r.level?' · '+esc(r.level)+' 기준':'')+'<br>'+(r.light?'지금 AI가 붐벼서 가벼운 예비 모델로 첨삭했어요. 더 꼼꼼히 확인해 주세요.':'확인하고 고쳐 주세요.'));
     if(kept)toast('직접 쓰신 코멘트는 그대로 두었어요.');
@@ -1071,22 +1086,37 @@ document.addEventListener('keydown',function(e){
 
 /* ───── 코멘트 ───── */
 function grow(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'}
-['c0','c1','c2','memo'].forEach(function(k,i){
+['c0','c1','c2','task','memo'].forEach(function(k,i){
   var t=$(k);
-  t.addEventListener('input',function(){if(i<3)touched[i]=true;grow(t)});
+  t.addEventListener('input',function(){if(i<4)touched[i]=true;grow(t)});
   // 글을 쓰는 동안에는 도구 막대가 입력칸을 가리지 않게 치웁니다.
   t.addEventListener('focus',function(){if(matchMedia('(pointer:coarse)').matches){$('bar').hidden=true;fitBar()}});
   t.addEventListener('blur',function(){if(!$('work').hidden){$('bar').hidden=false;fitBar()}});
 });
+/* 활동지가 요구하는 것. 선생님께는 늘 보여 주고, 학생이 뜻을 잘못 알았거나 빠뜨렸을 때만 결과물에 넣습니다. */
+function showTask(t){
+  var el=$('task'),keep=touched[3]&&!!el.value.trim(),ul=$('asks');
+  ul.textContent='';
+  if(!t&&!keep){el.value='';$('taskBox').hidden=true;$('taskOn').checked=false;return false}
+  $('taskBox').hidden=false;
+  ((t&&t.asks)||[]).forEach(function(a){
+    var li=document.createElement('li');li.innerHTML='<span>'+esc(a.ask)+'</span><b'+(a.done==='했음'?'':' class="no"')+'>'+esc(a.done)+'</b>';ul.appendChild(li);
+  });
+  if(!keep){el.value=t.goal+(t.guide?'\n'+t.guide:'');touched[3]=false;$('taskOn').checked=!!t.show}
+  grow(el);return keep;
+}
+function taskText(){return $('taskOn').checked&&!$('taskBox').hidden?$('task').value.trim():''}
 var LABEL=['칭찬','구조·내용','표현'];
 function commentList(){return LABEL.map(function(l,i){return{l:l,t:$('c'+i).value.trim()}}).filter(function(o){return o.t})}
 $('copyBtn').onclick=function(){
   var l=commentList(),memo=$('memo').value.trim();
   var fx=fixes();
-  if(!l.length&&!memo&&!fx.length){toast('복사할 코멘트가 아직 없어요.');return}
+  var tk=taskText();
+  if(!l.length&&!memo&&!fx.length&&!tk){toast('복사할 코멘트가 아직 없어요.');return}
   var s=l.length?'선생님 코멘트\n'+l.map(function(o,i){return(i+1)+'. ['+o.l+'] '+o.t}).join('\n'):'';
   if(fx.length)s='글 첨삭\n'+fx.map(function(m,i){return NO[i]+' '+m.orig+'\n→ '+m.fixed}).join('\n')+(s?'\n\n'+s:'');
   if(memo)s+=(s?'\n\n':'')+'선생님 추가 메모\n'+memo;
+  if(tk)s='활동지가 묻는 것\n'+tk+(s?'\n\n'+s:'');
   function old(){
     var a=document.createElement('textarea');a.value=s;a.style.cssText='position:fixed;top:0;left:0;opacity:0';
     document.body.appendChild(a);a.select();a.setSelectionRange(0,s.length);
@@ -1132,7 +1162,9 @@ function compose(){
   });
   if(fr.length)h0+=inp*1.7+58*u;
   if(memo){m.font=font(0,f);ml=wrap(m,memo,cw);h2=inp*1.7+58*u+ml.length*lh}
-  var bs=[h0,h1,h2].filter(Boolean),extra=bs.length?pad*2+h0+h1+h2+22*u*(bs.length-1):0;
+  var tk=taskText(),tl=[],h3=0;
+  if(tk){m.font=font(0,f);tl=wrap(m,tk,cw);h3=inp*1.7+58*u+tl.length*lh}
+  var bs=[h3,h0,h1,h2].filter(Boolean),extra=bs.length?pad*2+h3+h0+h1+h2+22*u*(bs.length-1):0;
   var out=mk(W,Math.ceil(H+extra)),c=out.getContext('2d');
   c.fillStyle='#fff';c.fillRect(0,0,out.width,out.height);c.drawImage(photo,0,0);
   marks.forEach(function(k){drawMark(c,k,0)});
@@ -1141,6 +1173,13 @@ function compose(){
   function box(h,line,fill){
     var r=12*u,x=pad,w=W-pad*2;c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
     c.fillStyle=fill;c.fill();c.strokeStyle=line;c.lineWidth=2.4*u;c.stroke();
+  }
+  if(h3){
+    box(h3,BLUE,'#fff');
+    c.fillStyle=BLUE;c.font=font(1,42*u);c.fillText('활동지가 묻는 것',pad+inp,y+inp+20*u);
+    c.fillStyle='#1B2F63';c.font=font(0,f);
+    tl.forEach(function(l,i){c.fillText(l,pad+inp,y+inp+58*u+lh*(i+.5))});
+    y+=h3+22*u;
   }
   if(h0){
     box(h0,'#AEB8B2','#fff');
@@ -1180,7 +1219,7 @@ function compose(){
 /* 웹 글꼴은 필요한 글자만 내려오므로 그리기 전에 불러옵니다. 실패해도 기본 글꼴로 그립니다. */
 function withFonts(fn){
   var red=marks.map(function(m){return m.text}).join('')||' ';
-  var blue='선생님 코멘트(핵심 3가지)추가 메모1234.'+LABEL.join('')+['c0','c1','c2','memo'].map(function(k){return $(k).value}).join('')+'글 첨삭→빨강 고칠 곳·파랑 더 쓸 것과 도움말'+NO+fixes().map(function(m){return m.orig+m.fixed+(m.why||'')}).join('');
+  var blue='활동지가 묻는 것선생님 코멘트(핵심 3가지)추가 메모1234.'+LABEL.join('')+['c0','c1','c2','task','memo'].map(function(k){return $(k).value}).join('')+'글 첨삭→빨강 고칠 곳·파랑 더 쓸 것과 도움말'+NO+fixes().map(function(m){return m.orig+m.fixed+(m.why||'')}).join('');
   var all=document.fonts&&document.fonts.load?Promise.all([
     document.fonts.load("400 20px 'Noto Sans KR'",blue),document.fonts.load("700 20px 'Noto Sans KR'",blue+red)
   ]).catch(function(){}):Promise.resolve();
@@ -1262,7 +1301,7 @@ function pdf(list){
 var tt=0;
 function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(function(){$('toast').hidden=true},3200)}
 var lastW=0;
-window.addEventListener('resize',function(){fitBar();if(innerWidth!==lastW){lastW=innerWidth;layout();['c0','c1','c2','memo'].forEach(function(k){grow($(k))});[].forEach.call($('fixList').querySelectorAll('textarea'),grow)}});
+window.addEventListener('resize',function(){fitBar();if(innerWidth!==lastW){lastW=innerWidth;layout();['c0','c1','c2','task','memo'].forEach(function(k){grow($(k))});[].forEach.call($('fixList').querySelectorAll('textarea'),grow)}});
 panel();boot();
 })();
 </script>
