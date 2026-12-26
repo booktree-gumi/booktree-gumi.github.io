@@ -233,8 +233,8 @@ function call(name,arg){
 function keep(v){try{if(v)localStorage.setItem('booktree_pass',v);else localStorage.removeItem('booktree_pass')}catch(_){}}
 function boot(){
   try{pass=localStorage.getItem('booktree_pass')||''}catch(_){}
-  if(pass){show('startView');return}
-  call('getAppInfo').then(function(r){show(r&&r.needPass?'gate':'startView')},function(){show('startView')});
+  show('startView');
+  if(!pass)call('getAppInfo').then(function(r){if(r&&r.needPass&&!pass){job++;busy=false;clearInterval(timer);show('gate')}},function(){});
 }
 function show(id){
   ['gate','startView','work'].forEach(function(k){$(k).hidden=k!==id});
@@ -1077,7 +1077,7 @@ function wrap(c,text,max){
 }
 function compose(){
   var u=Math.max(W,900)/1000,list=commentList(),memo=$('memo').value.trim();
-  var m=mk(10,10).getContext('2d'),pad=34*u,inp=28*u,f=37*u,lh=f*1.5,cw=W-pad*2-inp*2;
+  var m=mk(10,10).getContext('2d'),pad=34*u,inp=28*u,f=34*u,lh=f*1.5,cw=W-pad*2-inp*2;
   function font(b,s){return(b?'700 ':'400 ')+s+'px '+SANS}
   var rows=[],h1=0,h2=0,ml=[];
   if(list.length){
@@ -1174,29 +1174,37 @@ $('pdfBtn').onclick=function(){
   if(!readyToSave())return;
   if(inApp){toast('카카오톡 안에서는 PDF 저장이 막혀 있어요. 오른쪽 아래 메뉴에서 다른 브라우저로 열어 주세요.');return}
   withFonts(function(){
-    try{saveBlob(pdf(compose()),'활동지첨삭_'+stamp()+'.pdf');toast('PDF를 저장했어요.')}
+    try{saveBlob(pdf(pages(compose())),'활동지첨삭_'+stamp()+'.pdf');toast('PDF를 저장했어요.')}
     catch(_){toast('PDF를 만들지 못했어요. 이미지로 저장해 주세요.')}
   });
 };
-/* A4 한 장에 맞춘 PDF */
-function pdf(c){
-  var bin=atob(c.toDataURL('image/jpeg',.92).split(',')[1]),img=new Uint8Array(bin.length),i;
-  for(i=0;i<bin.length;i++)img[i]=bin.charCodeAt(i);
-  var land=c.width>c.height,PW=land?841.89:595.28,PH=land?595.28:841.89,mg=17;
-  var k=Math.min((PW-mg*2)/c.width,(PH-mg*2)/c.height),w=c.width*k,h=c.height*k;
-  var draw='q '+w.toFixed(2)+' 0 0 '+h.toFixed(2)+' '+((PW-w)/2).toFixed(2)+' '+(PH-mg-h).toFixed(2)+' cm /I Do Q';
-  var parts=[],len=0,off=[],enc=new TextEncoder();
+/* 길면 사진 한 쪽, 첨삭 글 한 쪽으로 나눕니다. */
+function pages(c){
+  if(c.height<c.width*1.75||c.height-H<c.width*.3)return[c];
+  return[[0,H],[H,c.height-H]].map(function(r){var p=mk(c.width,r[1]);p.getContext('2d').drawImage(c,0,-r[0]);return p});
+}
+/* A4에 맞춘 PDF */
+function pdf(list){
+  var parts=[],len=0,off=[],enc=new TextEncoder(),i,N=2+list.length*3;
   function add(x){var b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length}
   function obj(n,s){off[n]=len;add(n+' 0 obj\n'+s+'\nendobj\n')}
   add('%PDF-1.4\n');
-  obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');
-  obj(3,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+PW+' '+PH+']/Resources<</XObject<</I 5 0 R>>>>/Contents 4 0 R>>');
-  obj(4,'<</Length '+draw.length+'>>\nstream\n'+draw+'\nendstream');
-  off[5]=len;add('5 0 obj\n<</Type/XObject/Subtype/Image/Width '+c.width+'/Height '+c.height+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+img.length+'>>\nstream\n');
-  add(img);add('\nendstream\nendobj\n');
-  var x=len,s='xref\n0 6\n0000000000 65535 f \n';
-  for(i=1;i<6;i++)s+=('000000000'+off[i]).slice(-10)+' 00000 n \n';
-  add(s+'trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF');
+  obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+  obj(2,'<</Type/Pages/Kids['+list.map(function(_,n){return(3+n*3)+' 0 R'}).join(' ')+']/Count '+list.length+'>>');
+  list.forEach(function(c,n){
+    var bin=atob(c.toDataURL('image/jpeg',.92).split(',')[1]),img=new Uint8Array(bin.length),o=3+n*3;
+    for(i=0;i<bin.length;i++)img[i]=bin.charCodeAt(i);
+    var land=c.width>c.height*1.1&&!n,PW=land?841.89:595.28,PH=land?595.28:841.89,mg=17;
+    var k=Math.min((PW-mg*2)/c.width,(PH-mg*2)/c.height),w=c.width*k,h=c.height*k;
+    var draw='q '+w.toFixed(2)+' 0 0 '+h.toFixed(2)+' '+((PW-w)/2).toFixed(2)+' '+(PH-mg-h).toFixed(2)+' cm /I Do Q';
+    obj(o,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+PW+' '+PH+']/Resources<</XObject<</I '+(o+2)+' 0 R>>>>/Contents '+(o+1)+' 0 R>>');
+    obj(o+1,'<</Length '+draw.length+'>>\nstream\n'+draw+'\nendstream');
+    off[o+2]=len;add((o+2)+' 0 obj\n<</Type/XObject/Subtype/Image/Width '+c.width+'/Height '+c.height+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+img.length+'>>\nstream\n');
+    add(img);add('\nendstream\nendobj\n');
+  });
+  var x=len,s='xref\n0 '+(N+1)+'\n0000000000 65535 f \n';
+  for(i=1;i<=N;i++)s+=('000000000'+off[i]).slice(-10)+' 00000 n \n';
+  add(s+'trailer\n<</Size '+(N+1)+'/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF');
   return new Blob(parts,{type:'application/pdf'});
 }
 
