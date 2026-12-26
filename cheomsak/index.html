@@ -653,7 +653,7 @@ function fromAi(a,L){
   var p=l.ch[a.at],q=l.ch[Math.min(l.ch.length,a.at+a.len)-1];if(!p||!q)return null;
   m.x=(p[0]+q[1])/2;m.y=l.at(m.x);m.w=q[1]-p[0];m.h=h;
   if(a.type==='circle'){m.w+=h*.3;m.h=h*1.15}
-  else if(a.type==='underline'||a.type==='replace'||a.type==='memo'){m.type='underline';m.y+=h*.56;m.h=h*.12;m.sl=l.s}
+  else if(a.type==='underline'||a.type==='replace'||a.type==='memo'){m.type='underline';m.y+=h*(a.type==='memo'?.7:.56);m.h=h*.12;m.sl=l.s;m.tail=a.type==='memo'}
   else if(a.type==='delete'||a.type==='swap')m.text='';
   m.orig=a.target||'';if(m.text){if(m.text.length<=12)m.fs=.7;else goBelow(m)}
   return m;
@@ -675,11 +675,12 @@ function fixSize(m){
   m.segs.forEach(function(s){a=Math.min(a,s[0]);b=Math.max(b,s[0]+s[2]);c=Math.min(c,s[1]-W*.006);d=Math.max(d,s[1]+W*.006)});
   m.x=(a+b)/2;m.y=(c+d)/2;m.w=b-a;m.h=d-c;
 }
-/* 번호를 달고 사진 아래에 적는 것들 */
-function fixes(){return marks.filter(function(m){return m.type==='fix'||m.below}).sort(function(a,b){return badge(a).y-badge(b).y||badge(a).x-badge(b).x})}
+/* 번호를 달고 사진 아래에 적는 것들. 빨간 첨삭이 먼저, 파란 글씨가 그다음 */
+function fixes(){return marks.filter(function(m){return m.type==='fix'||m.below}).sort(function(a,b){return (colOf(a)===BLUE)-(colOf(b)===BLUE)||badge(a).y-badge(b).y||badge(a).x-badge(b).x})}
 function badge(m){
   var r=W*.019,b=shapeBox(m);
   if(m.segs)return{x:m.segs[0][0]-r*.7,y:m.segs[0][1]-m.segs[0][3]*m.segs[0][2]/2,r:r};
+  if(m.tail)return{x:b.x+b.w+r*.7,y:m.y+(m.sl||0)*m.w/2,r:r}; // 파란 도움말 번호는 끝에 달아 빨간 번호와 겹치지 않게
   return m.type==='circle'?{x:b.x+r*.2,y:b.y,r:r}:{x:b.x-r*.7,y:m.y-(m.sl||0)*m.w/2,r:r};
 }
 var fixKey='';
