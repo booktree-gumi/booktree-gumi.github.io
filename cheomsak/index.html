@@ -75,15 +75,20 @@ header .btn{border-color:rgba(255,255,255,.55);background:transparent;color:#fff
 .sel i{position:absolute;right:-19px;bottom:-19px;width:38px;height:38px;touch-action:none;cursor:nwse-resize}
 .sel i::after{content:"";position:absolute;left:11px;top:11px;width:16px;height:16px;border-radius:50%;background:#fff;border:2.5px solid #4A6FA5}
 
-#fixBox{margin-top:18px;background:#fff;border:1.5px solid var(--red);border-radius:10px;padding:18px 16px 6px}
-#fixBox h2{margin:0 0 12px;font-size:17px;color:var(--red)}
+#viewBtn{width:100%;margin-top:12px}
+#fixBox{margin-top:18px;background:#fff;border:1.5px solid #AEB8B2;border-radius:10px;padding:18px 16px 6px}
+#fixBox h2{margin:0 0 12px;font-size:17px;color:var(--ink)}
+#fixBox h2 span{font-size:14px;font-weight:500;color:var(--sub);white-space:nowrap}
+#fixBox h2 i{font-style:normal;font-weight:700}#fixBox h2 .r{color:var(--red)}#fixBox h2 .b{color:var(--blue)}
 .fx{margin-bottom:16px}
 .fx .o{display:flex;gap:8px;font-size:15px;color:var(--sub);margin-bottom:6px}
 .fx .o b{color:var(--red);font-size:18px;line-height:1.35}
 .fx .o span{flex:1;min-width:0}
-.fx .o button{align-self:flex-start;height:34px;padding:0 10px;border:1px solid #E3A7A1;border-radius:8px;color:#B42318;font-size:13.5px;white-space:nowrap}
-.fx textarea{border-color:#E3A7A1;color:var(--ink);font-weight:500}
-.fx .y{font-size:14px;color:#A92318;margin-top:4px}
+.fx .o button{align-self:flex-start;height:34px;padding:0 10px;border:1px solid #CFD6D1;border-radius:8px;color:var(--sub);font-size:13.5px;white-space:nowrap}
+.fx textarea{border-color:#E3A7A1;color:var(--red);font-weight:500}
+.fx .y{font-size:14px;color:var(--blue);margin-top:4px}
+.fx.b .o b,.fx.s textarea{color:var(--blue)}
+.fx.s textarea{border-color:#B9C8F0}
 #comments{margin-top:18px;background:#F6F9FF;border:1.5px solid var(--blue);border-radius:10px;padding:18px 16px}
 #comments h2{margin:0 0 12px;font-size:17px;color:var(--blue)}
 #comments h2 span{font-size:14px;font-weight:500}
@@ -92,8 +97,7 @@ header .btn{border-color:rgba(255,255,255,.55);background:transparent;color:#fff
 textarea{display:block;width:100%;border:1px solid #C9D5F0;border-radius:8px;background:#fff;padding:10px 12px;line-height:1.6;resize:none;overflow:hidden;min-height:48px;color:#1B2F63}
 textarea::placeholder{color:#7E889C}
 #memoBox{margin-top:14px;padding:16px}
-#memoBox label{color:var(--green)}
-#memoBox textarea{border-color:#CFD6D1;color:var(--ink);min-height:74px}
+#memoBox textarea{min-height:74px}
 #acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
 #acts .btn{padding:0 6px}
 #acts .next{grid-column:1/-1}
@@ -101,14 +105,17 @@ textarea::placeholder{color:#7E889C}
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid #CFC8B8;padding:0 max(8px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px,env(safe-area-inset-left))}
 #bar .in{max-width:860px;margin:0 auto}
 #edit{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
-#edit input{flex:1 1 150px;min-width:0;height:42px;border:1px solid #E3A7A1;border-radius:8px;padding:0 12px}
+#edit input{flex:1 1 150px;min-width:0;height:42px;border:1px solid #CFD6D1;border-radius:8px;padding:0 12px}
 .step{display:inline-flex;align-items:center;border:1px solid #CFD6D1;border-radius:8px;height:42px;font-size:14px;overflow:hidden}
 .step span{padding:0 2px}
 .step button{width:38px;height:40px;font-size:20px;line-height:1;color:var(--green)}
+#eCol button{width:48px;font-size:14px;font-weight:700;color:var(--red)}#eCol [data-c=b]{color:var(--blue)}
+#eCol [data-c=r][aria-pressed=true]{background:var(--red);color:#fff}#eCol [data-c=b][aria-pressed=true]{background:var(--blue);color:#fff}
 #edit .del{height:42px;padding:0 14px;border:1px solid var(--red);color:#B42318;border-radius:8px;font-size:14px;font-weight:700}
 #tools{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px 0}
 #tools button{height:50px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12.5px;line-height:1.2;gap:2px;color:var(--ink)}
 #tools svg{width:26px;height:21px;fill:none;stroke:var(--red);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tools [data-t=insert] svg,#tools [data-t=underline] svg,#tools [data-t=memo] svg{stroke:var(--blue)}
 #tools button.on{background:var(--green);color:#fff}
 #tools button.on svg{stroke:#fff}
 #barHead{display:flex;align-items:center;gap:8px;min-height:44px}
@@ -121,7 +128,11 @@ textarea::placeholder{color:#7E889C}
 #toast{position:fixed;left:50%;bottom:calc(var(--bar) + 16px);transform:translateX(-50%);z-index:40;max-width:calc(100vw - 32px);width:max-content;background:#22332B;color:#fff;font-size:14.5px;padding:10px 16px;border-radius:8px}
 #sheet{position:fixed;inset:0;z-index:50;background:var(--ivory);overflow:auto;padding:14px 14px 40px}
 #sheet .top{display:flex;gap:10px;align-items:center;justify-content:space-between;max-width:860px;margin:0 auto 12px}
-#sheet p{margin:0;font-size:15px}
+#sheet p{max-width:860px;margin:0 auto 10px;font-size:15px}
+#sheet .top{position:sticky;top:-14px;z-index:1;background:var(--ivory);padding:8px 0}
+.ba{display:flex;border:1px solid var(--green);border-radius:8px;overflow:hidden}
+.ba button{height:42px;padding:0 18px;font-weight:700;color:var(--green);background:#fff}
+.ba button[aria-pressed=true]{background:var(--green);color:#fff}
 #sheet img{display:block;width:100%;max-width:860px;margin:0 auto;border:1px solid var(--line);-webkit-touch-callout:default}
 </style>
 </head>
@@ -167,7 +178,9 @@ textarea::placeholder{color:#7E889C}
     </div>
     <div id="scroller"><div id="stage"><canvas id="cv"></canvas></div></div>
 
-    <div id="fixBox" hidden><h2>빨간 펜 첨삭</h2><div id="fixList"></div></div>
+    <button class="btn main" id="viewBtn">첨삭 전·후 활동지 보기</button>
+
+    <div id="fixBox" hidden><h2>글 첨삭 <span><i class="r">빨강</i> 고칠 곳 · <i class="b">파랑</i> 더 쓸 것과 도움말</span></h2><div id="fixList"></div></div>
     <div id="comments">
       <h2>선생님 코멘트 <span>(핵심 3가지)</span></h2>
       <div class="cm"><label for="c0">1. 칭찬</label><textarea id="c0" rows="1"></textarea></div>
@@ -189,7 +202,8 @@ textarea::placeholder{color:#7E889C}
 
 <div id="bar" hidden><div class="in">
   <div id="edit" hidden>
-    <input id="eText" maxlength="60" aria-label="빨간 글씨 내용" placeholder="빨간 글씨 내용">
+    <input id="eText" maxlength="60" aria-label="적을 말" placeholder="적을 말">
+    <div class="step" id="eCol"><button data-c="r" aria-pressed="false">빨강</button><button data-c="b" aria-pressed="false">파랑</button></div>
     <div class="step" id="eSize"><button data-d="-1" aria-label="작게">−</button><span>크기</span><button data-d="1" aria-label="크게">+</button></div>
     <div class="step" id="eLw"><button data-d="-1" aria-label="가늘게">−</button><span>굵기</span><button data-d="1" aria-label="굵게">+</button></div>
     <button class="del" id="eDel">삭제</button>
@@ -204,7 +218,8 @@ textarea::placeholder{color:#7E889C}
 
 <div id="toast" role="status" hidden></div>
 <div id="sheet" hidden>
-  <div class="top"><p>사진을 길게 누르면 저장할 수 있어요.</p><button class="btn small" id="sheetX">닫기</button></div>
+  <div class="top"><div class="ba" id="ba"><button data-v="0" aria-pressed="false">첨삭 전</button><button data-v="1" aria-pressed="true">첨삭 후</button></div><button class="btn small" id="sheetX">닫기</button></div>
+  <p id="sheetTip">사진을 길게 누르면 저장할 수 있어요.</p>
   <img id="sheetImg" alt="완성된 활동지">
 </div>
 <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
@@ -222,7 +237,7 @@ var MAX_EDGE=2000, WAIT_MS=120000, THIRD_CALL_MS=8000, SPARE_CALL_MS=18000, SPAR
 /* 모든 작업 내용은 이 변수들에만 있고, 새 사진을 열거나 창을 닫으면 사라집니다. */
 var API='https://script.google.com/macros/s/AKfycbybiMHWFh5IYOQ3nbGzlkFtEN-HCrcY-nGkyEwHWeN570MGg00dw1Qh8vcEmq2zGfZWig/exec';
 var pass='', photo=null, W=0, H=0, ink=null, slope=0, marks=[], hist=[], selId=0, tool='', seq=1;
-var job=0, busy=false, timer=0, penLw=1, small=null, comp={}, touched=[false,false,false];
+var job=0, busy=false, timer=0, penLw=1, penCol='r', small=null, comp={}, touched=[false,false,false];
 var cv=$('cv'), g=cv.getContext('2d'), stage=$('stage');
 
 /* ───── 서버 연결 ───── */
@@ -299,7 +314,7 @@ function reset(){
   job++; busy=false; clearInterval(timer);
   photo=null;small=null;ink=null;marks=[];hist=[];selId=0;tool='';touched=[false,false,false];
   ['c0','c1','c2','memo'].forEach(function(k){$(k).value='';grow($(k))});
-  renderFixes();$('sheetImg').removeAttribute('src');$('eText').value='';
+  renderFixes();closeSheet();$('eText').value='';
   zoom=1;stage.style.width='';stage.classList.remove('zoom');$('zoomPct').textContent='100%';
   g.clearRect(0,0,cv.width,cv.height);
 }
@@ -423,7 +438,7 @@ function analyze(){
       if(my!==job)return;
       made.forEach(function(m){
         placeNote(m);var b=noteBox(m);
-        if(b&&m.type==='underline'&&ink.sum(b.x,b.y,b.x+b.w,b.y+b.h)>.02)goBelow(m);
+        if(b&&m.type!=='insert'&&ink.sum(b.x,b.y,b.x+b.w,b.y+b.h)>.09)goBelow(m);
       });
       renderFixes();
       draw();
@@ -621,13 +636,18 @@ function between(l,n){
 var GAP={space:1,join:1,insert:1,linebreak:1};
 function fromAi(a,L){
   var l=L[a.line];if(!l||!l.ch.length)return null;
-  var h=l.h,m={id:seq++,type:a.type,ai:true,edited:false,lw:1,fs:1,text:a.text||'',bx:0,by:0};
+  var h=l.h,m={id:seq++,type:a.type,ai:true,edited:false,lw:1,fs:1,col:IS_BLUE[a.type]?'b':'r',text:a.text||'',bx:0,by:0};
   if(GAP[a.type]){
     var x=between(l,a.at),y=l.at(x);
     if(a.type==='space'){m.x=x;m.y=y-h*.5;m.w=h*.5;m.h=h*.6;m.text=''}
     else if(a.type==='join'){var g=a.at>0&&a.at<l.ch.length?l.ch[a.at][0]-l.ch[a.at-1][1]:0;m.x=x;m.y=y-h*.6;m.w=Math.max(h*.8,g+h*.5);m.h=h*.28;m.text=''}
     else if(a.type==='linebreak'){m.x=x;m.y=y;m.w=h*.9;m.h=h*1.05;m.text=''}
-    else{m.x=x;m.y=y;m.w=m.h=h*.8;m.lineH=h}
+    else{
+      m.x=x;m.y=y;m.w=m.h=h*.8;m.lineH=h;m.fs=.58;
+      // 낱말 속에 빠진 글자는 맞춤법이라 빨강, 낱말 사이에 더 넣을 말은 파랑
+      var n=0,gap=a.at<=0||a.at>=l.ch.length;l.text.split('').forEach(function(c){if(c===' '){if(n===a.at)gap=true}else n++});
+      if(!gap)m.col='r';
+    }
     return m;
   }
   var p=l.ch[a.at],q=l.ch[Math.min(l.ch.length,a.at+a.len)-1];if(!p||!q)return null;
@@ -635,7 +655,7 @@ function fromAi(a,L){
   if(a.type==='circle'){m.w+=h*.3;m.h=h*1.15}
   else if(a.type==='underline'||a.type==='replace'||a.type==='memo'){m.type='underline';m.y+=h*.56;m.h=h*.12;m.sl=l.s}
   else if(a.type==='delete'||a.type==='swap')m.text='';
-  m.orig=a.target||'';if(m.text&&a.type!=='replace')goBelow(m);
+  m.orig=a.target||'';if(m.text){if(m.text.length<=12)m.fs=.58;else goBelow(m)}
   return m;
 }
 /* 바른 문장으로 고칠 문장: 사진에는 줄마다 밑줄과 번호만, 바른 문장은 사진 아래에 적습니다. */
@@ -664,12 +684,12 @@ function badge(m){
 }
 var fixKey='';
 function renderFixes(){
-  var l=fixes(),key=l.map(function(m){return m.id}).join();
+  var l=fixes(),key=l.map(function(m){return m.id+(m.col||'')}).join();
   $('fixBox').hidden=!l.length;
   if(key===fixKey){l.forEach(function(m,i){var t=$('fixList').children[i].querySelector('textarea');if(t.value!==m.fixed){t.value=m.fixed;grow(t)}});return}
   fixKey=key;$('fixList').textContent='';
   l.forEach(function(m,i){
-    var d=document.createElement('div');d.className='fx';
+    var d=document.createElement('div');d.className='fx'+(colOf(m)===BLUE?' b':'')+(sayCol(m)===BLUE?' s':'');
     d.innerHTML='<div class="o"><b>'+NO[i]+'</b><span>'+esc(m.orig)+'</span><button type="button">빼기</button></div><textarea rows="1" aria-label="'+(i+1)+'번 '+(m.type==='fix'?'바른 문장':'첨삭')+'"></textarea>'+(m.why?'<div class="y">'+esc(m.why)+'</div>':'');
     var t=d.querySelector('textarea'),on=false;t.value=m.fixed;
     function me(){return marks.filter(function(x){return x.id===m.id})[0]}
@@ -680,6 +700,10 @@ function renderFixes(){
     $('fixList').appendChild(d);grow(t);
   });
 }
+/* 틀린 것은 빨강, 더 쓸 것·칭찬·질문 같은 피드백은 파랑. 선생님이 부호마다 바꿀 수 있습니다. */
+var IS_BLUE={insert:1,underline:1,memo:1};
+function colOf(m){return m.col==='b'?BLUE:RED}
+function sayCol(m){return m.type==='circle'?BLUE:colOf(m)} // 동그라미는 빨강, 거기 붙는 도움말은 파랑
 function hasShape(m){return m.type!=='memo'}
 function fontPx(m){return W*.05*(m.fs||1)}
 function noteLines(m){
@@ -728,7 +752,7 @@ function placeNote(m){
   delete m.lineH;
 }
 function byHand(type,x,y){
-  var u=W*.032,m={id:seq++,type:type,ai:false,edited:true,lw:1,fs:1,text:'',bx:0,by:0,x:x,y:y,w:u,h:u};
+  var u=W*.032,m={id:seq++,type:type,ai:false,edited:true,lw:1,fs:1,col:IS_BLUE[type]?'b':'r',text:'',bx:0,by:0,x:x,y:y,w:u,h:u};
   if(type==='space'){m.w=u*.5;m.h=u*.6;m.y=y-u*.2}
   else if(type==='join'){m.h=u*.28}
   else if(type==='linebreak'){m.w=u*.9}
@@ -740,12 +764,12 @@ function byHand(type,x,y){
   return m;
 }
 
-/* ───── 빨간 펜 그리기 ───── */
+/* ───── 부호 그리기 ───── */
 function line(c,p){c.beginPath();c.moveTo(p[0],p[1]);for(var i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.stroke()}
 function lwOf(m,minPx){return Math.max(W*.0036*(m.lw||1),(minPx||0)*(m.lw||1))}
 function drawMark(c,m,minPx){
   var b=shapeBox(m),x=b.x,y=b.y,w=b.w,h=b.h,X=x+w,Y=y+h,cx=m.x,cy=m.y;
-  c.save();c.strokeStyle=c.fillStyle=RED;c.lineCap=c.lineJoin='round';c.lineWidth=lwOf(m,minPx);
+  var col=colOf(m);c.save();c.strokeStyle=c.fillStyle=col;c.lineCap=c.lineJoin='round';c.lineWidth=lwOf(m,minPx);
   var n=noteBox(m);
   if(n&&hasShape(m))leader(c,m,n);
   c.beginPath();
@@ -779,7 +803,7 @@ function drawMark(c,m,minPx){
       c.stroke();break;
   }
   if(m.type==='fix'||m.below){
-    var bd=badge(m),no=fixes().indexOf(m)+1;c.beginPath();c.arc(bd.x,bd.y,bd.r,0,7);c.fillStyle=RED;c.fill();
+    var bd=badge(m),no=fixes().indexOf(m)+1;c.beginPath();c.arc(bd.x,bd.y,bd.r,0,7);c.fillStyle=col;c.fill();
     c.fillStyle='#fff';c.font='700 '+bd.r*1.4+'px '+SANS;c.textAlign='center';c.textBaseline='middle';c.fillText(no,bd.x,bd.y+bd.r*.08);
   }
   if(n){
@@ -788,7 +812,7 @@ function drawMark(c,m,minPx){
     c.moveTo(n.x+rr,n.y);c.arcTo(n.x+n.w,n.y,n.x+n.w,n.y+n.h,rr);c.arcTo(n.x+n.w,n.y+n.h,n.x,n.y+n.h,rr);
     c.arcTo(n.x,n.y+n.h,n.x,n.y,rr);c.arcTo(n.x,n.y,n.x+n.w,n.y,rr);c.closePath();
     c.fillStyle='#fff';c.fill();c.lineWidth=lwOf(m,minPx)*.6;c.stroke();
-    c.fillStyle=RED;c.font=n.f+'px '+PEN;c.textAlign='center';c.textBaseline='middle';
+    c.fillStyle=col;c.font=n.f+'px '+PEN;c.textAlign='center';c.textBaseline='middle';
     n.lines.forEach(function(l,i){c.fillText(l,n.x+n.w/2,n.y+n.f*.18+n.f*1.02*(i+.5)+n.f*.03)});
   }
   c.restore();
@@ -914,7 +938,7 @@ cv.addEventListener('pointerdown',function(e){
   if(!e.isPrimary){tap=null;return}
   if(tool==='pen'){
     e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
-    live={id:0,type:'pen',ai:false,edited:true,lw:penLw,fs:1,text:'',bx:0,by:0,x:0,y:0,w:0,h:0,pts:[at(e)]};draw();return;
+    live={id:0,type:'pen',ai:false,edited:true,lw:penLw,fs:1,col:penCol,text:'',bx:0,by:0,x:0,y:0,w:0,h:0,pts:[at(e)]};draw();return;
   }
   tap={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now()};
 });
@@ -966,7 +990,7 @@ var TOOLS=[
  ['delete','삭제','M2 12H15C22 11 21 3 18 3C14 4 16 15 24 15'],['insert','넣기','M13 19V8M8 12 13 6 18 12M5 2H21'],
  ['linebreak','줄바꿈','M11 3V17H3M23 3H15V17'],['swap','자리바꿈','M2 12C2 2 13 2 13 10S24 18 24 8'],
  ['circle','동그라미','M13 3C5 3 2 7 2 10.500S6 18 13 18S24 14 24 10.500S20 3 13 3'],['underline','밑줄','M2 15C9 12 16 18 24 14'],
- ['pen','빨간 펜','M4 17 6 12 17 2 21 6 10 16ZM4 17 10 16'],['memo','메모','M3 3H23V14H12L7 19V14H3Z']
+ ['pen','펜','M4 17 6 12 17 2 21 6 10 16ZM4 17 10 16'],['memo','메모','M3 3H23V14H12L7 19V14H3Z']
 ];
 TOOLS.forEach(function(t){
   var b=document.createElement('button');b.type='button';b.dataset.t=t[0];b.setAttribute('aria-pressed','false');
@@ -985,9 +1009,11 @@ function panel(){
   var m=cur(),pen=tool==='pen';
   $('edit').hidden=!m&&!pen;$('bar').classList.toggle('editing',!!m);
   $('eText').hidden=!m||m.type==='pen'||m.type==='fix'||m.below;
+  $('eCol').hidden=!!m&&m.type==='fix';
+  [].forEach.call($('eCol').children,function(b){b.setAttribute('aria-pressed',b.dataset.c===(m?m.col||'r':penCol))});
   $('eSize').hidden=!m||m.type==='fix';$('eDel').hidden=!m;
   if(m&&document.activeElement!==$('eText'))$('eText').value=m.text;
-  $('hint').textContent=pen?'사진 위에 그리세요. 다 쓰면 빨간 펜을 다시 누르세요.':tool?'넣을 자리를 톡 누르세요.':m&&(m.type==='fix'||m.below)?'글은 사진 아래에서 고치세요.':m?'끌어서 옮기세요. 빈 곳을 누르면 닫혀요.':'부호를 누르면 고칠 수 있어요.';
+  $('hint').textContent=pen?'사진 위에 그리세요. 다 쓰면 펜을 다시 누르세요.':tool?'넣을 자리를 톡 누르세요.':m&&(m.type==='fix'||m.below)?'글은 사진 아래에서 고치세요.':m?'끌어서 옮기세요. 빈 곳을 누르면 닫혀요.':'부호를 누르면 고칠 수 있어요.';
   $('undoBtn').disabled=!hist.length;
   fitBar();
 }
@@ -1013,6 +1039,11 @@ $('eSize').onclick=function(e){
   if(m.text)m.fs=lim(m.fs*k,.5,3);
   if(hasShape(m)&&m.type!=='insert'&&m.type!=='fix'){var o=JSON.parse(JSON.stringify(m));resize(m,o,o.w*k,o.h*k);var dx=o.x-m.x,dy=o.y-m.y;m.x+=dx;m.y+=dy;if(m.pts)m.pts=m.pts.map(function(p){return[p[0]+dx,p[1]+dy]})}
   draw();
+};
+$('eCol').onclick=function(e){
+  var c=e.target.dataset.c,m=cur();if(!c)return;
+  if(m){if(m.col===c)return;push();m.edited=true;m.col=c}else penCol=c;
+  panel();draw();
 };
 $('eLw').onclick=function(e){
   var d=+e.target.dataset.d,m=cur();if(!d)return;
@@ -1053,7 +1084,7 @@ $('copyBtn').onclick=function(){
   var fx=fixes();
   if(!l.length&&!memo&&!fx.length){toast('복사할 코멘트가 아직 없어요.');return}
   var s=l.length?'선생님 코멘트\n'+l.map(function(o,i){return(i+1)+'. ['+o.l+'] '+o.t}).join('\n'):'';
-  if(fx.length)s='빨간 펜 첨삭\n'+fx.map(function(m,i){return NO[i]+' '+m.orig+'\n→ '+m.fixed}).join('\n')+(s?'\n\n'+s:'');
+  if(fx.length)s='글 첨삭\n'+fx.map(function(m,i){return NO[i]+' '+m.orig+'\n→ '+m.fixed}).join('\n')+(s?'\n\n'+s:'');
   if(memo)s+=(s?'\n\n':'')+'선생님 추가 메모\n'+memo;
   function old(){
     var a=document.createElement('textarea');a.value=s;a.style.cssText='position:fixed;top:0;left:0;opacity:0';
@@ -1096,7 +1127,7 @@ function compose(){
   fixes().forEach(function(k,i){
     if(!k.fixed.trim())return;
     var ind=f*1.35;m.font=font(0,f*.86);var a=wrap(m,k.orig,cw-ind),y=k.why?wrap(m,k.why,cw-ind):[];m.font=font(1,f);var b=wrap(m,k.fixed.trim(),cw-ind);
-    fr.push({n:NO[i],a:a,b:b,y:y,ind:ind});h0+=(a.length+y.length)*lh*.88+b.length*lh+22*u;
+    fr.push({c:colOf(k),t:sayCol(k),n:NO[i],a:a,b:b,y:y,ind:ind});h0+=(a.length+y.length)*lh*.88+b.length*lh+22*u;
   });
   if(fr.length)h0+=inp*1.7+58*u;
   if(memo){m.font=font(0,f);ml=wrap(m,memo,cw);h2=inp*1.7+58*u+ml.length*lh}
@@ -1111,14 +1142,16 @@ function compose(){
     c.fillStyle=fill;c.fill();c.strokeStyle=line;c.lineWidth=2.4*u;c.stroke();
   }
   if(h0){
-    box(h0,RED,'#fff');
-    c.fillStyle=RED;c.font=font(1,42*u);c.fillText('빨간 펜 첨삭',pad+inp,y+inp+20*u);
+    box(h0,'#AEB8B2','#fff');
+    c.fillStyle='#24302B';c.font=font(1,42*u);c.fillText('글 첨삭',pad+inp,y+inp+20*u);
+    var lx=pad+inp+c.measureText('글 첨삭').width+18*u;
+    [['빨강',RED,1],[' 고칠 곳 · ','#66706B',0],['파랑',BLUE,1],[' 더 쓸 것과 도움말','#66706B',0]].forEach(function(p){c.fillStyle=p[1];c.font=font(p[2],28*u);c.fillText(p[0],lx,y+inp+22*u);lx+=c.measureText(p[0]).width});
     var qy=y+inp+58*u;
     fr.forEach(function(r){
-      var x=pad+inp,l2=lh*.88;c.fillStyle=RED;c.font=font(1,f*1.1);c.fillText(r.n,x,qy+l2/2);x+=r.ind;
+      var x=pad+inp,l2=lh*.88;c.fillStyle=r.c;c.font=font(1,f*1.1);c.fillText(r.n,x,qy+l2/2);x+=r.ind;
       c.fillStyle='#66706B';c.font=font(0,f*.86);r.a.forEach(function(l){c.fillText(l,x,qy+l2/2);qy+=l2});
-      c.fillStyle=RED;c.font=font(1,f);c.fillText('→',x-r.ind,qy+lh/2);c.fillStyle='#24302B';r.b.forEach(function(l){c.fillText(l,x,qy+lh/2);qy+=lh});
-      c.fillStyle='#A92318';c.font=font(0,f*.86);r.y.forEach(function(l){c.fillText(l,x,qy+l2/2);qy+=l2});qy+=22*u;
+      c.fillStyle=r.t;c.font=font(1,f);c.fillText('→',x-r.ind,qy+lh/2);r.b.forEach(function(l){c.fillText(l,x,qy+lh/2);qy+=lh});
+      c.fillStyle=BLUE;c.font=font(0,f*.86);r.y.forEach(function(l){c.fillText(l,x,qy+l2/2);qy+=l2});qy+=22*u;
     });
     y+=h0+22*u;
   }
@@ -1136,9 +1169,9 @@ function compose(){
     y+=h1+22*u;
   }
   if(h2){
-    box(h2,'#1E4D3B','#fff');
-    c.fillStyle='#1E4D3B';c.font=font(1,40*u);c.fillText('선생님 추가 메모',pad+inp,y+inp+20*u);
-    c.fillStyle='#24302B';c.font=font(0,f);
+    box(h2,BLUE,'#fff');
+    c.fillStyle=BLUE;c.font=font(1,40*u);c.fillText('선생님 추가 메모',pad+inp,y+inp+20*u);
+    c.fillStyle='#1B2F63';c.font=font(0,f);
     ml.forEach(function(l,i){c.fillText(l,pad+inp,y+inp+58*u+lh*(i+.5))});
   }
   return out;
@@ -1146,7 +1179,7 @@ function compose(){
 /* 웹 글꼴은 필요한 글자만 내려오므로 그리기 전에 불러옵니다. 실패해도 기본 글꼴로 그립니다. */
 function withFonts(fn){
   var red=marks.map(function(m){return m.text}).join('')||' ';
-  var blue='선생님 코멘트(핵심 3가지)추가 메모1234.'+LABEL.join('')+['c0','c1','c2','memo'].map(function(k){return $(k).value}).join('')+'빨간 펜 첨삭→'+NO+fixes().map(function(m){return m.orig+m.fixed+(m.why||'')}).join('');
+  var blue='선생님 코멘트(핵심 3가지)추가 메모1234.'+LABEL.join('')+['c0','c1','c2','memo'].map(function(k){return $(k).value}).join('')+'글 첨삭→빨강 고칠 곳·파랑 더 쓸 것과 도움말'+NO+fixes().map(function(m){return m.orig+m.fixed+(m.why||'')}).join('');
   var all=document.fonts&&document.fonts.load?Promise.all([
     document.fonts.load("30px 'Nanum Pen Script'",red),
     document.fonts.load("400 20px 'Noto Sans KR'",blue),document.fonts.load("700 20px 'Noto Sans KR'",blue)
@@ -1167,14 +1200,26 @@ $('imgBtn').onclick=function(){
   if(!readyToSave())return;
   withFonts(function(){
     var c=compose();
-    if(inApp){$('sheetImg').src=c.toDataURL('image/jpeg',.92);$('sheet').hidden=false;return}
+    if(inApp){openSheet(c);return}
     c.toBlob(function(b){
       if(!b){toast('이미지를 만들지 못했어요. 다시 눌러 주세요.');return}
       saveBlob(b,'활동지첨삭_'+stamp()+'.jpg');toast('이미지를 저장했어요.');
     },'image/jpeg',.92);
   });
 };
-$('sheetX').onclick=function(){$('sheet').hidden=true;$('sheetImg').removeAttribute('src')};
+var after=null;
+function flip(v){
+  [].forEach.call($('ba').children,function(b){b.setAttribute('aria-pressed',+b.dataset.v===v)});
+  $('sheetImg').src=(v?after:photo).toDataURL('image/jpeg',.92);
+}
+function openSheet(c){after=c;$('sheetTip').hidden=!inApp;$('sheet').hidden=false;$('sheet').scrollTop=0;flip(1)}
+function closeSheet(){$('sheet').hidden=true;$('sheetImg').removeAttribute('src');after=null}
+$('ba').onclick=function(e){if(e.target.dataset.v)flip(+e.target.dataset.v)};
+$('sheetX').onclick=closeSheet;
+$('viewBtn').onclick=function(){
+  if(busy){toast('첨삭이 끝나면 볼 수 있어요.');return}
+  if(photo)withFonts(function(){openSheet(compose())});
+};
 $('pdfBtn').onclick=function(){
   if(!readyToSave())return;
   if(inApp){toast('카카오톡 안에서는 PDF 저장이 막혀 있어요. 오른쪽 아래 메뉴에서 다른 브라우저로 열어 주세요.');return}
