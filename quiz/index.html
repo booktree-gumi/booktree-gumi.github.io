@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>어휘 테스트</title>
+<link rel="icon" href="../img/logo.png">
+<link rel="apple-touch-icon" href="../img/logo.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1F4D3A">
+<style>
+:root{--g:#1F4D3A;--g2:#2E6B53;--soft:#EAF1EC;--cream:#FBF8F1;--ink:#22302A;--sub:#6B7A72;--line:#DCE5DF;--ok:#2E7D4F;--no:#C0392B;--gold:#C9A227}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--cream);color:var(--ink);font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;font-size:20px;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding:18px 18px 40px;min-height:100%}
+header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+header img{width:34px;height:34px}
+header b{color:var(--g);font-size:19px}
+header .who{margin-left:auto;font-size:16px;color:var(--sub)}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:0 2px 10px rgba(31,77,58,.06)}
+h1{margin:0 0 6px;font-size:30px;color:var(--g)}
+.lead{color:var(--sub);margin:0 0 20px;font-size:18px}
+label.l{display:block;font-weight:700;margin:14px 0 8px;font-size:18px}
+input.name{width:100%;font-size:26px;padding:14px 16px;border:2px solid var(--line);border-radius:14px;outline:none}
+input.name:focus{border-color:var(--g)}
+.pin{display:flex;gap:12px;justify-content:center;margin:6px 0 14px}
+.pin span{width:58px;height:66px;border:2px solid var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;color:var(--g)}
+.pin span.on{border-color:var(--g)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:420px;margin:0 auto}
+.pad button{font-size:28px;padding:14px 0;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600}
+.pad button:active{background:var(--soft)}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:18px;font-size:24px;font-weight:800;background:var(--g);color:#fff;margin-top:18px}
+.btn:disabled{opacity:.4}
+.btn.ghost{background:#fff;color:var(--g);border:2px solid var(--g)}
+.err{color:var(--no);text-align:center;min-height:28px;margin-top:10px;font-size:17px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.bar{flex:1;height:14px;background:var(--soft);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--g);border-radius:8px;transition:width .3s}
+.cnt{font-weight:800;color:var(--g);font-size:18px;min-width:60px;text-align:right}
+.tag{display:inline-block;background:var(--soft);color:var(--g);font-weight:700;font-size:15px;padding:4px 12px;border-radius:20px;margin-bottom:12px}
+.q{font-size:25px;font-weight:700;margin:0 0 8px;line-height:1.45}
+.box{background:var(--cream);border:1px dashed #cfd9d2;border-radius:14px;padding:16px 18px;font-size:23px;margin:10px 0 18px;line-height:1.6}
+.box .blank{display:inline-block;min-width:90px;border-bottom:3px solid var(--g);margin:0 4px}
+.ch{display:grid;gap:12px}
+.ch button{text-align:left;font-size:22px;padding:18px 20px;border-radius:16px;border:2px solid var(--line);background:#fff;color:var(--ink);display:flex;gap:14px;align-items:flex-start;line-height:1.45}
+.ch button .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--g);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:18px;margin-top:1px}
+.ch button.sel{border-color:var(--g);background:#EEF4F0;box-shadow:0 0 0 2px var(--g) inset}
+.ch button.sel .n{background:var(--g);color:#fff}
+#cfm:disabled{opacity:.45}
+.ch button.ok{border-color:var(--ok);background:#EAF6EE}
+.ch button.ok .n{background:var(--ok);color:#fff}
+.ch button.no{border-color:var(--no);background:#FCEDEB}
+.ch button.no .n{background:var(--no);color:#fff}
+.ch button:disabled{color:var(--ink)}
+.fb{margin-top:16px;border-radius:16px;padding:16px 18px;font-size:19px}
+.fb.ok{background:#EAF6EE}.fb.no{background:#FCEDEB}
+.fb b{font-size:22px}
+.fb .w{font-weight:800;color:var(--g)}
+.score{font-size:64px;font-weight:900;color:var(--g);text-align:center;margin:6px 0}
+.stars{text-align:center;font-size:40px;color:var(--gold);letter-spacing:6px}
+.msg{text-align:center;font-size:21px;margin:6px 0 18px}
+.wl{margin-top:14px}
+.wl div{border-top:1px solid var(--line);padding:12px 0}
+.wl .w{font-weight:800;color:var(--g);font-size:21px}
+.wl small{display:block;color:var(--sub);font-size:16px;margin-top:2px}
+.recent{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:4px 0 6px}
+.recent span{background:var(--soft);border-radius:12px;padding:6px 12px;font-size:16px;color:var(--g)}
+.hide{display:none!important}
+header .aca{font-size:14px;color:var(--sub);font-weight:600;margin-left:8px;white-space:nowrap}
+@media (max-width:520px){header{flex-wrap:wrap;row-gap:2px}header .aca{font-size:12.5px;margin-left:4px}header .who{font-size:14px}} /* 폰에서도 학원 이름 보이게 (2026-12-03 원장) */
+/* 레벨 4부터: 글씨 작게·차분하게, 꾸밈 빼고 익히기에 집중 (2026-12-03 원장 "글자를 작게 하더라도 수준 있게, 게임이 아니고 진짜 어휘를 익힐 수 있도록") */
+body.adv{font-size:17px}
+body.adv .lc{padding:10px 14px;margin-bottom:8px;border-width:1px;border-radius:12px}
+body.adv .lc .n{width:24px;height:24px;font-size:13px}
+body.adv .lc .w{font-size:20px}
+body.adv .lc .h{font-size:15px}
+body.adv .lc .lm{font-size:16.5px;margin:4px 0 2px}
+body.adv .lc .le{font-size:14.5px}
+body.adv .lc .tag{font-size:12px;padding:2px 8px}
+body.adv .q{font-size:20px}
+body.adv .box{font-size:18px;padding:12px 14px}
+body.adv .ch{gap:8px}
+body.adv .ch button{font-size:17px;padding:12px 14px;border-radius:12px;border-width:1px}
+body.adv .ch button .n{width:26px;height:26px;font-size:14px}
+body.adv .fb{font-size:16px}
+body.adv .fb b{font-size:17px}
+body.adv .stars{display:none}
+body.adv .score{font-size:46px}
+.lc{border:2px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:12px;background:#fff}
+.lc .lt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lc .n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--g);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:17px}
+.lc .w{font-size:26px;font-weight:900;color:var(--g)}
+.lc .h{font-size:18px;color:var(--sub)}
+.lc .lm{font-size:21px;margin:8px 0 2px;line-height:1.5}
+.lc .le{font-size:17px;color:var(--sub)}
+.lx{font-size:15px;color:#4a5a52;margin-top:4px;line-height:1.5}.lx b{color:var(--g);font-weight:800;margin-right:4px}
+body.adv .lx{font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="../img/logo.png" alt=""><b>어휘 테스트</b><span class="aca">책나무 산동독서논술학원</span><span class="who" id="who"></span></header>
+
+  <!-- 1. 들어가기 -->
+  <section class="card" id="sLogin">
+    <h1>오늘의 어휘 테스트</h1>
+    <p class="lead">오늘 배울 말을 먼저 보고, 그 말로 문제를 풀어요!<br><b style="color:var(--ink)">엄마 휴대폰 번호 뒷자리 4개</b>를 눌러 주세요.</p>
+    <div class="pin" id="pin"><span></span><span></span><span></span><span></span></div>
+    <div class="pad" id="pad"></div>
+    <div class="err" id="err"></div>
+    <div id="pickBox" class="hide"><p class="lead" style="text-align:center;margin:10px 0">누구인가요? 내 이름을 눌러 주세요.</p><div class="ch" id="pickList"></div></div>
+  </section>
+
+  <!-- 2. 시작 -->
+  <section class="card hide" id="sReady">
+    <h1 id="hi"></h1>
+    <p class="lead" id="lvInfo"></p>
+    <div id="recentBox"></div>
+    <button class="btn" id="start">오늘 배울 말 보기</button>
+    <button class="btn ghost" id="out1">내 이름이 아니에요</button>
+  </section>
+
+  <!-- 2-1. 오늘 배울 말 (2026-12-02 원장 "개념부터 나오고 시작 누르면 문제") -->
+  <section class="card hide" id="sLearn">
+    <h1>오늘 배울 말</h1>
+    <p class="lead">천천히 소리 내어 읽어 보세요. 다 읽으면 아래 「시작」을 눌러요.</p>
+    <div id="learnList"></div>
+    <button class="btn" id="go2">다 읽었어요! 시작</button>
+  </section>
+
+  <!-- 3. 문제 -->
+  <section class="card hide" id="sQuiz">
+    <div class="top"><div class="bar"><i id="barIn"></i></div><span class="cnt" id="cnt"></span></div>
+    <div id="qArea"></div>
+  </section>
+
+  <!-- 4. 결과 -->
+  <section class="card hide" id="sDone">
+    <div class="stars" id="stars"></div>
+    <div class="score" id="score"></div>
+    <div class="msg" id="msg"></div>
+    <div class="wl" id="wl"></div>
+    <div class="err" id="saveMsg" style="color:var(--sub)"></div>
+    <button class="btn ghost hide" id="again">틀린 말만 바로 다시 풀기</button>
+    <button class="btn" id="bye">끝내기</button>
+  </section>
+</div>
+
+<script>
+// 문제는 잠긴 파일(bank.bin)로 두고, 번호를 맞게 누르거나 학원 패드일 때만 서버가 열쇠를 줌 (2026-12-27 원장 "둘 다 가려 줘"). 받은 열쇠는 이 패드에 기억
+let BANK = [];
+(function(){
+  var K = '', P = null, W = []; try { K = JSON.parse(localStorage.getItem('qz_bk') || '""'); } catch (e) {}
+  function done(){ W.splice(0).forEach(function(w){ clearTimeout(w.t); w.ok(); }); }
+  function open(){ if (P || !K || BANK.length) return; var k0 = K;
+    P = (async function(){
+      var b = await (await fetch('bank.bin?v=6035b619')).arrayBuffer();
+      var key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode(k0)), 'AES-GCM', false, ['decrypt']);
+      var u = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12));
+      BANK = await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).json(); P = null; done();
+    })().catch(function(){ P = null; if (K !== k0) open(); });
+  }
+  window.bankKey = function(k){ if (k !== K) { K = k; try { localStorage.setItem('qz_bk', JSON.stringify(k)); } catch (e) {} } open(); };
+  window.bankWait = function(ok, no){ if (BANK.length) return ok(); var w = { ok: ok }; w.t = setTimeout(function(){ W.splice(W.indexOf(w), 1); no('문제를 열지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'); }, 20000); W.push(w); open(); };
+  open();
+})();
+</script>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbyHF7n45c1megX__O8njci1_iwdSp65hH0Q23R0VwfR_oBo5C1ZOeNhqhpjyyjwI_Zh/exec';
+// 한 번에 배우고 푸는 말 수 — 2026-12-03 원장 "레벨 3까지는 5문제, 올라갈수록 늘리자" → 1~3: 5개, 4~5: 7개, 6~8: 10개
+const nOf = () => { const v = levelsOf().v; return v <= 3 ? 5 : v <= 5 ? 7 : 10; };
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+function call(fn, ...args) {
+  return fetch(API, { method: 'POST', body: JSON.stringify({ fn, args }) }).then(r => r.json()).then(j => { if (!j || !j.ok) throw new Error((j && j.error) || '연결이 잠시 안 돼요. 다시 눌러 주세요.'); if (j.res && j.res.bk && window.bankKey) bankKey(j.res.bk); return j.res; });
+}
+let ME = null, QS = [], qi = 0, right = 0, wrong = [], t0 = 0, pin = '';
+// 2026-12-03 원장 "번호 4자리 누르니 너무 느리다" → 화면을 열 때와 8분마다 서버를 미리 깨워 명단을 기억시켜 둠(번호 누르면 바로 확인)
+// 2026-12-03 원장 "번호 넣고 확인 중이 오래 걸린다" → 학원 패드는 처음 한 번 「주소?p=패드열쇠」로 열면 기억하고, 8분마다 명단(이름·번호 뒷자리·레벨·틀린 말)을 받아 둠 → 번호를 누르면 서버 없이 바로 들어감
+const PK = (() => { try { const u = new URLSearchParams(location.search).get('p'); if (u) { LS.set('qz_pk', u.replace(/[^0-9a-f]/g, '')); history.replaceState(null, '', location.pathname); } } catch (e) {} return LS.get('qz_pk', ''); })();
+const warm = () => { if (/demo=/.test(location.search)) return;
+  if (PK) call('quizPadSync', PK).then(r => { if (r && r.kids) LS.set('qz_pad', r); }).catch(e => { if (/열쇠/.test(e.message)) { try { localStorage.removeItem('qz_pk'); } catch (x) {} } });
+  else call('quizWarm').catch(() => {}); };
+warm(); setInterval(warm, 8 * 60 * 1000);
+const show = id => ['sLogin', 'sReady', 'sLearn', 'sQuiz', 'sDone'].forEach(s => $(s).classList.toggle('hide', s !== id));
+
+// ── 1. 들어가기 ──
+const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '지우기', '0', '모두 지움'];
+$('pad').innerHTML = keys.map(k => `<button type="button" data-k="${k}" style="${k.length > 1 ? 'font-size:18px' : ''}">${k}</button>`).join('');
+// 번호 4개를 누르면 바로 확인 (2026-12-02 원장 "패드라 타자치기 힘들어, 뒷번호만") — 같은 번호 아이가 여럿이면 이름 버튼
+let busy = false;
+function drawPin() { [...$('pin').children].forEach((s, i) => { s.textContent = pin[i] ? '●' : ''; s.classList.toggle('on', i === pin.length); }); }
+$('pad').onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (!k || busy) return; if (k === '지우기') pin = pin.slice(0, -1); else if (k === '모두 지움') pin = ''; else if (pin.length < 4) pin += k;
+  $('err').textContent = ''; $('pickBox').classList.add('hide'); drawPin(); if (pin.length === 4) login(''); };
+// 2026-12-03 원장 "100번 넘게 말했지만 로딩 느리면 안 된다" → 한 번 들어온 아이는 이 패드에 기억해 두고 번호를 누르자마자 바로 들어감.
+// 서버 확인(틀린 말·레벨·오늘 기록)은 뒤에서 하고 화면만 살짝 맞춤. 처음 오는 아이만 서버를 기다림.
+function showRes(r) {
+  if (r && r.pick) { $('err').textContent = ''; $('pickList').innerHTML = r.pick.map(p => `<button type="button" data-n="${esc(p.name)}"><span class="n">✓</span><span>${esc(p.name)} <small style="color:var(--sub)">${esc(p.grade || '')}</small></span></button>`).join('');
+    // 형제: 아이마다 자료가 같이 와 있으면 이름을 누르자마자 시작
+    $('pickList').querySelectorAll('button').forEach((b, i) => b.onclick = () => { const d = r.pick[i]; if (d && d.code) { ME = Object.assign({}, d); $('pickBox').classList.add('hide'); ready(); } else login(b.dataset.n); }); $('pickBox').classList.remove('hide'); }
+  else { ME = Object.assign({}, r); $('err').textContent = ''; $('pickBox').classList.add('hide'); ready(); }
+}
+function freshen(r) { // 뒤에서 받은 최신 자료로 지금 아이 정보 맞추기
+  if (!ME || !r) return; const d = r.pick ? r.pick.find(p => p.name === ME.name) : (r.name === ME.name ? r : null); if (!d || !d.code) return;
+  const lv0 = ME.lv; ['wrong', 'seen', 'lv', 'recent', 'todayDone', 'code', 'grade'].forEach(k => { if (d[k] !== undefined) ME[k] = d[k]; });
+  if (!$('sReady').classList.contains('hide') && (lv0 !== ME.lv || d.todayDone)) ready();
+}
+async function login(name) {
+  if (!name) { // 패드에 받아 둔 명단에서 바로 찾기 (처음 오는 아이도 바로)
+    const pad = LS.get('qz_pad', null), rows = pad && pad.kids ? pad.kids.filter(k => k.pin === pin) : [];
+    if (rows.length) { const p1 = pin; showRes(rows.length === 1 ? rows[0] : { pick: rows }); call('quizLogin', '', p1).then(r => { LS.set('qz_me_' + p1, r); freshen(r); }).catch(() => {}); return; }
+  }  const ck = 'qz_me_' + pin, c = name ? null : LS.get(ck, null), p0 = pin;
+  if (c) { // 기억해 둔 아이 → 바로
+    showRes(c);
+    call('quizLogin', '', p0).then(r => { LS.set(ck, r); freshen(r); }).catch(e => { if (/맞지 않/.test(e.message)) { try { localStorage.removeItem(ck); } catch (x) {} } });
+    return;
+  }
+  busy = true; $('err').style.color = 'var(--sub)'; $('err').textContent = '확인하는 중…';
+  try { const r = await call('quizLogin', name, pin); if (!name) LS.set(ck, r); showRes(r); }
+  catch (e) { $('err').style.color = ''; $('err').textContent = e.message; pin = ''; drawPin(); $('pickBox').classList.add('hide'); }
+  busy = false;
+}
+
+// 레벨 1~8 (2026-12-03 원장 "초1~6, 중등 기본·심화로 세분화") — 1~6 = 초1~초6, 7 = 중등 기본, 8 = 중등 심화. 서버가 아이 레벨을 알려 줌(처음엔 학년으로 시작, 점수 따라 오르내림, 선생님이 바꿈). 바로 아래 레벨 문제도 조금 섞음
+function baseLv(g) { g = String(g || ''); const n = Number((g.match(/\d/) || [0])[0]); if (/^고/.test(g)) return 8; if (/^중/.test(g)) return n >= 2 ? 8 : 7; if (/^초/.test(g) && n >= 1 && n <= 6) return n; return 1; }
+function levelsOf() { const v = Math.min(Math.max(Number(ME && ME.lv) || baseLv(ME && ME.grade), 1), 8);
+  return { v, lv: v === 1 || v >= 7 ? [v] : [v, v - 1], w: { [v]: 4, [v - 1]: 1 }, name: '레벨 ' + v }; } // 중등(7·8)은 아래 레벨 안 섞음 (2026-12-03 원장 "중3인데 너무 쉽다")
+
+function ready() {
+  if (!BANK.length && window.bankWait) { $('err').style.color = 'var(--sub)'; $('err').textContent = '문제를 여는 중…'; bankWait(() => { $('err').style.color = ''; $('err').textContent = ''; if (ME) ready(); }, m => { ME = null; pin = ''; drawPin(); $('err').style.color = ''; $('err').textContent = m; show('sLogin'); }); return; }
+  $('who').textContent = ME.name + ' · ' + levelsOf().name;
+  document.body.classList.toggle('adv', levelsOf().v >= 4);
+  $('hi').textContent = ME.name + ', 안녕!';
+  const wn = (ME.wrong || []).filter(id => BANK.some(b => b.id === id)).length;
+  $('lvInfo').innerHTML = esc(levelsOf().name + ' · 오늘 배울 말 ' + nOf() + '개를 먼저 보고, 그 말로 ' + nOf() + '문제를 풀어요.' + (wn ? ` 지난번에 틀린 말도 다시 나와요. 이번엔 꼭 맞혀 봐요!` : ''))
+    + (ME.todayDone ? '<br><b style="color:var(--no)">오늘 점수는 이미 남겼어요. 지금 푸는 건 연습이에요.</b>' : '');
+  $('recentBox').innerHTML = ME.recent && ME.recent.length ? '<p class="lead" style="margin:0 0 6px;text-align:center">지난 점수</p><div class="recent">' + ME.recent.map(r => `<span>${esc(r.t.slice(5, 10).replace('-', '/'))} · ${r.s}/${r.n}</span>`).join('') + '</div>' : '';
+  show('sReady'); flushPending();
+}
+$('out1').onclick = () => logout();
+
+// ── 2. 문제 만들기 ──
+function pickItems() {
+  const L = levelsOf(), all = BANK.filter(b => L.lv.includes(b.lv)), pool = all.filter(b => !b.qs);
+  // 맞춤법·비슷한 말(qs 있는 것)은 한 번에 1~2개만 따로 (2026-12-03 원장 "맞춤법도 좋다, 문제 모양도 다르게")
+  const spPool = all.filter(b => b.qs);
+  // 지난번에 틀린 말(학원 서버에 아이별로 기억, 다른 패드에서도 같음)을 먼저 — 한 번에 최대 2개, 나머지는 아직 안 배운 새 말
+  const wrongIds = [...new Set([...(ME.wrong || []), ...LS.get('qz_w_' + ME.name, [])])], seen = new Set([...(ME.seen || []), ...LS.get('qz_s_' + ME.name, [])]);
+  const out = [], used = new Set(), N = nOf();
+  const add = b => { if (b && !used.has(b.id) && out.length < N) { used.add(b.id); out.push(b); } };
+  shuffle(wrongIds).map(id => BANK.find(b => b.id === id)).filter(Boolean).slice(0, 2).forEach(add);
+  // 다지기: 예전에 배운(맞힌) 말도 한두 개 다시 — 잊지 않게 (2026-12-03 원장 "익히고 다지고")
+  const wset = new Set(wrongIds), learned = shuffle([...seen].filter(id => !wset.has(id))).map(id => BANK.find(b => b.id === id)).filter(b => b && L.lv.includes(b.lv));
+  if (learned.length >= 10) learned.slice(0, N >= 7 ? 2 : 1).forEach(add);
+  // 아직 안 배운 말 먼저, 레벨 비율에 맞춰 (다 배웠으면 배운 말에서 복습)
+  const weighted = shuffle(pool).sort((a, b) => (seen.has(a.id) - seen.has(b.id)) || (Math.random() * (L.w[b.lv] || 1) - Math.random() * (L.w[a.lv] || 1)));
+  const sp = spPool.length ? shuffle(spPool).sort((a, b) => seen.has(a.id) - seen.has(b.id)).slice(0, N >= 7 ? 2 : 1) : [];
+  const keep = N - sp.filter(b => !used.has(b.id)).length; out.length = Math.min(out.length, Math.max(keep, 0));
+  weighted.forEach(b => { if (out.length < keep) add(b); });
+  sp.forEach(add);
+  return shuffle(out);
+}
+// 받침에 맞게 조사 고르기 · 다른 문장의 말을 이 말로 바꿀 때 뒤 조사도 맞춤(어색한 조사로 답이 보이지 않게)
+const hasJ = w => { const c = String(w).charCodeAt(String(w).length - 1) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 !== 0; };
+const jo = (w, a, b) => hasJ(w) ? a : b;
+function swapW(s, from, to) {
+  const J = [['이라', '라'], ['이다', '다'], ['이었', '였'], ['이나', '나'], ['으로', '로'], ['은', '는'], ['이', '가'], ['을', '를'], ['과', '와']];
+  return s.split(from).map((p, i) => { if (!i) return p; for (const [x, y] of J) { if (p.startsWith(x) || p.startsWith(y)) { const cur = p.startsWith(x) ? x : y; return (hasJ(to) ? x : y) + p.slice(cur.length); } } return p; }).join(to);
+}
+function makeQ(b, pool, today) {
+  // 맞춤법·비슷한 말: 문장 속 빈칸에 알맞은 꼴 고르기 / 반대말 고르기
+  if (b.qs && b.qs.length) { const s = b.qs[Math.floor(Math.random() * b.qs.length)], bl = s.s.includes('＿＿');
+    return { b, tag: b.k + (b.k === '맞춤법' ? ' · 바르게 쓰기' : ' · 알맞은 말 고르기'), q: bl ? '빈칸에 들어갈 말로 바른 것은?' : s.s, box: bl ? esc(s.s).replace('＿＿', '<span class="blank"></span>') : '', ch: shuffle([s.a, ...s.o]), ans: s.a }; }
+  // 오답 보기는 오늘 배운 다른 말을 먼저 (방금 본 말끼리 구별하는 연습), 모자라면 같은 갈래 → 아무 말
+  // 2026-12-03 원장 "관용어·속담·사자성어·어휘가 섞여 있으니 문장 안에 딱 들어갈 게 눈에 보여" → 보기는 같은 갈래끼리만, 낱말은 끝 모양(~다 / 이름 말)까지 맞춤
+  const form = x => x.k === '낱말' ? (/다$/.test(x.w) ? 'v' : 'n') : x.k;
+  const fit = x => x.id !== b.id && form(x) === form(b);
+  const T = (today || []).filter(fit), same = pool.filter(x => fit(x) && !T.includes(x)), wide = BANK.filter(x => fit(x) && !T.includes(x) && !same.includes(x) && Math.abs(x.lv - b.lv) <= 2);
+  // 2026-12-03 원장 "레벨 1~3도 딱 보이게 하지 마" → 뜻풀이가 비슷한 말(두 글자 묶음이 많이 겹치는 말)을 먼저 보기로 — 헷갈려야 진짜 아는지 알 수 있음
+  const bg = s => { const a = new Set(); s = String(s || '').replace(/\s/g, ''); for (let i = 0; i < s.length - 1; i++) a.add(s.slice(i, i + 2)); return a; }, B0 = bg(b.m);
+  const sim = x => { let c = 0; bg(x.m).forEach(g => { if (B0.has(g)) c++; }); return c + Math.random() * 1.5; };
+  const near = a => a.map(x => [sim(x), x]).sort((p, q) => q[0] - p[0]).map(p => p[1]);
+  const others = n => shuffle(T).slice(0, 1).concat(near(same.concat(wide))).filter((x, i, s) => s.findIndex(y => y.w === x.w || y.m === x.m) === i && x.m !== b.m && x.w !== b.w).slice(0, n);
+  // 2026-12-03 원장 "끼워 맞추기가 아니야, 실제로 어휘를 익히고 다지고 문해력을 쌓는 초석이 되게" → 빈칸 끼워 넣기·속담 빈칸은 빼고 뜻 알기 · 말 떠올리기 · 바르게 쓰기만
+  const types = ['mean', 'word'];
+  // 레벨 4부터 「쓰임이 알맞은 문장 고르기」: 보기 네 문장에 모두 이 말이 들어 있고, 바르게 쓴 문장을 골라야 함(뜻을 알아야 풂)
+  // 바르게 쓰기는 말 모양이 바뀌지 않는 한자어(사자성어·한자 낱말)만 — 속담·관용어·흉내말은 바꿔 넣으면 문장이 어색해져 답이 보임
+  const useOK = o => !o.x && o.h && (o.k === '사자성어' || (o.k === '낱말' && form(o) === 'n'));
+  const useD = useOK(b) && b.ex && b.ex.includes(b.w) ? shuffle(same.concat(wide, T)).filter(o => useOK(o) && o.ex && o.ex.includes(o.w) && o.w !== b.w).slice(0, 3) : [];
+  if (useD.length === 3) types.push('use', 'use');
+  const t = types[Math.floor(Math.random() * types.length)];
+  if (t === 'use') return { b, tag: b.k + ' · 바르게 쓰기', q: `‘${b.w}’${b.h ? `(${b.h})` : ''}${jo(b.w, '을', '를')} 알맞게 쓴 문장은?`, box: '', ch: shuffle([b.ex, ...useD.map(o => swapW(o.ex, o.w, b.w))]), ans: b.ex };
+  if (t === 'mean') return { b, tag: b.k + ' · 뜻 알기', q: `‘${b.w}’${b.h ? `(${b.h})` : ''}의 뜻으로 알맞은 것은?`, box: '', ch: shuffle([b.m, ...others(3).map(x => x.m)]), ans: b.m };
+  if (t === 'word') return { b, tag: b.k + ' · 말 떠올리기', q: '다음 뜻을 가진 말은?', box: esc(b.m), ch: shuffle([b.w, ...others(3).map(x => x.w)]), ans: b.w };
+  if (t === 'blank') { const bk = s => /(야|아|어|고|면|게|다|니|라|도|서|지)$/.test(s) ? 'e' : 'n'; // 빈칸 낱말과 끝 모양이 같은 말만 보기로
+    const pv = BANK.filter(x => x.b && x.b !== b.b && x.id !== b.id && bk(x.b) === bk(b.b) && Math.abs(x.b.length - b.b.length) <= 1); const ds = shuffle([...new Set(pv.map(x => x.b))]).slice(0, 3);
+    if (ds.length === 3) return { b, tag: '속담 · 빈칸 채우기', q: '빈칸에 들어갈 말로 알맞은 것은?', box: esc(b.w).replace(esc(b.b), '<span class="blank"></span>'), ch: shuffle([b.b, ...ds]), ans: b.b }; }
+  const x = b.x || b.w;
+  return { b, tag: b.k + ' · 문장에 넣기', q: '빈칸에 들어갈 말로 가장 알맞은 것은?' + (b.x ? ' (말 끝은 문장에 맞게 바뀌어요)' : ''), box: esc(b.ex).replace(esc(x), '<span class="blank"></span>'), ch: shuffle([b.w, ...others(3).map(y => y.w)]), ans: b.w };
+}
+// 오늘 배울 말 5개를 먼저 보여 주고 → 「시작」 → 그 5개로 5문제
+let TODAY = [], SEEN0 = new Set();
+// 한자 풀이·비슷한 말·유래 (원장님 어휘집, 2026-12-03 "이것도 참고해") — 뜻을 깊이 익히게
+const more = b => (b.hh ? `<div class="lx"><b>한자</b> ${esc(b.hh)}</div>` : '') + (b.ref ? `<div class="lx"><b>참고</b> ${esc(b.ref)}</div>` : '') + (b.org && levelsOf().v >= 4 ? `<div class="lx"><b>유래</b> ${esc(b.org)}</div>` : '');
+$('start').onclick = () => {
+  TODAY = pickItems(); SEEN0 = new Set([...(ME.seen || []), ...LS.get('qz_s_' + ME.name, [])]);
+  const again = new Set([...(ME.wrong || []), ...LS.get('qz_w_' + ME.name, [])]);
+  $('learnList').innerHTML = TODAY.map((b, i) => `<div class="lc"><div class="lt"><span class="n">${i + 1}</span><span class="w">${esc(b.w)}</span>${b.h ? `<span class="h">${esc(b.h)}</span>` : ''}<span class="tag" style="margin:0 0 0 auto">${esc(b.k)}</span>${again.has(b.id) ? '<span class="tag" style="margin:0 0 0 6px;background:#FCEDEB;color:var(--no)">다시</span>' : ''}${!again.has(b.id) && SEEN0.has(b.id) ? '<span class="tag" style="margin:0 0 0 6px">복습</span>' : ''}</div>
+    <div class="lm">${esc(b.m)}</div><div class="le">예) ${esc(b.ex)}</div>${b.tip ? `<div class="lx"><b>시험법</b> ${esc(b.tip)}</div>` : ''}${more(b)}</div>`).join('');
+  show('sLearn'); window.scrollTo(0, 0);
+};
+$('go2').onclick = () => {
+  const L = levelsOf(), pool = BANK.filter(b => L.lv.includes(b.lv));
+  QS = shuffle(TODAY).map(b => makeQ(b, pool, TODAY)); qi = 0; right = 0; wrong = []; t0 = Date.now();
+  show('sQuiz'); drawQ();
+};
+
+// ── 3. 풀기 ──
+function drawQ() {
+  const q = QS[qi];
+  $('barIn').style.width = (qi / QS.length * 100) + '%'; $('cnt').textContent = (qi + 1) + ' / ' + QS.length;
+  const again = (ME.wrong || []).includes(q.b.id) || LS.get('qz_w_' + ME.name, []).includes(q.b.id);
+  $('qArea').innerHTML = `<span class="tag">${esc(q.tag)}</span>${again ? ' <span class="tag" style="background:#FCEDEB;color:var(--no)">지난번에 틀린 말</span>' : ''}<p class="q">${esc(q.q)}</p>${q.box ? `<div class="box">${q.box}</div>` : ''}
+    <div class="ch">${q.ch.map((c, i) => `<button type="button" data-i="${i}"><span class="n">${i + 1}</span><span>${esc(c)}</span></button>`).join('')}</div><div id="fb"></div>`;
+  // 2026-12-03 원장 "실수로 1번 누르고 다시 2번 누르면 2번으로 가야 하는데 안 된다" → 누르면 고르기만(바꿀 수 있음), 「확인」을 눌러야 채점
+  let sel = -1; const bs = [...$('qArea').querySelectorAll('.ch button')];
+  const cf = document.createElement('button'); cf.type = 'button'; cf.className = 'btn'; cf.id = 'cfm'; cf.textContent = '확인'; cf.disabled = true; cf.style.marginTop = '14px';
+  $('fb').before(cf);
+  bs.forEach(bt => bt.onclick = () => { sel = +bt.dataset.i; bs.forEach(x => x.classList.toggle('sel', x === bt)); cf.disabled = false; });
+  cf.onclick = () => { if (sel < 0) return; cf.remove(); bs.forEach(x => x.classList.remove('sel')); pick(sel); };
+  window.scrollTo(0, 0);
+}
+function pick(i) {
+  const q = QS[qi], ok = q.ch[i] === q.ans, bs = $('qArea').querySelectorAll('.ch button');
+  bs.forEach((bt, k) => { bt.disabled = true; if (q.ch[k] === q.ans) bt.classList.add('ok'); else if (k === i) bt.classList.add('no'); });
+  if (ok) right++; else wrong.push(q.b);
+  const b = q.b;
+  $('fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><b>${document.body.classList.contains('adv') ? (ok ? '정답' : '오답 — 뜻과 예문을 다시 읽어 보세요') : (ok ? '맞았어요! 👍' : '아쉬워요!')}</b><br><span class="w">${esc(b.w)}</span>${b.h ? ` (${esc(b.h)})` : ''} : ${esc(b.m)}<br><small style="color:var(--sub)">예) ${esc(b.ex)}</small>${b.hh || b.ref ? `<div style="margin-top:6px">${more(b)}</div>` : ''}</div>
+    <button class="btn" id="next">${qi + 1 < QS.length ? '다음 문제' : '결과 보기'}</button>`;
+  $('next').onclick = () => { qi++; if (qi < QS.length) drawQ(); else done(); };
+  $('next').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// ── 4. 결과 ──
+// 틀린 말만 바로 다시 풀기 (2026-12-02 원장 OK) — 연습: 점수·레벨에 넣지 않음
+let RETRY = false;
+$('again').onclick = () => { const W = wrong.slice(); if (!W.length) return; const L = levelsOf(), pool = BANK.filter(b => L.lv.includes(b.lv));
+  RETRY = true; QS = shuffle(W).map(b => makeQ(b, pool, TODAY)); qi = 0; right = 0; wrong = []; t0 = Date.now(); show('sQuiz'); drawQ(); };
+function done() {
+  const n = QS.length, sec = Math.round((Date.now() - t0) / 1000);
+  $('barIn').style.width = '100%';
+  if (RETRY) { // 다시 풀기 결과: 보여 주기만
+    RETRY = false; $('stars').textContent = ''; $('score').textContent = right + ' / ' + n;
+    $('msg').textContent = right === n ? '이번엔 다 맞혔어요! 이제 기억났죠?' : '아직 헷갈리는 말이 있어요. 아래 뜻을 한 번 더 읽어 봐요.';
+    $('wl').innerHTML = wrong.length ? '<p class="lead" style="margin:0 0 4px">다시 보기</p>' + wrong.map(b => `<div><span class="w">${esc(b.w)}</span>${b.h ? ` (${esc(b.h)})` : ''}<br>${esc(b.m)}<small>예) ${esc(b.ex)}</small></div>`).join('') : '';
+    $('saveMsg').textContent = '다시 풀기는 연습이라 점수에 넣지 않아요. 틀렸던 말은 다음 테스트에 또 나와요.';
+    $('again').classList.toggle('hide', !wrong.length); show('sDone'); window.scrollTo(0, 0); return;
+  }
+  $('again').classList.toggle('hide', !wrong.length);
+  const st = right === n ? 3 : right >= n * 0.7 ? 2 : right >= n * 0.4 ? 1 : 0;
+  $('stars').textContent = '★'.repeat(st) + '☆'.repeat(3 - st);
+  $('score').textContent = right + ' / ' + n;
+  $('msg').textContent = right === n ? '모두 맞혔어요! 정말 대단해요!' : right >= n * 0.7 ? '아주 잘했어요! 틀린 말만 한 번 더 읽어 봐요.' : '괜찮아요! 아래 말들을 소리 내어 읽어 보고 다음에 다시 도전해요.';
+  $('wl').innerHTML = wrong.length ? '<p class="lead" style="margin:0 0 4px">다시 보기</p>' + wrong.map(b => `<div><span class="w">${esc(b.w)}</span>${b.h ? ` (${esc(b.h)})` : ''}<br>${esc(b.m)}<small>예) ${esc(b.ex)}</small></div>`).join('') : '';
+  // 틀린 말은 다음에 다시, 본 말은 기억
+  const wk = 'qz_w_' + ME.name, sk = 'qz_s_' + ME.name;
+  const w0 = LS.get(wk, []).filter(id => !QS.some(q => q.b.id === id && !wrong.includes(q.b)));
+  LS.set(wk, [...new Set([...w0, ...wrong.map(b => b.id)])].slice(-30));
+  LS.set(sk, [...new Set([...LS.get(sk, []), ...QS.map(q => q.b.id)])].slice(-300));
+  show('sDone'); window.scrollTo(0, 0);
+  const rec = { name: ME.name, code: ME.code, r: { n, s: right, wrong: wrong.map(b => b.w), sec, set: levelsOf().name, ids: QS.map(q => q.b.id), wid: wrong.map(b => b.id) } };
+  $('saveMsg').textContent = '점수를 선생님께 보내는 중…';
+  call('quizSave', rec.name, rec.code, rec.r).then(res => { $('saveMsg').textContent = res && res.practice ? '오늘은 연습이라 점수는 남기지 않았어요.' : '선생님께 점수를 보냈어요.';
+      if (res && res.move > 0) { $('msg').innerHTML = `🎉 <b>레벨 ${res.lv}</b>로 올라갔어요! 다음엔 조금 더 어려운 말이 나와요.`; }
+      else if (res && res.move < 0) { $('msg').textContent = `다음엔 레벨 ${res.lv} 문제로 차근차근 다시 해 봐요.`; } })
+    .catch(() => { const p = LS.get('qz_pending', []); p.push(rec); LS.set('qz_pending', p.slice(-50)); $('saveMsg').textContent = '인터넷이 잠깐 안 돼서 다음에 같이 보낼게요.'; });
+}
+function flushPending() { const p = LS.get('qz_pending', []); if (!p.length) return; LS.set('qz_pending', []);
+  p.forEach(rec => call('quizSave', rec.name, rec.code, rec.r).catch(() => { const q = LS.get('qz_pending', []); q.push(rec); LS.set('qz_pending', q); })); }
+
+// 패드는 여러 아이가 함께 쓰니 끝나면 처음 화면으로
+function logout() { ME = null; pin = ''; RETRY = false; $('again').classList.add('hide'); $('who').textContent = ''; $('err').textContent = ''; $('pickBox').classList.add('hide'); drawPin(); show('sLogin'); window.scrollTo(0, 0); }
+$('bye').onclick = logout;
+let idle = null; const poke = () => { clearTimeout(idle); idle = setTimeout(() => { if (ME && !$('sQuiz').classList.contains('hide')) return; logout(); }, 3 * 60 * 1000); };
+['click', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, poke, { passive: true })); poke();
+drawPin();
+// 원장 미리 보기: 주소 끝 ?demo=2 처럼(레벨 1~4) → 로그인 없이 그 레벨 문제, 점수 저장 안 함
+(function demoGo() { const d = new URLSearchParams(location.search).get('demo'); if (!d) return; if (!BANK.length && window.bankWait) { bankWait(demoGo, m => { $('err').textContent = m; }); return; }
+  window.call = function (fn) { return fn === 'quizSave' ? Promise.resolve({ ok: true }) : Promise.reject(new Error('미리 보기')); };
+  ME = { name: '미리 보기', grade: '', lv: Number(d) || 1, code: '', recent: [] }; ready(); $('out1').textContent = '처음 화면으로'; })();
+</script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});</script>
+</body>
+</html>
