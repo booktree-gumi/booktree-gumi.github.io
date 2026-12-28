@@ -14,7 +14,7 @@
       if (k === 'withUserObject') return function(){ return mk(ok, no); };
       return function(){
         var args = Array.prototype.slice.call(arguments);
-        fetch(API, { method: 'POST', body: JSON.stringify({ fn: k, args: args }) })
+        fetch(API, { method: 'POST', body: JSON.stringify({ fn: k, args: args }), keepalive: k === 'adminUpdate' })
           .then(function(r){ return r.json(); })
           .then(function(j){ if (!j || !j.ok) throw new Error((j && j.error) || '잠시 후 다시 해 주세요.'); ok && ok(j.res); })
           .catch(function(e){ if (/권한이 없|관리 화면에서만/.test((e && e.message) || '')) btKeyBad(); no && no(e); });
@@ -311,16 +311,21 @@ function toast(t, ms){ const x = $('toast'); x.textContent = t; x.classList.add(
 
 // 속도: 전에 본 목록을 바로 보여 주고, 뒤에서 새로 받아 바꿈
 const ADM_CK = 'adm_cache_' + String(KEY).slice(0, 6);
-function admSave(){ try { localStorage.setItem(ADM_CK, JSON.stringify({ rows: ROWS, cs: CS, car: CAR })); } catch (e) {} }
+function admSave(){ try { localStorage.setItem(ADM_CK, JSON.stringify({ rows: ROWS && ROWS.map(r => BUSY[r.row] ? BUSY[r.row].old : r), cs: CS, car: CAR })); } catch (e) {} }
 function load(){
   let c = null; try { c = JSON.parse(localStorage.getItem(ADM_CK) || 'null'); } catch (e) {}
   if (c && c.rows) { ROWS = c.rows; if (c.cs) CS = c.cs; if (c.car) CAR = c.car; render(); }
   else $('list').innerHTML = '<div class="empty">불러오는 중...</div>';
-  google.script.run.withSuccessHandler(r => { ROWS = r; render(); admSave(); })
-    .withFailureHandler(e => { if (ROWS) return; $('list').innerHTML = ''; $('list').appendChild(el('div',{cls:'empty'}, (e && e.message) || '불러오지 못했습니다.')); })
+  const no = ++LOADNO, at = Date.now();
+  google.script.run.withSuccessHandler(r => {
+      if (no !== LOADNO) return;
+      const go = PEND; PEND = []; FRESH = true; go.forEach(f => f(r));
+      const m = mergeRows(r, at); if (!ROWS || !same(m, ROWS)) { ROWS = m; render(); } admSave();
+    })
+    .withFailureHandler(e => { if (no !== LOADNO) return; const go = PEND; PEND = []; go.forEach(f => f(null)); if (ROWS) return toast('새 신청을 불러오지 못했어요. 화면을 다시 열어 주세요', 4000); $('list').innerHTML = ''; $('list').appendChild(el('div',{cls:'empty'}, (e && e.message) || '불러오지 못했습니다.')); })
     .adminData(KEY);
-  google.script.run.withSuccessHandler(r => { CS = r; render(); admSave(); }).adminConsult(KEY);
-  google.script.run.withSuccessHandler(r => { CAR = r; render(); admSave(); })
+  google.script.run.withSuccessHandler(r => { if (same(r, CS)) return; CS = r; render(); admSave(); }).adminConsult(KEY);
+  google.script.run.withSuccessHandler(r => { if (same(r, CAR)) return; CAR = r; render(); admSave(); })
     .withFailureHandler(e => { CAR = { rows: [], sms: true, err: (e && e.message) || '불러오지 못했습니다.' }; render(); })
     .carAdminList(KEY);
 }
@@ -1013,16 +1018,52 @@ function csView(){
   if (past) box.appendChild(el('div',{cls:'acts', style:'justify-content:center;margin:8px 0 24px'},
     el('button',{cls:'btn ghost', on:{click:() => { PAST = !PAST; render(); }}}, PAST ? '지난 내역 숨기기' : '지난 내역 보기 (' + past + '건)')));
 }
+// 누르면 바로 바뀌고 저장은 뒤에서 (2026-12-29 원장: 확정을 눌러도 안 눌리고 자꾸 다시 그려짐, 너무 느림)
+const BUSY = {}, SAVED = {}; let DELING = false, LOADNO = 0, FRESH = false, PEND = [];
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+function guess(r, action, p){
+  const n = Object.assign({}, r, { _busy: true });
+  if (action === 'confirm' || action === 'accept') n.status = '확정';
+  else if (action === 'propose' || action === 'reapply') n.status = '변경 필요';
+  else if (action === 'reset') { n.status = ''; n.done = false; n.msg = ''; }
+  else if (action === 'done') n.done = !!p.value;
+  return n;
+}
+// 새로 받은 목록에 저장 중인 것·방금 저장한 것을 덮어 옛 모습으로 돌아가지 않게
+function mergeRows(list, at){ return list.map(r => BUSY[r.row] ? BUSY[r.row].view : (SAVED[r.row] && SAVED[r.row].t > at) ? SAVED[r.row].o : r); }
 function call(row, action, p, btn){
-  if (btn) btn.disabled = true;
-  google.script.run.withSuccessHandler(o => {
-      if (o.deleted) { toast('삭제했습니다'); return load(); }
-      ROWS = ROWS.map(r => r.row === o.row ? o : r); render();
+  p = p || {};
+  if (DELING || BUSY[row] || (action === 'delete' && Object.keys(BUSY).length)) { if (btn && btn.type === 'checkbox') btn.checked = !btn.checked; return toast('저장하는 중이에요. 잠시만 기다려 주세요'); }
+  const old = ROWS.find(r => r.row === row);
+  if (action === 'delete' || !old) {
+    DELING = action === 'delete'; if (btn) btn.disabled = true;
+  } else {
+    BUSY[row] = { old: old, view: guess(old, action, p) };
+    ROWS = ROWS.map(r => r.row === row ? BUSY[row].view : r); render();
+  }
+  const undo = m => { DELING = false; if (btn) btn.disabled = false; if (BUSY[row]) { delete BUSY[row]; ROWS = ROWS.map(r => r.row === row ? old : r); render(); admSave(); } toast(m, 3500); };
+  const go = () => google.script.run.withSuccessHandler(o => {
+      if (o.deleted) {
+        DELING = false; Object.keys(SAVED).forEach(k => delete SAVED[k]);
+        ROWS = ROWS.filter(r => r.row !== row).map(r => r.row > row ? Object.assign({}, r, { row: r.row - 1 }) : r);
+        admSave(); render(); toast('삭제했습니다'); return load();
+      }
+      delete BUSY[row]; SAVED[row] = { t: Date.now(), o: o };
+      ROWS = ROWS.map(r => r.row === o.row ? o : r); render(); admSave();
       if (o.sent === 'ok') toast('학부모님께 알림톡을 보냈습니다');
       else if (o.sent && o.sent !== 'off') toast('알림톡 실패: ' + o.sent + ' · 안내문을 복사해 보내 주세요', 3500);
     })
-    .withFailureHandler(e => { if (btn) btn.disabled = false; toast((e && e.message) || '저장하지 못했습니다.'); })
-    .adminUpdate(KEY, row, action, p || {});
+    .withFailureHandler(e => undo((e && e.message) || '저장하지 못했습니다.'))
+    .adminUpdate(KEY, row, action, p);
+  if (FRESH) return go();
+  // 아직 전에 본 화면일 때: 새 목록을 받아 이미 처리된 신청이면 알림톡이 또 가지 않게 함
+  PEND.push(list => {
+    if (!list) return undo('인터넷이 불안정해 저장하지 못했습니다. 다시 눌러 주세요');
+    const now = list.find(r => r.row === row);
+    if (old && (!now || now.ts !== old.ts || now.name !== old.name)) { delete BUSY[row]; DELING = false; toast('목록이 바뀌었어요. 다시 확인해 주세요', 3500); return; }
+    if (old && now.status !== old.status) { delete BUSY[row]; DELING = false; toast('이미 처리된 신청이에요', 3500); return; }
+    go();
+  });
 }
 
 function copy(text){
@@ -1293,6 +1334,7 @@ function tcView(){
     el('button',{cls:'btn ghost', on:{click:() => { PAST = !PAST; render(); }}}, PAST ? '지난 내역 숨기기' : '지난 내역 보기 (' + past + '건)')));
 }
 function badge(r){
+  if (r._busy) return el('span',{cls:'badge b-wait'}, '저장 중…');
   if (r.done) return el('span',{cls:'badge b-done'},'안내 완료');
   if (r.status === '확정') return el('span',{cls:'badge b-ok'},'확정');
   if (r.status === '변경 필요') return el('span',{cls:'badge b-chg'}, r.prop && r.prop.reapply ? '다시 신청 요청' : '다른 시간 제안');
