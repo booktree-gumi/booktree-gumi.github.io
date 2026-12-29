@@ -15,7 +15,7 @@ window.btKeyBad=function(){if(window.__btKB)return;window.__btKB=1;var d=documen
 // 3) 화면이 뜬 뒤 자주 여는 탭을 하나씩 미리 받아 둠
 (function(){
   var API = 'https://script.google.com/macros/s/AKfycbyHF7n45c1megX__O8njci1_iwdSp65hH0Q23R0VwfR_oBo5C1ZOeNhqhpjyyjwI_Zh/exec', SC = 's';
-  var READ = /^(teacherData|teacherFbMissing|teacherJournalUrl|chatList|stampToday|rcTeacher|hwKidsW|hwStatusW|myTests|myTestGet|adminData|adminConsult|carAdminList|adminJournalUrl|adminTodayNote|adminRoomList|adminFbGet|adminFbList|adminFbQueue|adminAttToday|adminAttendance|adminNoticeInfo|adminSolapi|rpList|quizList)$/;
+  var READ = /^(teacherData|teacherFbMissing|teacherJournalUrl|chatList|stampToday|rcTeacher|hwKidsW|hwStatusW|myTests|myTestGet|adminData|adminConsult|carAdminList|adminJournalUrl|adminTodayNote|adminRoomList|adminFbGet|adminFbLast|adminFbList|adminFbQueue|adminAttToday|adminAttendance|adminNoticeInfo|adminSolapi|rpList|quizList)$/;
   var KEEP = /^(teacherJournalUrl|adminJournalUrl|stampToday|adminRoomList|adminFbGet|adminFbList|adminAttToday|adminAttendance|adminNoticeInfo|quizList)$/;
   var SLOW = /^(teacherFbMissing|adminFbList)$/;
   var W = 0, LAST = {}; // W = 저장한 횟수: 저장하는 사이에 받은 옛 내용으로 되돌아가지 않게
@@ -44,7 +44,7 @@ window.btKeyBad=function(){if(window.__btKB)return;window.__btKB=1;var d=documen
   function run(fn, args, ok, no){
     if (!KEEP.test(fn)) return ask(fn, args).then(function(r){ if (ok) ok(r); }).catch(function(e){ fail(e, no); });
     var k = ck(fn, args), old = get(k); LAST[k] = Date.now();
-    if (old && ok) setTimeout(function(){ try { ok(JSON.parse(old)); } catch (e) {} if (fn === 'adminFbList') say('아까 본 명단이에요. 새로 확인하고 있어요'); }, 0);
+    if (old && ok) setTimeout(function(){ try { ok(JSON.parse(old)); } catch (e) {} if (fn === 'adminFbList') say('조금 전 명단이에요. 새로 확인하고 있어요'); }, 0);
     var n = 0;
     (function go(){
       var w = W;
@@ -71,12 +71,12 @@ window.btKeyBad=function(){if(window.__btKB)return;window.__btKB=1;var d=documen
   window.addEventListener('load', function(){ setTimeout(function(){
     var key; try { key = KEY; } catch (e) { return; } if (!key) return;
     var d = new Date(), ym = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
-    var L = [['sp','stampToday'],['rm','adminRoomList'],['fb','adminFbGet'],['at','adminAttToday'],['at','adminAttendance',1],['rm','adminNoticeInfo'],['qz','quizList',2]].filter(function(x){ return document.querySelector('.tab[data-t="' + x[0] + '"]') && (x[0] !== 'rm' || CH_ME === '원장'); });
+    var L = [['fb','adminFbLast'],['sp','stampToday'],['rm','adminRoomList'],['fb','adminFbGet'],['at','adminAttToday'],['at','adminAttendance',1],['rm','adminNoticeInfo'],['qz','quizList',2]].filter(function(x){ return document.querySelector('.tab[data-t="' + x[0] + '"]') && (x[0] !== 'rm' || CH_ME === '원장'); });
     (function next(){
-      var x = L.shift(); if (!x) return; var a = [key].concat(x[2] === 1 ? [ym] : x[2] === 2 ? [QZ_D] : []), k = ck(x[1], a);
+      var x = L.shift(); if (!x) return; var a = [key].concat(x[2] === 1 ? [ym] : x[2] === 2 ? [QZ_D] : []), k = ck(x[1] === 'adminFbLast' ? 'adminFbList' : x[1], a); // 마지막 명단은 「명단」 단추가 바로 쓰게 넣어 둠
       if (document.hidden || (LAST[k] && Date.now() - LAST[k] < 120000)) return next();
-      LAST[k] = Date.now(); var w = W;
-      ask(x[1], a).then(function(r){ if (w === W) put(k, JSON.stringify(r)); }).catch(function(){}).then(next);
+      if (x[1] !== 'adminFbLast') LAST[k] = Date.now(); var w = W;
+      ask(x[1], a).then(function(r){ if (w === W && r) put(k, JSON.stringify(r)); }).catch(function(){}).then(next);
     })();
   }, 4500); });
 })();
