@@ -15,8 +15,8 @@ window.btKeyBad=function(){if(window.__btKB)return;window.__btKB=1;var d=documen
 // 3) 화면이 뜬 뒤 자주 여는 탭을 하나씩 미리 받아 둠
 (function(){
   var API = 'https://script.google.com/macros/s/AKfycbyHF7n45c1megX__O8njci1_iwdSp65hH0Q23R0VwfR_oBo5C1ZOeNhqhpjyyjwI_Zh/exec', SC = 's';
-  var READ = /^(teacherData|teacherFbMissing|teacherJournalUrl|chatList|stampToday|rcTeacher|hwKidsW|hwStatusW|myTests|myTestGet|adminData|adminConsult|carAdminList|adminJournalUrl|adminTodayNote|adminRoomList|adminFbGet|adminFbLast|adminFbList|adminFbQueue|adminAttToday|adminAttendance|adminNoticeInfo|adminSolapi|rpList|quizList|svList|svOne)$/;
-  var KEEP = /^(teacherJournalUrl|adminJournalUrl|stampToday|adminRoomList|adminFbGet|adminFbList|adminAttToday|adminAttendance|adminNoticeInfo|quizList|svList|svOne)$/;
+  var READ = /^(teacherData|teacherFbMissing|teacherJournalUrl|chatList|stampToday|rcTeacher|hwKidsW|hwStatusW|myTests|myTestGet|adminData|adminConsult|carAdminList|adminJournalUrl|adminTodayNote|adminRoomList|adminFbGet|adminFbLast|adminFbList|adminFbQueue|adminAttToday|adminAttendance|adminNoticeInfo|adminSolapi|rpList|quizList|svList|svOne|svAll)$/;
+  var KEEP = /^(teacherJournalUrl|adminJournalUrl|stampToday|adminRoomList|adminFbGet|adminFbList|adminAttToday|adminAttendance|adminNoticeInfo|quizList|svList)$/;
   var SLOW = /^(teacherFbMissing|adminFbList)$/;
   var W = 0, LAST = {}; // W = 저장한 횟수: 저장하는 사이에 받은 옛 내용으로 되돌아가지 않게
   function day(){ var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
@@ -71,7 +71,7 @@ window.btKeyBad=function(){if(window.__btKB)return;window.__btKB=1;var d=documen
   window.addEventListener('load', function(){ setTimeout(function(){
     var key; try { key = KEY; } catch (e) { return; } if (!key) return;
     var d = new Date(), ym = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
-    var L = [['fb','adminFbLast'],['sp','stampToday'],['rm','adminRoomList'],['fb','adminFbGet'],['at','adminAttToday'],['at','adminAttendance',1],['rm','adminNoticeInfo'],['qz','quizList',2],['sv','svList',3]].filter(function(x){ return document.querySelector('.tab[data-t="' + x[0] + '"]') && (x[0] !== 'rm' || CH_ME === '원장'); });
+    var L = [['fb','adminFbLast'],['sp','stampToday'],['rm','adminRoomList'],['fb','adminFbGet'],['at','adminAttToday'],['at','adminAttendance',1],['rm','adminNoticeInfo'],['qz','quizList',2]].filter(function(x){ return document.querySelector('.tab[data-t="' + x[0] + '"]') && (x[0] !== 'rm' || CH_ME === '원장'); });
     (function next(){
       var x = L.shift(); if (!x) return; var a = [key].concat(x[2] === 1 ? [ym] : x[2] === 2 ? [QZ_D] : x[2] === 3 ? ['sd'] : []), k = ck(x[1] === 'adminFbLast' ? 'adminFbList' : x[1], a); // 마지막 명단은 「명단」 단추가 바로 쓰게 넣어 둠
       if (document.hidden || (LAST[k] && Date.now() - LAST[k] < 120000)) return next();
@@ -1268,31 +1268,41 @@ const SVC = '#1F4D3A', SV = {}, SV_ONE = {}; let SV_B = 'sd', SV_N = '', SV_Q = 
 const SV_WHY = { gone: ['2주 넘게 안 왔어요', '#B5523F'], run: ['연달아 결석', '#B5523F'], many: ['결석이 잦아요', '#a26c10'], talk: ['상담이 오래됐어요', SVC] };
 const svD = d => d ? Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)) : '';
 const svAgo = d => Math.round((Date.now() - new Date(d + 'T00:00:00+09:00')) / 864e5);
-// 먼저 볼 아이는 하나씩 미리 받아 둠(누르면 바로 열리게)
-function svPre(b){
-  const L = (SV[b].list || []).filter(x => x.fl.some(f => f !== 'talk')).slice(0, 12).map(x => x.n);
-  (function next(){ const n = L.shift(); if (!n || TAB !== 'sv' || SV_B !== b) return; const k = b + '|' + n; if (SV_ONE[k]) return next();
-    google.script.run.withSuccessHandler(r => { if (!SV_ONE[k]) { SV_ONE[k] = r; if (TAB === 'sv' && SV_N === n && SV_B === b) render(); next(); } }).withFailureHandler(() => {}).svOne(KEY, b, n); })();
+// 전체 아이 기록을 뒤에서 한 번에 받아 둠 → 누르면 바로 열림. 오늘 받은 것은 기기에 두고, 새로 모은 시각이 다를 때만 다시 받음(날이 바뀌면 빨리열기가 지움)
+const SV_GOT = {}, svKey = b => { const d = new Date(); return 'fc|s|' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() + '|svAll|' + b; };
+function svFill(b, r, over){ const N = r.notes || {}; Object.keys(r.kids).forEach(n => { const k = b + '|' + n; if (SV_ONE[k] && !SV_ONE[k].err && !over) return; const m = N[n] || {}; SV_ONE[k] = Object.assign({}, r.kids[n], { n, br: b, memo: m.m || '', call: m.c || '' }); }); }
+function svPre(b, then){
+  if (SV_GOT[b]) { if (then) then(); return; } SV_GOT[b] = 1; let c = null; try { c = JSON.parse(localStorage.getItem(svKey(b)) || 'null'); } catch (e) {}
+  if (c && c.kids) { const had = SV_ONE[b + '|' + SV_N]; svFill(b, c); if (TAB === 'sv' && SV_B === b && SV_N && !had) render(); }
+  const typing = () => /^(TEXTAREA|INPUT)$/.test((document.activeElement || {}).tagName || '');
+  const show = had => { if (TAB === 'sv' && SV_B === b && SV_N && !had) render(); };
+  google.script.run.withSuccessHandler(r => {
+      const had = SV_ONE[b + '|' + SV_N], kids = r.kids || (c && c.kids) || {}; svFill(b, { kids, notes: r.notes }, !typing()); if (had && c && !typing() && TAB === 'sv' && SV_B === b && SV_N) render(); show(had);
+      try { localStorage.setItem(svKey(b), JSON.stringify({ at: r.at, kids, notes: r.notes })); } catch (e) {} if (then) then();
+    }).withFailureHandler(() => { SV_GOT[b] = 0; if (then) then(); }).svAll(KEY, b, c ? c.at : '');
 }
-function svLoad(b){
+// 화면이 뜨면 산동 → 인덕 순서로 미리 받기
+window.addEventListener('load', () => setTimeout(() => { if (KEY && !document.hidden) svLoad('sd', () => svPre('sd', () => svLoad('id', () => svPre('id')))); }, 2500));
+function svLoad(b, then){
   SV_BUSY = 'load';
-  google.script.run.withSuccessHandler(r => { SV_BUSY = ''; SV[b] = r; if (TAB === 'sv' && !SV_N) render(); svPre(b); })
+  google.script.run.withSuccessHandler(r => { SV_BUSY = ''; SV[b] = r; if (TAB === 'sv' && !SV_N) render(); if (then) { const f = then; then = null; f(); } else svPre(b); })
     .withFailureHandler(e => { SV_BUSY = ''; SV[b] = SV[b] || { err: (e && e.message) || '불러오지 못했습니다.' }; if (TAB === 'sv') render(); }).svList(KEY, b);
 }
 function svRe(){
   const b = SV_B; SV_BUSY = 're'; render(); toast('기록을 새로 모으는 중이에요. 1분쯤 걸려요', 3500);
-  google.script.run.withSuccessHandler(r => { SV_BUSY = ''; SV[b] = r; Object.keys(SV_ONE).forEach(k => delete SV_ONE[k]); toast('새로 모았어요'); if (TAB === 'sv') render(); })
+  google.script.run.withSuccessHandler(r => { SV_BUSY = ''; SV[b] = r; Object.keys(SV_ONE).forEach(k => { if (k.indexOf(b + '|') === 0) delete SV_ONE[k]; }); SV_GOT[b] = 0; svPre(b); toast('새로 모았어요'); if (TAB === 'sv') render(); })
     .withFailureHandler(e => { SV_BUSY = ''; toast((e && e.message) || '새로 모으지 못했어요', 3500); if (TAB === 'sv') render(); }).svRefresh(KEY, b);
 }
 function svOpen(n){
-  const b = SV_B, k = b + '|' + n; SV_N = n; render(); window.scrollTo(0, 0);
-  google.script.run.withSuccessHandler(r => { SV_ONE[k] = r; if (TAB === 'sv' && SV_N === n && SV_B === b) render(); })
+  const b = SV_B, k = b + '|' + n; SV_N = n; render(); window.scrollTo(0, 0); if (SV_ONE[k] && !SV_ONE[k].err) return;
+  google.script.run.withSuccessHandler(r => { if (SV_ONE[k] && !SV_ONE[k].err) return; SV_ONE[k] = r; if (TAB === 'sv' && SV_N === n && SV_B === b) render(); })
     .withFailureHandler(e => { if (SV_ONE[k]) return; SV_ONE[k] = { err: (e && e.message) || '불러오지 못했습니다.' }; if (TAB === 'sv' && SV_N === n) render(); }).svOne(KEY, b, n);
 }
 function svSave(what, val, btn){
   const b = SV_B, n = SV_N; if (btn) btn.disabled = true;
   google.script.run.withSuccessHandler(r => {
       const o = SV_ONE[b + '|' + n]; if (o) { o.memo = r.memo; o.call = r.call; }
+      try { const c = JSON.parse(localStorage.getItem(svKey(b)) || 'null'); if (c) { c.notes = c.notes || {}; c.notes[n] = { m: r.memo, c: r.call }; localStorage.setItem(svKey(b), JSON.stringify(c)); } } catch (e) {}
       const x = SV[b] && SV[b].list && SV[b].list.find(y => y.n === n); if (x) { x.call = r.call; x.memo = r.memo ? 1 : 0; }
       toast(what === 'm' ? '메모를 저장했어요' : r.call ? '연락한 것으로 적었어요' : '연락 표시를 지웠어요'); if (TAB === 'sv') render();
     }).withFailureHandler(e => { if (btn) btn.disabled = false; toast((e && e.message) || '저장하지 못했습니다', 3000); }).svNote(KEY, b, n, what, val);
