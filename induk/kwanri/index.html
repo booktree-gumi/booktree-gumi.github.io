@@ -4,25 +4,81 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>학원관리(인덕점)</title>
 <link rel="icon" href="../../img/logo.png">
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <script>
+window.btKeyBad=function(){if(window.__btKB)return;window.__btKB=1;var d=document.createElement('div');d.setAttribute('role','alert');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:2147483647;background:#9B2C2C;color:#fff;padding:14px 18px;font:700 16px/1.55 sans-serif;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.2)';d.innerHTML='관리 화면 주소가 바뀌었어요. 새 주소로 다시 열어 주세요.<br><span style="font-weight:500;font-size:14px">지금 보이는 내용은 예전에 저장된 화면이라 고치거나 저장할 수 없어요.</span>';(document.body||document.documentElement).appendChild(d);};
+</script>
+<script>
+// 관리·선생님 화면 공통 불러오기 (2026-12-30 원장 "최대한 화면 빠르게 열릴 수 있도록")
+// 1) 읽기는 전에 받은 것(그날 것만)을 바로 보여 주고 뒤에서 새로 받아 바뀐 것만 다시 그림
+// 2) 구글이 답이 없으면 끊고 한 번 더 — 읽기만. 저장·알림톡은 절대 두 번 보내지 않음
+// 3) 화면이 뜬 뒤 자주 여는 탭을 하나씩 미리 받아 둠
 (function(){
-  var API = 'https://script.google.com/macros/s/AKfycbz8_D5Gf0hjcqRxOSQcQhHK7wLICNepoOCzxdpnQKpxx5zMMfx_hnKgm1e7iCsAZ7phPw/exec';
+  var API = 'https://script.google.com/macros/s/AKfycbz8_D5Gf0hjcqRxOSQcQhHK7wLICNepoOCzxdpnQKpxx5zMMfx_hnKgm1e7iCsAZ7phPw/exec', SC = 'i';
+  var READ = /^(teacherData|teacherFbMissing|teacherJournalUrl|chatList|stampToday|rcTeacher|hwKidsW|hwStatusW|myTests|myTestGet|adminData|adminConsult|carAdminList|adminJournalUrl|adminTodayNote|adminRoomList|adminFbGet|adminFbList|adminFbQueue|adminAttToday|adminAttendance|adminNoticeInfo|adminSolapi|rpList|quizList)$/;
+  var KEEP = /^(teacherJournalUrl|adminJournalUrl|stampToday|adminRoomList|adminFbGet|adminFbList|adminAttToday|adminAttendance|adminNoticeInfo|quizList)$/;
+  var SLOW = /^(teacherFbMissing|adminFbList)$/;
+  var W = 0, LAST = {}; // W = 저장한 횟수: 저장하는 사이에 받은 옛 내용으로 되돌아가지 않게
+  function day(){ var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function ck(fn, a){ return 'fc|' + SC + '|' + day() + '|' + fn + '|' + JSON.stringify(a.slice(1)); }
+  try { Object.keys(localStorage).forEach(function(k){ if (k.indexOf('fc|') === 0 && k.indexOf('|' + day() + '|') < 0) localStorage.removeItem(k); }); } catch (e) {}
+  function get(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function put(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }
+  function say(t){ try { toast(t, 2600); } catch (e) {} }
+  function typing(){ var a = document.activeElement; return !!(a && (/^(TEXTAREA|SELECT)$/.test(a.tagName) || (a.tagName === 'INPUT' && !/^(checkbox|radio|button)$/.test(a.type)))); }
+  function ask(fn, args){
+    var read = READ.test(fn), body = JSON.stringify({ fn: fn, args: args });
+    function once(){
+      if (!read) return fetch(API, { method: 'POST', body: body, keepalive: fn === 'adminUpdate' }).then(function(r){ return r.json(); });
+      var c = new AbortController(), t = setTimeout(function(){ c.abort(); }, SLOW.test(fn) ? 60000 : 20000);
+      return fetch(API, { method: 'POST', body: body, signal: c.signal }).then(function(r){ return r.json(); }).finally(function(){ clearTimeout(t); });
+    }
+    if (!read) W++;
+    var p = once();
+    if (read) p = p.catch(function(){ return new Promise(function(r){ setTimeout(r, 600); }).then(once); });
+    return p.catch(function(){ throw new Error(read ? '인터넷이나 구글이 잠깐 느려요. 새로고침을 눌러 주세요.' : '저장됐는지 확인하지 못했어요. 새로고침해서 확인한 뒤 다시 해 주세요.'); })
+      .then(function(j){ if (!j || !j.ok) throw new Error((j && j.error) || '잠시 후 다시 해 주세요.'); return j.res; })
+      .finally(function(){ if (!read) W++; });
+  }
+  function fail(e, no){ if (window.btKeyBad && /권한이 없|관리 화면에서만/.test((e && e.message) || '')) window.btKeyBad(); if (no) no(e); }
+  function run(fn, args, ok, no){
+    if (!KEEP.test(fn)) return ask(fn, args).then(function(r){ if (ok) ok(r); }).catch(function(e){ fail(e, no); });
+    var k = ck(fn, args), old = get(k); LAST[k] = Date.now();
+    if (old && ok) setTimeout(function(){ try { ok(JSON.parse(old)); } catch (e) {} if (fn === 'adminFbList') say('아까 본 명단이에요. 새로 확인하고 있어요'); }, 0);
+    var n = 0;
+    (function go(){
+      var w = W;
+      ask(fn, args).then(function(r){
+        if (w !== W && old) { if (n++ < 2) setTimeout(go, 800); return; }
+        var s = JSON.stringify(r); put(k, s);
+        if (s === old) { if (fn === 'adminFbList') say('새로 확인했어요. 바뀐 것이 없어요'); return; }
+        if (!ok) return;
+        if (!old) return ok(r);
+        (function show(){ if (typing()) return setTimeout(show, 1500); if (w !== W) return; ok(r); if (fn === 'adminFbList') say('새 명단으로 바꿨어요'); })();
+      }).catch(function(e){ if (old) { fail(e, null); say('새로 확인하지 못했어요. 아까 본 내용이에요'); } else fail(e, no); });
+    })();
+  }
   function mk(ok, no){
     return new Proxy({}, { get: function(_, k){
       if (k === 'withSuccessHandler') return function(f){ return mk(f, no); };
       if (k === 'withFailureHandler') return function(f){ return mk(ok, f); };
       if (k === 'withUserObject') return function(){ return mk(ok, no); };
-      return function(){
-        var args = Array.prototype.slice.call(arguments);
-        fetch(API, { method: 'POST', body: JSON.stringify({ fn: k, args: args }), keepalive: k === 'adminUpdate' })
-          .then(function(r){ return r.json(); })
-          .then(function(j){ if (!j || !j.ok) throw new Error((j && j.error) || '잠시 후 다시 해 주세요.'); ok && ok(j.res); })
-          .catch(function(e){ if (/권한이 없|관리 화면에서만/.test((e && e.message) || '')) btKeyBad(); no && no(e); });
-      };
+      return function(){ run(k, Array.prototype.slice.call(arguments), ok, no); };
     }});
   }
   window.google = { script: { run: mk(null, null) } };
-  window.btKeyBad=function(){if(window.__btKB)return;window.__btKB=1;var d=document.createElement('div');d.setAttribute('role','alert');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:2147483647;background:#9B2C2C;color:#fff;padding:14px 18px;font:700 16px/1.55 sans-serif;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.2)';d.innerHTML='관리 화면 주소가 바뀌었어요. 새 주소로 다시 열어 주세요.<br><span style="font-weight:500;font-size:14px">지금 보이는 내용은 예전에 저장된 화면이라 고치거나 저장할 수 없어요.</span>';(document.body||document.documentElement).appendChild(d);};
+  // 미리 받기: 첫 화면 자료가 다 온 뒤 하나씩
+  window.addEventListener('load', function(){ setTimeout(function(){
+    var key; try { key = KEY; } catch (e) { return; } if (!key) return;
+    var d = new Date(), ym = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
+    var L = [['sp','stampToday'],['rm','adminRoomList'],['fb','adminFbGet'],['at','adminAttToday'],['at','adminAttendance',1],['rm','adminNoticeInfo'],['qz','quizList',2]].filter(function(x){ return document.querySelector('.tab[data-t="' + x[0] + '"]') && (x[0] !== 'rm' || CH_ME === '원장'); });
+    (function next(){
+      var x = L.shift(); if (!x) return; var a = [key].concat(x[2] === 1 ? [ym] : x[2] === 2 ? [QZ_D] : []), k = ck(x[1], a);
+      if (document.hidden || (LAST[k] && Date.now() - LAST[k] < 120000)) return next();
+      LAST[k] = Date.now(); var w = W;
+      ask(x[1], a).then(function(r){ if (w === W) put(k, JSON.stringify(r)); }).catch(function(){}).then(next);
+    })();
+  }, 4500); });
 })();
 </script>
 
@@ -773,7 +829,7 @@ function rmTestMe(kind, text, btn){
 
 /* ===== 피드백: 그달 활동(긴글쓰기·골든벨 등) + 미작성 명단 (인덕) ===== */
 let AFB = null, AFB_LIST = null, AFB_BUSY = false;
-const AFB_PICK = ['긴글쓰기', '골든벨', '감상문', '논설문', '설명문'];
+const AFB_PICK = ['교과글쓰기', '긴글쓰기', '골든벨', '감상문', '논설문', '설명문'];
 function afbLoad(){ google.script.run.withSuccessHandler(r => { AFB = r; if (TAB === 'fb') render(); }).withFailureHandler(e => { AFB = { err: (e && e.message) || '불러오지 못했습니다.' }; if (TAB === 'fb') render(); }).adminFbGet(KEY); }
 function afbSave(act, btn){
   if (btn) btn.disabled = true;
